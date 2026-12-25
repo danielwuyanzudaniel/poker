@@ -4337,8 +4337,22 @@
             color: var(--text-dim);
             display: flex;
             align-items: center;
+            flex-wrap: wrap;
             gap: 6px;
             padding: 0 2px;
+        }
+        .calc-private-chip {
+            margin-left: auto;
+            font-size: 10.5px;
+            color: var(--text-muted);
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(236, 231, 219, 0.04);
+            border: 1px solid rgba(236, 231, 219, 0.1);
+            white-space: nowrap;
+        }
+        @media (max-width: 680px) {
+            .calc-private-chip { margin-left: 0; }
         }
         .calc-sync-dot {
             width: 6px;
@@ -5737,6 +5751,7 @@
                     <div class="calc-sync-note" id="calc-sync-note">
                         <span class="calc-sync-dot is-idle" id="calc-sync-dot"></span>
                         <span id="calc-sync-text"></span>
+                        <span class="calc-private-chip" data-i18n="calc.privateBadge">🔒 仅自己可见 · 本地计算</span>
                     </div>
 
                     <div class="calc-layout">
@@ -6210,6 +6225,7 @@
             "calc.preciseBtn": "精确重算 (5,000)",
             "calc.syncedMsg": "已读取牌桌：{h} 张手牌 · {b} 张公共牌 · {o} 位活跃对手",
             "calc.manualMsg": "自选测算模式（仅读取本人可见手牌与公共牌）",
+            "calc.privateBadge": "🔒 仅自己可见 · 本地计算",
             "calc.needHero": "请先选择 2 张手牌开始测算",
             "calc.curHand": "当前成牌：",
             "calc.preFlopPair": "口袋对子",
@@ -6484,6 +6500,7 @@
             "calc.preciseBtn": "Run 5,000 Trials",
             "calc.syncedMsg": "Synced: {h} hero · {b} board · {o} active opp",
             "calc.manualMsg": "Manual mode (uses only your visible cards & board)",
+            "calc.privateBadge": "🔒 Private · Local only",
             "calc.needHero": "Pick 2 hero cards to calculate equity",
             "calc.curHand": "Current: ",
             "calc.preFlopPair": "Pocket Pair",
@@ -6758,6 +6775,7 @@
             "calc.preciseBtn": "精密計算 (5,000)",
             "calc.syncedMsg": "同期済：手札 {h} 枚・ボード {b} 枚・相手 {o} 人",
             "calc.manualMsg": "手動モード（自分の可視カードのみ参照）",
+            "calc.privateBadge": "🔒 自分のみ表示・ローカル計算",
             "calc.needHero": "手札を2枚選ぶと勝率を計算します",
             "calc.curHand": "現在の役：",
             "calc.preFlopPair": "ポケットペア",
@@ -7032,6 +7050,7 @@
             "calc.preciseBtn": "Calcul précis (5 000)",
             "calc.syncedMsg": "Synchro : {h} main · {b} tableau · {o} adv.",
             "calc.manualMsg": "Mode manuel (vos cartes visibles uniquement)",
+            "calc.privateBadge": "🔒 Privé · Calcul local",
             "calc.needHero": "Choisissez 2 cartes pour lancer le calcul",
             "calc.curHand": "Actuel : ",
             "calc.preFlopPair": "Paire servie",
