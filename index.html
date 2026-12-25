@@ -2108,10 +2108,17 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
+            gap: 12px;
             font-size: 12px;
             color: var(--text-muted);
-            padding-bottom: 4px;
+            padding-bottom: 6px;
             border-bottom: 1px solid var(--border);
+        }
+        .drawer-toggle-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
         }
 
         /* 候场区浮动卡片 */
@@ -5518,11 +5525,20 @@
         </div>
         <div class="drawer-body" style="overflow:hidden; position:relative;">
             <div class="danmaku-switch-row">
-                <span data-i18n="chat.danmaku">飘屏弹幕</span>
-                <label class="switch" style="transform:scale(0.84); transform-origin:right center;">
-                    <input type="checkbox" id="toggle-danmaku" checked>
-                    <span class="switch-track"></span>
-                </label>
+                <div class="drawer-toggle-item">
+                    <span data-i18n="chat.danmaku">飘屏弹幕</span>
+                    <label class="switch" style="transform:scale(0.82); transform-origin:center;">
+                        <input type="checkbox" id="toggle-danmaku" checked>
+                        <span class="switch-track"></span>
+                    </label>
+                </div>
+                <div class="drawer-toggle-item">
+                    <span data-i18n="chat.sfx">音效</span>
+                    <label class="switch" style="transform:scale(0.82); transform-origin:center;">
+                        <input type="checkbox" id="toggle-sfx" checked onchange="setSfxEnabled(this.checked)">
+                        <span class="switch-track"></span>
+                    </label>
+                </div>
             </div>
             <div id="chat-list" class="chat-list scrollable"></div>
 
@@ -6089,6 +6105,7 @@
             "status.rebuyFx": "+¥买入",
             "chat.title": "牌桌闲聊",
             "chat.danmaku": "飘屏弹幕",
+            "chat.sfx": "音效",
             "chat.placeholder": "输入消息...",
             "chat.send": "发送",
             "menu.hostTitle": "房主菜单",
@@ -6364,6 +6381,7 @@
             "status.rebuyFx": "+Rebuy",
             "chat.title": "Table Chat",
             "chat.danmaku": "Danmaku",
+            "chat.sfx": "SFX",
             "chat.placeholder": "Type a message...",
             "chat.send": "Send",
             "menu.hostTitle": "Host Menu",
@@ -6639,6 +6657,7 @@
             "status.rebuyFx": "+¥補充",
             "chat.title": "テーブルチャット",
             "chat.danmaku": "弾幕表示",
+            "chat.sfx": "効果音",
             "chat.placeholder": "メッセージを入力...",
             "chat.send": "送信",
             "menu.hostTitle": "ホストメニュー",
@@ -6914,6 +6933,7 @@
             "status.rebuyFx": "+Recave",
             "chat.title": "Chat de table",
             "chat.danmaku": "Bandeaux",
+            "chat.sfx": "Sons",
             "chat.placeholder": "Écrire un message...",
             "chat.send": "Envoyer",
             "menu.hostTitle": "Menu hôte",
@@ -7999,6 +8019,200 @@
         return out;
     }
 
+
+    // -------------------------------------------------------------------------
+    // 桌面音效（Web Audio API 零依赖实时合成：过牌敲桌 / 弃牌滑牌 / 全下推筹码）
+    // -------------------------------------------------------------------------
+    let sfxCtx = null;
+    let sfxNoiseBuf = null;
+    let sfxEnabled = (() => {
+        try {
+            const v = localStorage.getItem("cb_poker_sfx");
+            return v === null ? true : v === "1";
+        } catch (e) { return true; }
+    })();
+    let lastLocalSfxAt = { check: 0, fold: 0, allin: 0 };
+    let prevFoldedSet = new Set();
+    let localCheckTime = 0;
+
+    function getSfxContext() {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return null;
+        if (!sfxCtx) {
+            try { sfxCtx = new AudioCtor(); } catch (e) { return null; }
+        }
+        if (sfxCtx.state === "suspended") {
+            sfxCtx.resume().catch(() => {});
+        }
+        if (!sfxNoiseBuf && sfxCtx) {
+            const len = Math.floor(sfxCtx.sampleRate * 0.4);
+            sfxNoiseBuf = sfxCtx.createBuffer(1, len, sfxCtx.sampleRate);
+            const data = sfxNoiseBuf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        }
+        return sfxCtx;
+    }
+
+    function initSfxControls() {
+        const el = document.getElementById("toggle-sfx");
+        if (el) el.checked = sfxEnabled;
+        const unlock = () => {
+            if (sfxEnabled) getSfxContext();
+        };
+        document.addEventListener("pointerdown", unlock, { once: true, passive: true });
+        document.addEventListener("keydown", unlock, { once: true, passive: true });
+    }
+
+    function setSfxEnabled(on) {
+        sfxEnabled = !!on;
+        try { localStorage.setItem("cb_poker_sfx", sfxEnabled ? "1" : "0"); } catch (e) {}
+        const el = document.getElementById("toggle-sfx");
+        if (el) el.checked = sfxEnabled;
+        if (sfxEnabled) playPokerSfx("check", true);
+    }
+
+    function playKnock(ctx, t0, vol) {
+        // Wooden felt-table knock: soft pitch-dropping body + short low-mid burst
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(165, t0);
+        osc.frequency.exponentialRampToValueAtTime(76, t0 + 0.06);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(vol, t0 + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.072);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + 0.08);
+
+        if (sfxNoiseBuf) {
+            const ns = ctx.createBufferSource();
+            ns.buffer = sfxNoiseBuf;
+            const bp = ctx.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.setValueAtTime(520, t0);
+            bp.Q.setValueAtTime(2.6, t0);
+            const ng = ctx.createGain();
+            ng.gain.setValueAtTime(0.0001, t0);
+            ng.gain.linearRampToValueAtTime(vol * 0.55, t0 + 0.003);
+            ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.032);
+            ns.connect(bp).connect(ng).connect(ctx.destination);
+            ns.start(t0);
+            ns.stop(t0 + 0.04);
+        }
+    }
+
+    function playChipClack(ctx, t0, freq, vol) {
+        if (sfxNoiseBuf) {
+            const ns = ctx.createBufferSource();
+            ns.buffer = sfxNoiseBuf;
+            const bp = ctx.createBiquadFilter();
+            bp.type = "bandpass";
+            bp.frequency.setValueAtTime(freq, t0);
+            bp.Q.setValueAtTime(6.0, t0);
+            const ng = ctx.createGain();
+            ng.gain.setValueAtTime(0.0001, t0);
+            ng.gain.linearRampToValueAtTime(vol, t0 + 0.002);
+            ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.028);
+            ns.connect(bp).connect(ng).connect(ctx.destination);
+            ns.start(t0);
+            ns.stop(t0 + 0.035);
+        }
+        const ping = ctx.createOscillator();
+        const pg = ctx.createGain();
+        ping.type = "sine";
+        ping.frequency.setValueAtTime(1450 + (freq % 500), t0);
+        ping.frequency.exponentialRampToValueAtTime(980, t0 + 0.022);
+        pg.gain.setValueAtTime(0.0001, t0);
+        pg.gain.linearRampToValueAtTime(vol * 0.25, t0 + 0.002);
+        pg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.025);
+        ping.connect(pg).connect(ctx.destination);
+        ping.start(t0);
+        ping.stop(t0 + 0.03);
+    }
+
+    function playPokerSfx(kind, fromLocal = false) {
+        if (!sfxEnabled) return;
+        const nowMs = Date.now();
+        if (fromLocal) {
+            lastLocalSfxAt[kind] = nowMs;
+        } else if (nowMs - (lastLocalSfxAt[kind] || 0) < 950) {
+            // Skip duplicate sound when the server echoes back our own action
+            return;
+        }
+        const ctx = getSfxContext();
+        if (!ctx) return;
+        const t0 = ctx.currentTime + 0.01;
+
+        try {
+            if (kind === "check") {
+                // Classic double felt knock: "咚-咚"
+                playKnock(ctx, t0, 0.28);
+                playKnock(ctx, t0 + 0.115, 0.22);
+            } else if (kind === "fold") {
+                // Crisp card slide / flick into the muck
+                if (sfxNoiseBuf) {
+                    const ns = ctx.createBufferSource();
+                    ns.buffer = sfxNoiseBuf;
+                    const bp = ctx.createBiquadFilter();
+                    bp.type = "bandpass";
+                    bp.frequency.setValueAtTime(2200, t0);
+                    bp.frequency.exponentialRampToValueAtTime(560, t0 + 0.165);
+                    bp.Q.setValueAtTime(1.4, t0);
+                    const g = ctx.createGain();
+                    g.gain.setValueAtTime(0.0001, t0);
+                    g.gain.linearRampToValueAtTime(0.24, t0 + 0.018);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+                    ns.connect(bp).connect(g).connect(ctx.destination);
+                    ns.start(t0);
+                    ns.stop(t0 + 0.19);
+                }
+                // Soft felt settle tap
+                playKnock(ctx, t0 + 0.13, 0.09);
+            } else if (kind === "allin") {
+                // Ceremonial chip-stack cascade + muted warm brass fifth
+                const hits = [
+                    [0.00, 3150, 0.20], [0.032, 4120, 0.16], [0.064, 2860, 0.21],
+                    [0.098, 4480, 0.15], [0.138, 3420, 0.19], [0.182, 3950, 0.14],
+                    [0.232, 2980, 0.16]
+                ];
+                hits.forEach(([dt, fq, vl]) => playChipClack(ctx, t0 + dt, fq, vl));
+
+                // Deep felt table thump
+                const sub = ctx.createOscillator();
+                const sg = ctx.createGain();
+                sub.type = "sine";
+                sub.frequency.setValueAtTime(118, t0 + 0.14);
+                sub.frequency.exponentialRampToValueAtTime(48, t0 + 0.44);
+                sg.gain.setValueAtTime(0.0001, t0 + 0.14);
+                sg.gain.linearRampToValueAtTime(0.24, t0 + 0.158);
+                sg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.48);
+                sub.connect(sg).connect(ctx.destination);
+                sub.start(t0 + 0.14);
+                sub.stop(t0 + 0.50);
+
+                // Warm matte brass chord (A2 + E3 + soft A3, low-pass filtered)
+                const lp = ctx.createBiquadFilter();
+                lp.type = "lowpass";
+                lp.frequency.setValueAtTime(680, t0 + 0.14);
+                lp.frequency.exponentialRampToValueAtTime(320, t0 + 0.85);
+                const cg = ctx.createGain();
+                cg.gain.setValueAtTime(0.0001, t0 + 0.14);
+                cg.gain.linearRampToValueAtTime(0.10, t0 + 0.21);
+                cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.90);
+                lp.connect(cg).connect(ctx.destination);
+                [110, 164.81, 220].forEach(hz => {
+                    const o = ctx.createOscillator();
+                    o.type = "sawtooth";
+                    o.frequency.setValueAtTime(hz, t0 + 0.14);
+                    o.connect(lp);
+                    o.start(t0 + 0.14);
+                    o.stop(t0 + 0.92);
+                });
+            }
+        } catch (e) {}
+    }
+
     function triggerHaptic(pattern) {
         try {
             if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
@@ -8108,6 +8322,7 @@
             const ctx = isValidFold ? getMobileHeroTurnContext() : null;
             if (isValidFold && ctx) {
                 triggerHaptic([38, 30, 58]);
+                playPokerSfx("fold", true);
                 heroCards.classList.add("is-tossing");
                 closeMobileRaiseSheet();
                 showToast(t("gesture.foldedToast"));
@@ -8160,6 +8375,7 @@
                 spawnMobileTapRipple(touch.clientX, touch.clientY);
                 if (ctx.callAmount <= 0) {
                     triggerHaptic([24, 34, 42]);
+                    playPokerSfx("check", true);
                     closeMobileRaiseSheet();
                     showToast(t("gesture.checkedToast"));
                     send({ type: "ACTION", name: myName, action: "CALL" });
@@ -8738,6 +8954,7 @@
             </div>`;
         overlay.onclick = dismissAllInOverlay;
         document.body.classList.add("allin-flash");
+        playPokerSfx("allin");
         if (document.body.classList.contains("is-mobile-portrait")) triggerHaptic([42, 36, 68]);
         shootSystemWarning(t("allin.danmaku", { name: dispName || "有人" }));
         allInOverlayTimer = setTimeout(dismissAllInOverlay, 3200);
@@ -9259,9 +9476,11 @@
 
         if (!hasSyncedOnce) {
             localAllInTime = g.lastActionTime || 0;
+            localCheckTime = g.lastActionTime || 0;
             localBurnTime = g.lastActionTime || 0;
             localStandUpEffect = g.standUpEffect || 0;
             localTwoSevenTime = g.twoSevenEffect || 0;
+            prevFoldedSet = new Set(playersArray.filter(p => p && p.folded).map(p => p.id || p.name));
             hasSyncedOnce = true;
         }
 
@@ -9324,6 +9543,7 @@
             isNextHandSent = false;
             currentPreAction = null;
             warningPlayedThisHand = false;
+            prevFoldedSet = new Set();
             renderPreUI();
             prevBoardLength = 0;
             prevBurnLength = 0;
@@ -9334,11 +9554,30 @@
         }
         if (g.lastActionEffect === "ALL_IN" && g.lastActionTime !== localAllInTime) {
             localAllInTime = g.lastActionTime;
-            const aiPlayer = playersArray.find(x => x && (x.name === g.lastActionPlayer || x.name === g.aggressorName))
-                || playersArray.find(x => x && x.seatIndex !== -1 && !x.folded && x.chips === 0 && (x.betThisRound || 0) > 0);
+            const aiPlayer =
+                (g.lastActionPlayer ? playersArray.find(x => x && x.name === g.lastActionPlayer) : null)
+                || playersArray.find(x => x && x.seatIndex !== -1 && !x.folded && x.chips === 0 && (x.betThisRound || 0) > 0)
+                || (g.aggressorName ? playersArray.find(x => x && x.name === g.aggressorName) : null);
             const aiName = aiPlayer ? aiPlayer.name : (g.lastActionPlayer || g.aggressorName || "");
             const aiAmt = aiPlayer ? (aiPlayer.betThisRound || null) : null;
             playAllInAnimation(aiName, aiAmt);
+        }
+        if (g.lastActionEffect === "CHECK" && g.lastActionTime !== localCheckTime) {
+            localCheckTime = g.lastActionTime;
+            playPokerSfx("check");
+        }
+        // Detect remote/bot folds cleanly by folded flag transition
+        {
+            const nowFolded = new Set(playersArray.filter(p => p && p.folded).map(p => p.id || p.name));
+            if (g.status !== "WAITING" && g.status !== "LOBBY" && g.status !== "DRAWING" && g.status !== "PICK_SEAT") {
+                const someoneFolded = playersArray.some(p => {
+                    if (!p || !p.folded || p.isOut) return false;
+                    const key = p.id || p.name;
+                    return !prevFoldedSet.has(key);
+                });
+                if (someoneFolded) playPokerSfx("fold");
+            }
+            prevFoldedSet = nowFolded;
         }
         if (g.lastActionEffect === "BURN_THREE" && g.lastActionTime !== localBurnTime) {
             localBurnTime = g.lastActionTime;
@@ -9355,8 +9594,15 @@
 
         // 牌局日志
         if (g.logVersion !== localLogVersion) {
+            const logsArr = g.logs || [];
+            if (localLogVersion !== -1 && logsArr.length > 0) {
+                const latestLog = String(logsArr[logsArr.length - 1] || "");
+                if (/过牌|過牌|\bcheck(ed|s)?\b|チェック|parole/i.test(latestLog)) {
+                    playPokerSfx("check");
+                }
+            }
             const box = document.getElementById("log-content");
-            box.innerHTML = (g.logs || []).map(l => `<div class="log-item">${escapeHtml(replaceBotNamesInText(l))}</div>`).join("");
+            box.innerHTML = logsArr.map(l => `<div class="log-item">${escapeHtml(replaceBotNamesInText(l))}</div>`).join("");
             box.scrollTop = box.scrollHeight;
             localLogVersion = g.logVersion;
         }
@@ -9381,7 +9627,8 @@
                 const col = p ? splitPlayerIdentity(p.name).color : "#f0ebe0";
                 const meme = getMemeMeta(c.msg);
                 if (meme) {
-                    return `<div class="chat-msg"><strong style="color:${escapeHtml(col)}">${escapeHtml(c.sender)}:</strong> ${escapeHtml(c.msg)}<div class="chat-msg-meme"><img src="${meme.img}" alt="${escapeHtml(meme.title)}"><div class="chat-msg-meme-meta"><span class="chat-msg-meme-title">${escapeHtml(meme.title)}</span><span class="chat-msg-meme-sub">${escapeHtml(meme.sub)}</span></div></div></div>`;
+                    const sDisp = escapeHtml(splitPlayerIdentity(c.sender).name);
+                    return `<div class="chat-msg"><strong style="color:${escapeHtml(col)}">${sDisp}:</strong> ${escapeHtml(c.msg)}<div class="chat-msg-meme"><img src="${meme.img}" alt="${escapeHtml(meme.title)}"><div class="chat-msg-meme-meta"><span class="chat-msg-meme-title">${escapeHtml(meme.title)}</span><span class="chat-msg-meme-sub">${escapeHtml(meme.sub)}</span></div></div></div>`;
                 }
                 const sDisp = escapeHtml(splitPlayerIdentity(c.sender).name);
                 return `<div class="chat-msg"><strong style="color:${escapeHtml(col)}">${sDisp}:</strong> ${escapeHtml(replaceBotNamesInText(c.msg))}</div>`;
@@ -9869,12 +10116,13 @@
                     slider.value = roundToQuarter(targetVal);
                     if (document.activeElement !== inputAmount) updateSliderFromSlider();
 
-                    document.getElementById("btn-action-fold").onclick = () => send({ type: "ACTION", name: myName, action: "FOLD" });
-                    document.getElementById("btn-action-call").onclick = () => send({ type: "ACTION", name: myName, action: "CALL" });
+                    document.getElementById("btn-action-fold").onclick = () => { playPokerSfx("fold", true); send({ type: "ACTION", name: myName, action: "FOLD" }); };
+                    document.getElementById("btn-action-call").onclick = () => { if (callAmount <= 0) playPokerSfx("check", true); send({ type: "ACTION", name: myName, action: "CALL" }); };
                     document.getElementById("btn-action-raise").onclick = () => {
                         syncInputToSlider();
                         const raiseTo = parseFloat(slider.value);
                         const extraAmount = Math.round((raiseTo - currentBet) * 100) / 100;
+                        if (maxRaiseTo > 0 && raiseTo >= maxRaiseTo) playPokerSfx("allin", true);
                         send({ type: "ACTION", name: myName, action: "RAISE", amount: extraAmount });
                     };
                     document.getElementById("btn-action-fold").disabled = false;
@@ -10111,12 +10359,13 @@
                 paintRaiseLabel(parseFloat(slider.value) || 0);
                 syncDesktopToMobileRaise();
 
-                mFold.onclick = () => { closeMobileRaiseSheet(); send({ type: "ACTION", name: myName, action: "FOLD" }); };
-                mCall.onclick = () => { closeMobileRaiseSheet(); send({ type: "ACTION", name: myName, action: "CALL" }); };
+                mFold.onclick = () => { playPokerSfx("fold", true); closeMobileRaiseSheet(); send({ type: "ACTION", name: myName, action: "FOLD" }); };
+                mCall.onclick = () => { if (callAmount <= 0) playPokerSfx("check", true); closeMobileRaiseSheet(); send({ type: "ACTION", name: myName, action: "CALL" }); };
                 mRaise.onclick = () => {
                     syncInputToSlider();
                     const raiseTo = parseFloat(slider.value);
                     const extraAmount = Math.round((raiseTo - currentBet) * 100) / 100;
+                    if (maxRaiseTo > 0 && raiseTo >= maxRaiseTo) playPokerSfx("allin", true);
                     closeMobileRaiseSheet();
                     send({ type: "ACTION", name: myName, action: "RAISE", amount: extraAmount });
                 };
@@ -10290,6 +10539,7 @@
 
     window.addEventListener("load", () => {
         initMicroInteractions();
+        initSfxControls();
         initMobileGestures();
         hydrateChatShortcutThumbs();
         applyI18n();
@@ -10306,8 +10556,5 @@
         layoutTable();
     });
 </script>
-</body>
-</html>
-cript>
 </body>
 </html>
