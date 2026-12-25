@@ -2763,8 +2763,8 @@
             right: auto;
             top: auto;
             bottom: 16px;
-            width: 330px;
-            height: min(460px, 68dvh);
+            width: 356px;
+            height: min(556px, 80dvh);
             border: 1px solid var(--border-strong);
             border-radius: 16px;
             transform: translateY(115%);
@@ -3720,6 +3720,247 @@
             border-radius: 99px;
         }
 
+
+        /* =====================================================================
+           13. 独立弹幕表情包面板 & 聊天内嵌表情包浮层（全展开网格，零横向隐藏）
+           ===================================================================== */
+        #meme-drawer {
+            left: 16px;
+            right: auto;
+            top: auto;
+            bottom: 16px;
+            width: 364px;
+            height: auto;
+            max-height: min(640px, 86dvh);
+            border: 1px solid rgba(236, 231, 219, 0.14);
+            border-radius: 20px;
+            transform: translateY(115%);
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+            padding: 0;
+        }
+        #meme-drawer.open {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .meme-drawer-body {
+            gap: 8px;
+            padding: 10px 12px 12px;
+        }
+        .meme-section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: var(--brass);
+            opacity: 0.9;
+            padding: 0 2px;
+        }
+        .meme-section-hint {
+            font-weight: 500;
+            font-size: 11px;
+            color: var(--text-dim);
+            letter-spacing: 0;
+        }
+
+        /* 3×3 全展开梗图网格：桌面鼠标与手机触控都无需左右滑 */
+        .meme-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 7px;
+        }
+        .meme-picker-grid.is-compact { gap: 6px; }
+        .meme-tile {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 4px;
+            padding: 5px;
+            border-radius: 14px;
+            background: #0e1a13;
+            border: 1px solid rgba(236, 231, 219, 0.09);
+            color: var(--text);
+            cursor: pointer;
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.16s ease, background-color 0.16s ease;
+        }
+        .meme-tile:hover {
+            transform: translateY(-2px);
+            border-color: rgba(214, 182, 105, 0.5);
+            background: #172a1f;
+        }
+        .meme-tile:active { transform: scale(0.95); }
+        .meme-tile-art {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f4efe2;
+            border: 1px solid rgba(20, 34, 25, 0.18);
+        }
+        .meme-tile-art img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.22s ease;
+        }
+        .meme-tile:hover .meme-tile-art img { transform: scale(1.06); }
+        .meme-picker-grid.is-compact .meme-tile-label { font-size: 10.5px; letter-spacing: -0.01em; }
+        .meme-tile-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text);
+            text-align: center;
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 2px;
+        }
+
+        /* 6×2 全展开常用表情网格 */
+        .emoji-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 4px;
+            padding: 6px;
+            border-radius: 14px;
+            background: #0e1a13;
+            border: 1px solid rgba(236, 231, 219, 0.08);
+        }
+        .emoji-tile {
+            height: 34px;
+            border-radius: 9px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+        }
+        .emoji-tile:hover {
+            background: rgba(236, 231, 219, 0.08);
+            border-color: rgba(214, 182, 105, 0.3);
+            transform: scale(1.12);
+        }
+        .emoji-tile:active { transform: scale(0.92); }
+
+        /* 聊天框内嵌表情包触发按钮与弹出浮层 */
+        .btn-emoji-trigger {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: var(--text-muted);
+            background: #0e1a13;
+            border: 1px solid rgba(236, 231, 219, 0.16);
+            transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, transform 0.14s ease;
+        }
+        .btn-emoji-trigger:hover,
+        .btn-emoji-trigger.active {
+            color: var(--brass);
+            border-color: var(--brass);
+            background: rgba(214, 182, 105, 0.12);
+        }
+        .btn-emoji-trigger:active { transform: scale(0.94); }
+
+        .emoji-popover {
+            position: absolute;
+            left: 10px;
+            right: 10px;
+            bottom: 60px;
+            max-height: calc(100% - 70px);
+            display: flex;
+            flex-direction: column;
+            background: #16271d;
+            border: 1px solid rgba(214, 182, 105, 0.28);
+            border-radius: 18px;
+            padding: 10px;
+            gap: 8px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.56);
+            z-index: 20;
+            animation: epFadeUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes epFadeUp {
+            from { opacity: 0; transform: translateY(8px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .ep-tabs {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .ep-tab {
+            padding: 4px 12px;
+            border-radius: 99px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: #0e1a13;
+            border: 1px solid rgba(236, 231, 219, 0.1);
+            transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+        }
+        .ep-tab.active {
+            background: var(--brass);
+            color: var(--brass-ink);
+            border-color: var(--brass);
+        }
+        .ep-close {
+            margin-left: auto;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            color: var(--text-muted);
+            background: rgba(236, 231, 219, 0.06);
+        }
+        .ep-close:hover { color: var(--text); background: rgba(236, 231, 219, 0.14); }
+        .ep-panel { min-height: 0; overflow-y: auto; padding-right: 2px; }
+
+        #view-game.is-mobile-portrait #btn-meme-top {
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            background: rgba(236, 231, 219, 0.06);
+            border-color: rgba(236, 231, 219, 0.14);
+        }
+        @media (min-width: 681px) and (max-width: 1024px) {
+            #meme-drawer { left: 12px; bottom: 12px; width: 340px; height: min(520px, 68dvh); }
+        }
+        @media (max-width: 680px) {
+            #meme-drawer {
+                left: 0;
+                right: 0;
+                bottom: 0;
+                width: 100%;
+                height: auto;
+                max-height: min(84dvh, 660px);
+                border-radius: 20px 20px 0 0;
+                border-bottom: none;
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+            .emoji-popover { max-height: calc(100% - 70px); }
+        }
+        @media (orientation: landscape) and (max-height: 540px) {
+            #meme-drawer { left: 10px; bottom: 8px; width: 320px; height: min(320px, 84dvh); }
+        }
+
     </style>
 </head>
 <body>
@@ -3897,6 +4138,9 @@
             </div>
 
             <div class="header-group">
+                <button class="chip-btn hidden" id="btn-meme-top" onclick="openDrawer('meme-drawer')" data-i18n-title="meme.drawerTitle" title="弹幕表情包">
+                    <span class="btn-ico">🎭</span><span class="btn-lbl-desktop" data-i18n="game.memes">表情</span>
+                </button>
                 <button class="chip-btn hidden" id="btn-chat-top" onclick="openDrawer('chat-drawer')" data-i18n-title="game.chat" title="聊天">
                     <span class="btn-ico">💬</span><span class="btn-lbl-desktop" data-i18n="game.chat">聊天</span>
                     <span id="chat-unread-dot" class="unread-dot hidden"></span>
@@ -4128,12 +4372,30 @@
         <div class="drawer-body scrollable log-content" id="log-content"></div>
     </aside>
 
+    <aside id="meme-drawer" class="drawer drawer-right" aria-label="弹幕表情包">
+        <div class="drawer-header">
+            <span data-i18n="meme.drawerTitle">弹幕表情包</span>
+            <button class="icon-close" onclick="closeAllDrawers()" aria-label="关闭">&times;</button>
+        </div>
+        <div class="drawer-body scrollable meme-drawer-body">
+            <div class="meme-section-head">
+                <span data-i18n="meme.sectionStickers">梗图弹幕 · 9</span>
+                <span class="meme-section-hint" data-i18n="meme.tapHint">点击即刻飘屏</span>
+            </div>
+            <div id="meme-drawer-grid" class="meme-picker-grid"></div>
+            <div class="meme-section-head" style="margin-top:4px;">
+                <span data-i18n="meme.sectionEmojis">常用表情 · 12</span>
+            </div>
+            <div id="meme-drawer-emojis" class="emoji-picker-grid"></div>
+        </div>
+    </aside>
+
     <aside id="chat-drawer" class="drawer drawer-right" aria-label="聊天">
         <div class="drawer-header">
             <span data-i18n="chat.title">牌桌闲聊</span>
             <button class="icon-close" onclick="closeAllDrawers()" aria-label="关闭">&times;</button>
         </div>
-        <div class="drawer-body" style="overflow:hidden;">
+        <div class="drawer-body" style="overflow:hidden; position:relative;">
             <div class="danmaku-switch-row">
                 <span data-i18n="chat.danmaku">飘屏弹幕</span>
                 <label class="switch" style="transform:scale(0.84); transform-origin:right center;">
@@ -4142,34 +4404,26 @@
                 </label>
             </div>
             <div id="chat-list" class="chat-list scrollable"></div>
-            <div class="chat-emojis">
-                <button type="button" onclick="appendEmoji('🍆')">🍆</button>
-                <button type="button" onclick="appendEmoji('🍑')">🍑</button>
-                <button type="button" onclick="appendEmoji('💦')">💦</button>
-                <button type="button" onclick="appendEmoji('👅')">👅</button>
-                <button type="button" onclick="appendEmoji('🍌')">🍌</button>
-                <button type="button" onclick="appendEmoji('🤡')">🤡</button>
-                <button type="button" onclick="appendEmoji('💩')">💩</button>
-                <button type="button" onclick="appendEmoji('🥵')">🥵</button>
-                <button type="button" onclick="appendEmoji('🥴')">🥴</button>
-                <button type="button" onclick="appendEmoji('😎')">😎</button>
-                <button type="button" onclick="appendEmoji('😂')">😂</button>
-                <button type="button" onclick="appendEmoji('🤬')">🤬</button>
+
+            <!-- 聊天内嵌精致表情与表情包浮层（点输入栏笑脸按钮弹出，零横向滚动隐藏） -->
+            <div id="emoji-popover" class="emoji-popover hidden" role="dialog" aria-label="表情与梗图">
+                <div class="ep-tabs">
+                    <button type="button" class="ep-tab active" data-ep-tab="memes" onclick="switchEmojiPopoverTab('memes')" data-i18n="meme.tabStickers">表情包</button>
+                    <button type="button" class="ep-tab" data-ep-tab="emojis" onclick="switchEmojiPopoverTab('emojis')" data-i18n="meme.tabEmojis">小表情</button>
+                    <button type="button" class="ep-close" onclick="closeEmojiPopover()" aria-label="关闭">&times;</button>
+                </div>
+                <div id="ep-panel-memes" class="ep-panel scrollable">
+                    <div id="ep-meme-grid" class="meme-picker-grid is-compact"></div>
+                </div>
+                <div id="ep-panel-emojis" class="ep-panel scrollable hidden">
+                    <div id="ep-emoji-grid" class="emoji-picker-grid"></div>
+                </div>
             </div>
-            <div class="chat-shortcuts">
-                <button type="button" onclick="sendQuickChat('我要验牌')">我要验牌</button>
-                <button type="button" onclick="sendQuickChat('牌没问题')">牌没问题</button>
-                <button type="button" onclick="sendQuickChat('HERO FOLD')">HERO FOLD</button>
-                <button type="button" onclick="sendQuickChat('偷鸡')">偷鸡</button>
-                <button type="button" onclick="sendQuickChat('抓鸡')">抓鸡</button>
-                <button type="button" onclick="sendQuickChat('游击队')">游击队</button>
-                <button type="button" onclick="sendQuickChat('我的很大，你忍一下')">我的很大</button>
-                <button type="button" onclick="sendQuickChat('Nice Hand')">Nice Hand</button>
-                <button type="button" onclick="sendQuickChat('HERO CALL')">HERO CALL</button>
-            </div>
+
             <div class="chat-input-row">
+                <button type="button" id="btn-emoji-popover" class="btn-emoji-trigger" onclick="toggleEmojiPopover(event)" data-i18n-title="chat.emojiBtn" title="表情与梗图" aria-label="表情与梗图">☺</button>
                 <input type="text" id="chat-input" data-i18n-placeholder="chat.placeholder" placeholder="输入消息..." autocomplete="off">
-                <button type="button" class="btn btn-primary btn-sm" style="height:40px;" onclick="submitChatInput()" data-i18n="chat.send">发送</button>
+                <button type="button" class="btn btn-primary btn-sm" style="height:40px; padding:0 16px;" onclick="submitChatInput()" data-i18n="chat.send">发送</button>
             </div>
         </div>
     </aside>
@@ -4519,6 +4773,14 @@
             "game.ledger": "战绩",
             "game.ledgerTitle": "战绩账单",
             "game.chat": "聊天",
+            "game.memes": "表情",
+            "meme.drawerTitle": "弹幕表情包",
+            "meme.sectionStickers": "梗图弹幕 · 9",
+            "meme.sectionEmojis": "常用表情 · 12",
+            "meme.tapHint": "点击即刻飘屏",
+            "meme.tabStickers": "表情包",
+            "meme.tabEmojis": "小表情",
+            "chat.emojiBtn": "表情与梗图",
             "game.fullscreen": "全屏切换",
             "game.menu": "菜单",
             "game.pot": "底池",
@@ -4701,6 +4963,14 @@
             "game.ledger": "Ledger",
             "game.ledgerTitle": "Player Ledger",
             "game.chat": "Chat",
+            "game.memes": "Memes",
+            "meme.drawerTitle": "Stickers & Memes",
+            "meme.sectionStickers": "Meme Stickers · 9",
+            "meme.sectionEmojis": "Quick Emojis · 12",
+            "meme.tapHint": "Tap to launch",
+            "meme.tabStickers": "Memes",
+            "meme.tabEmojis": "Emojis",
+            "chat.emojiBtn": "Emoji & Memes",
             "game.fullscreen": "Fullscreen",
             "game.menu": "Menu",
             "game.pot": "Pot",
@@ -4883,6 +5153,14 @@
             "game.ledger": "収支",
             "game.ledgerTitle": "収支表",
             "game.chat": "チャット",
+            "game.memes": "ミーム",
+            "meme.drawerTitle": "ミーム弾幕",
+            "meme.sectionStickers": "ミーム・9枚",
+            "meme.sectionEmojis": "絵文字・12個",
+            "meme.tapHint": "タップで送信",
+            "meme.tabStickers": "ミーム",
+            "meme.tabEmojis": "絵文字",
+            "chat.emojiBtn": "絵文字・ミーム",
             "game.fullscreen": "全画面",
             "game.menu": "メニュー",
             "game.pot": "ポット",
@@ -5065,6 +5343,14 @@
             "game.ledger": "Bilan",
             "game.ledgerTitle": "Bilan des joueurs",
             "game.chat": "Chat",
+            "game.memes": "Mèmes",
+            "meme.drawerTitle": "Stickers & Mèmes",
+            "meme.sectionStickers": "Stickers mèmes · 9",
+            "meme.sectionEmojis": "Émojis · 12",
+            "meme.tapHint": "Touchez pour envoyer",
+            "meme.tabStickers": "Mèmes",
+            "meme.tabEmojis": "Émojis",
+            "chat.emojiBtn": "Émojis & Mèmes",
             "game.fullscreen": "Plein écran",
             "game.menu": "Menu",
             "game.pot": "Pot",
@@ -5272,19 +5558,7 @@
             const k = el.dataset.i18nTitle;
             if (k) el.setAttribute("title", t(k));
         });
-        document.querySelectorAll(".chat-shortcuts button").forEach(btn => {
-            const oc = btn.getAttribute("onclick") || "";
-            const m = oc.match(/sendQuickChat\('([^']+)'\)/);
-            if (!m) return;
-            const key = m[1];
-            const loc = MEME_I18N[currentLang]?.[key];
-            const zhDefault = key === "我的很大，你忍一下" ? "我的很大" : key;
-            const label = loc ? loc.btn : zhDefault;
-            const thumb = btn.querySelector(".chat-shortcut-thumb");
-            btn.textContent = "";
-            if (thumb) btn.appendChild(thumb);
-            btn.appendChild(document.createTextNode(label));
-        });
+        renderMemePickers();
         if (latestGameState && latestGameState.game) {
             renderEngine(latestGameState);
         }
@@ -5521,7 +5795,8 @@
     // -------------------------------------------------------------------------
     function closeAllDrawers() {
         document.getElementById("drawer-backdrop").classList.add("hidden");
-        ["log-drawer", "chat-drawer", "host-panel", "player-panel", "spectator-panel"].forEach(id => {
+        closeEmojiPopover();
+        ["log-drawer", "chat-drawer", "meme-drawer", "host-panel", "player-panel", "spectator-panel"].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.remove("open");
         });
@@ -5604,21 +5879,82 @@
         return loc ? { ...base, ...loc } : base;
     }
 
+    const QUICK_EMOJIS = ['🍆','🍑','💦','👅','🍌','🤡','💩','🥵','🥴','😎','😂','🤬'];
+    const MEME_KEYS = ['我要验牌','牌没问题','HERO FOLD','偷鸡','抓鸡','游击队','我的很大，你忍一下','Nice Hand','HERO CALL'];
+
+    function renderMemePickers() {
+        const memeHtml = MEME_KEYS.map(key => {
+            const meta = getMemeMeta(key);
+            if (!meta) return "";
+            const loc = MEME_I18N[currentLang]?.[key];
+            const label = loc ? loc.btn : (key === "我的很大，你忍一下" ? "我的很大" : key);
+            return `<button type="button" class="meme-tile" onclick="sendMemeFromPicker('${escapeHtml(key)}')" title="${escapeHtml(meta.title)}">
+                <span class="meme-tile-art"><img src="${meta.img}" alt="${escapeHtml(label)}" decoding="async"></span>
+                <span class="meme-tile-label">${escapeHtml(label)}</span>
+            </button>`;
+        }).join("");
+
+        const drawerGrid = document.getElementById("meme-drawer-grid");
+        if (drawerGrid) drawerGrid.innerHTML = memeHtml;
+        const popGrid = document.getElementById("ep-meme-grid");
+        if (popGrid) popGrid.innerHTML = memeHtml;
+
+        const drawerEmojis = document.getElementById("meme-drawer-emojis");
+        if (drawerEmojis) {
+            drawerEmojis.innerHTML = QUICK_EMOJIS.map(em =>
+                `<button type="button" class="emoji-tile" onclick="sendEmojiDanmaku('${em}')" aria-label="${em}">${em}</button>`
+            ).join("");
+        }
+        const popEmojis = document.getElementById("ep-emoji-grid");
+        if (popEmojis) {
+            popEmojis.innerHTML = QUICK_EMOJIS.map(em =>
+                `<button type="button" class="emoji-tile" onclick="appendEmojiAndStay('${em}')" aria-label="${em}">${em}</button>`
+            ).join("");
+        }
+    }
+
     function hydrateChatShortcutThumbs() {
-        document.querySelectorAll(".chat-shortcuts button").forEach(btn => {
-            if (btn.querySelector(".chat-shortcut-thumb")) return;
-            const oc = btn.getAttribute("onclick") || "";
-            const m = oc.match(/sendQuickChat\('([^']+)'\)/);
-            if (!m) return;
-            const meta = getMemeMeta(m[1]);
-            if (!meta) return;
-            const img = document.createElement("img");
-            img.className = "chat-shortcut-thumb";
-            img.src = meta.img;
-            img.alt = "";
-            img.decoding = "async";
-            btn.prepend(img);
+        renderMemePickers();
+    }
+
+    function sendMemeFromPicker(key) {
+        sendQuickChat(key);
+        closeEmojiPopover();
+    }
+
+    function sendEmojiDanmaku(emoji) {
+        sendQuickChat(emoji);
+    }
+
+    function appendEmojiAndStay(emoji) {
+        appendEmoji(emoji);
+    }
+
+    function toggleEmojiPopover(e) {
+        if (e) e.stopPropagation();
+        const pop = document.getElementById("emoji-popover");
+        const btn = document.getElementById("btn-emoji-popover");
+        if (!pop) return;
+        const willOpen = pop.classList.contains("hidden");
+        pop.classList.toggle("hidden", !willOpen);
+        if (btn) btn.classList.toggle("active", willOpen);
+    }
+
+    function closeEmojiPopover() {
+        const pop = document.getElementById("emoji-popover");
+        const btn = document.getElementById("btn-emoji-popover");
+        if (pop) pop.classList.add("hidden");
+        if (btn) btn.classList.remove("active");
+    }
+
+    function switchEmojiPopoverTab(tab) {
+        document.querySelectorAll(".ep-tab").forEach(b => {
+            b.classList.toggle("active", b.dataset.epTab === tab);
         });
+        const pm = document.getElementById("ep-panel-memes");
+        const pe = document.getElementById("ep-panel-emojis");
+        if (pm) pm.classList.toggle("hidden", tab !== "memes");
+        if (pe) pe.classList.toggle("hidden", tab !== "emojis");
     }
 
     function sendQuickChat(msg) {
@@ -6422,7 +6758,7 @@
             localChatVersion = g.chatVersion;
         }
 
-        if (myName !== "") document.getElementById("btn-chat-top").classList.remove("hidden");
+        if (myName !== "") { document.getElementById("btn-chat-top").classList.remove("hidden"); const bm = document.getElementById("btn-meme-top"); if (bm) bm.classList.remove("hidden"); }
         if (playersArray.length > 0) {
             document.getElementById("btn-ledger-top").classList.remove("hidden");
             document.getElementById("btn-log-top").classList.remove("hidden");
@@ -7275,6 +7611,7 @@
 
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
+            closeEmojiPopover();
             closeAllDrawers();
             closeStandupPopover();
         }
@@ -7290,7 +7627,7 @@
         if (reduced) return;
 
         document.addEventListener("pointerdown", (e) => {
-            const btn = e.target.closest(".btn, .action-btn, .m-act-btn, .chip-btn, .chat-shortcuts button");
+            const btn = e.target.closest(".btn, .action-btn, .m-act-btn, .chip-btn, .meme-tile, .btn-emoji-trigger");
             if (!btn || btn.disabled) return;
             const rect = btn.getBoundingClientRect();
             let wrap = btn.querySelector(":scope > .fx-ripple-wrap");
