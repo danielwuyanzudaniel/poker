@@ -367,55 +367,37 @@
             position: relative;
             height: 116px;
         }
-        .os-card-pair {
-            position: relative;
-            width: 132px;
-            height: 102px;
+        .os-table-glyph {
+            width: 118px;
+            height: 76px;
+            border-radius: 999px;
+            border: 2px solid rgba(214, 182, 105, 0.52);
+            background: rgba(214, 182, 105, 0.08);
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background-color 0.2s ease;
         }
-        button.offsuit-card:hover .os-card-pair { transform: translateY(-4px); }
-        .os-mini-card {
+        .os-table-glyph::before {
+            content: '';
             position: absolute;
-            width: 64px;
-            height: 90px;
-            border-radius: 9px;
-            background: #ece7db;
-            border: 1px solid rgba(20, 29, 23, 0.2);
-            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.34);
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            justify-content: space-between;
-            padding: 7px 8px;
-            font-weight: 800;
+            inset: 8px;
+            border-radius: 999px;
+            border: 1px dashed rgba(214, 182, 105, 0.42);
+        }
+        .os-table-glyph span {
+            font-size: 28px;
+            font-weight: 300;
+            color: var(--brass);
             line-height: 1;
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateY(-1px);
         }
-        .os-mini-card .os-rank { font-size: 16px; }
-        .os-mini-card .os-suit { font-size: 22px; align-self: center; margin-bottom: 10px; }
-        .os-mini-card.c-l {
-            transform: translateX(-22px) rotate(-10deg);
-            color: var(--suit-spade);
-            z-index: 1;
+        button.offsuit-card:hover .os-table-glyph {
+            transform: scale(1.05);
+            border-color: var(--brass);
+            background: rgba(214, 182, 105, 0.12);
         }
-        .os-mini-card.c-r {
-            transform: translateX(22px) rotate(9deg);
-            color: var(--suit-heart);
-            z-index: 2;
-        }
-        .os-mini-card.c-back {
-            background-color: #9f2323;
-            background-image:
-                linear-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255, 255, 255, 0.18) 1px, transparent 1px);
-            background-size: 6px 6px;
-            border: 2.5px solid #ece7db;
-        }
-        button.offsuit-card:hover .os-mini-card.c-l { transform: translateX(-28px) rotate(-13deg); }
-        button.offsuit-card:hover .os-mini-card.c-r { transform: translateX(28px) rotate(12deg); }
 
         .os-chip-glyph {
             width: 82px;
@@ -537,7 +519,7 @@
             .offsuit-grid { grid-template-columns: 1fr; gap: 12px; }
             .offsuit-card { min-height: auto; padding: 20px; border-radius: 22px; gap: 12px; }
             .offsuit-emblem { height: 74px; margin: 4px 0; }
-            .os-card-pair { transform: scale(0.76); }
+            .os-table-glyph { width: 92px; height: 60px; } .os-table-glyph span { font-size: 22px; }
             .os-chip-glyph { width: 64px; height: 64px; }
             .os-chip-glyph span { font-size: 24px; }
             .offsuit-foot { flex-direction: column; align-items: flex-start; gap: 8px; }
@@ -3521,16 +3503,7 @@
                         <span class="offsuit-arrow" aria-hidden="true">↗</span>
                     </div>
                     <div class="offsuit-emblem" aria-hidden="true">
-                        <div class="os-card-pair">
-                            <div class="os-mini-card c-l">
-                                <span class="os-rank">A</span>
-                                <span class="os-suit">♠</span>
-                            </div>
-                            <div class="os-mini-card c-r">
-                                <span class="os-rank">K</span>
-                                <span class="os-suit">♥</span>
-                            </div>
-                        </div>
+                        <div class="os-table-glyph"><span>+</span></div>
                     </div>
                     <div class="offsuit-card-bottom">
                         <h2 class="offsuit-card-title">创建房间</h2>
