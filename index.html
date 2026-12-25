@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>云德社 · CB POKER</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231a2a20'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23d8b86d'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2216%22%20fill=%22%2315251c%22/%3E%3Cpath%20d=%22M32%2013C32%2013%2018%2025.5%2018%2034.5C18%2040%2022.8%2043.8%2027.6%2043.2C29.5%2043%2031%2042.2%2032%2040.8C33%2042.2%2034.5%2043%2036.4%2043.2C41.2%2043.8%2046%2040%2046%2034.5C46%2025.5%2032%2013%2032%2013Z%22%20fill=%22%23d6b669%22/%3E%3Crect%20x=%2218%22%20y=%2247%22%20width=%2228%22%20height=%224.5%22%20rx=%222.2%22%20fill=%22%23d6b669%22/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="logo.svg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
@@ -251,6 +252,22 @@
             padding: 0 2px;
         }
         .offsuit-wordmark-wrap {
+            display: flex;
+            align-items: center;
+            gap: clamp(12px, 1.8vw, 20px);
+            flex-wrap: wrap;
+        }
+        .brand-logo-mark {
+            width: clamp(46px, 6.2vw, 70px);
+            height: clamp(46px, 6.2vw, 70px);
+            flex-shrink: 0;
+            display: block;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .offsuit-wordmark-wrap:hover .brand-logo-mark {
+            transform: translateY(-2px);
+        }
+        .brand-text-group {
             display: flex;
             align-items: baseline;
             gap: 14px;
@@ -3490,8 +3507,16 @@
         <div class="offsuit-shell">
             <header class="offsuit-header">
                 <div class="offsuit-wordmark-wrap">
-                    <h1 class="logo-title">云德社</h1>
-                    <span class="brand-mark-en">CB POKER</span>
+                    <svg class="brand-logo-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                        <rect x="2" y="2" width="60" height="60" rx="16" fill="#15251c" stroke="#d6b669" stroke-opacity="0.42" stroke-width="1.6"/>
+                        <path d="M32 14C32 14 19.5 25.8 19.5 34C19.5 39.2 23.6 42.6 28.1 42.2C29.8 42.1 31.1 41.3 32 40.1C32.9 41.3 34.2 42.1 35.9 42.2C40.4 42.6 44.5 39.2 44.5 34C44.5 25.8 32 14 32 14Z" fill="#d6b669"/>
+                        <rect x="19" y="45.8" width="26" height="3.2" rx="1.6" fill="#d6b669"/>
+                        <rect x="24.5" y="51.2" width="15" height="2.6" rx="1.3" fill="#d6b669" fill-opacity="0.65"/>
+                    </svg>
+                    <div class="brand-text-group">
+                        <h1 class="logo-title">云德社</h1>
+                        <span class="brand-mark-en">CB POKER</span>
+                    </div>
                 </div>
                 <p class="offsuit-tagline">简约纯粹，专心打牌。<br>好友私人德州扑克桌面。</p>
             </header>
