@@ -2944,7 +2944,7 @@
             width: 100%;
             height: 100%;
             min-height: 0;
-            padding: 6px 10px max(12px, env(safe-area-inset-bottom));
+            padding: 6px 10px max(22px, calc(env(safe-area-inset-bottom) + 16px));
             gap: 10px;
             position: relative;
         }
@@ -3961,6 +3961,1110 @@
             #meme-drawer { left: 10px; bottom: 8px; width: 320px; height: min(320px, 84dvh); }
         }
 
+
+        /* =====================================================================
+           11. 新手攻略（图文牌型说明）与胜率计算器（Offsuit 哑光墨绿黄铜风）
+           ===================================================================== */
+        .tools-q-ico {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 1.4px solid var(--brass);
+            color: var(--brass);
+            font-size: 11px;
+            font-weight: 800;
+            line-height: 1;
+            font-family: var(--font-ui);
+        }
+        #btn-tools-top {
+            border-color: rgba(214, 182, 105, 0.28);
+            color: var(--text);
+        }
+        #btn-tools-top:hover {
+            border-color: rgba(214, 182, 105, 0.55);
+            background: rgba(214, 182, 105, 0.08);
+        }
+        #view-game.is-mobile-portrait #btn-tools-top,
+        #view-game.is-mobile-portrait #btn-meme-top,
+        #view-game.is-mobile-portrait #btn-chat-top,
+        #view-game.is-mobile-portrait #btn-mobile-menu {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            background: rgba(236, 231, 219, 0.06);
+            border-color: rgba(236, 231, 219, 0.14);
+        }
+        #view-game.is-mobile-portrait #btn-tools-top {
+            border-color: rgba(214, 182, 105, 0.34);
+        }
+        #view-game.is-mobile-portrait .game-header {
+            padding: max(8px, env(safe-area-inset-top)) 10px 4px;
+            gap: 6px;
+        }
+        #view-game.is-mobile-portrait .header-group { gap: 4px; }
+        #view-game.is-mobile-portrait .rules-pill {
+            max-width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            padding: 0 7px;
+            font-size: 10px;
+        }
+
+        #tools-modal { z-index: 260; padding: 16px; }
+        .tools-sheet {
+            width: min(820px, 100%);
+            max-width: 820px;
+            max-height: min(90dvh, 840px);
+            padding: 0;
+            gap: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            background: #15251c;
+            border: 1px solid rgba(236, 231, 219, 0.14);
+            border-radius: 22px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62);
+        }
+        .tools-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            background: #101e16;
+            border-bottom: 1px solid rgba(236, 231, 219, 0.09);
+            flex-shrink: 0;
+        }
+        .tools-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        .tools-brand-mark {
+            width: 26px;
+            height: 26px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(214, 182, 105, 0.12);
+            border: 1px solid rgba(214, 182, 105, 0.34);
+            color: var(--brass);
+            font-weight: 800;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .tools-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+        }
+        .tools-tabs {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 3px;
+            margin-left: auto;
+            border-radius: 999px;
+            background: #0b1510;
+            border: 1px solid rgba(236, 231, 219, 0.1);
+        }
+        .tools-tab {
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+            transition: background-color 0.16s ease, color 0.16s ease;
+        }
+        .tools-tab:hover { color: var(--text); }
+        .tools-tab.active {
+            background: var(--brass);
+            color: var(--brass-ink);
+        }
+        .tools-body {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 16px 18px 20px;
+            -webkit-overflow-scrolling: touch;
+        }
+        .tools-panel { display: flex; flex-direction: column; gap: 14px; }
+
+        /* Tab 1: 图文牌型说明书 */
+        .guide-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .guide-flow {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+        .guide-flow-step {
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: #0e1a13;
+            border: 1px solid rgba(236, 231, 219, 0.09);
+            color: var(--text);
+            font-weight: 500;
+        }
+        .guide-flow-arrow { color: var(--text-dim); font-size: 11px; }
+        .tools-pill-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            background: #0e1a13;
+            border: 1px solid rgba(236, 231, 219, 0.14);
+            transition: all 0.15s ease;
+        }
+        .tools-pill-toggle:hover { border-color: rgba(214, 182, 105, 0.45); color: var(--text); }
+        .tools-pill-toggle.active {
+            background: rgba(214, 182, 105, 0.16);
+            border-color: rgba(214, 182, 105, 0.65);
+            color: var(--brass);
+        }
+        .guide-sd-banner {
+            padding: 9px 12px;
+            border-radius: 12px;
+            background: rgba(214, 182, 105, 0.09);
+            border: 1px solid rgba(214, 182, 105, 0.34);
+            color: #e9d399;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .guide-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .guide-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px 13px;
+            border-radius: 14px;
+            background: #101d16;
+            border: 1px solid rgba(236, 231, 219, 0.08);
+            transition: border-color 0.15s ease;
+        }
+        .guide-row:hover { border-color: rgba(214, 182, 105, 0.28); }
+        .guide-row.is-top { border-color: rgba(214, 182, 105, 0.24); }
+        .guide-row-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        .guide-rank-num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 26px;
+            height: 22px;
+            padding: 0 6px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            background: rgba(236, 231, 219, 0.07);
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+        .guide-row.is-top .guide-rank-num {
+            background: rgba(214, 182, 105, 0.18);
+            color: var(--brass);
+        }
+        .guide-hand-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .guide-sd-tag {
+            margin-left: auto;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: rgba(52, 211, 153, 0.14);
+            color: #6ee7b7;
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .guide-sd-tag.is-down {
+            background: rgba(212, 105, 101, 0.14);
+            color: #f0a4a1;
+            border-color: rgba(212, 105, 101, 0.32);
+        }
+        .guide-cards {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .g-card {
+            width: 34px;
+            height: 46px;
+            border-radius: 6px;
+            background: #f4efe3;
+            border: 1px solid rgba(20, 29, 23, 0.16);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 3px 2px 4px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+            font-weight: 800;
+            line-height: 1;
+            user-select: none;
+            flex-shrink: 0;
+            font-family: var(--font-ui);
+        }
+        .g-card .gr { font-size: 12px; letter-spacing: -0.04em; }
+        .g-card .gs { font-size: 15px; line-height: 0.9; }
+        .g-card.s-s { color: var(--suit-spade); }
+        .g-card.s-h { color: var(--suit-heart); }
+        .g-card.s-d { color: var(--suit-diamond); }
+        .g-card.s-c { color: var(--suit-club); }
+        .g-card.is-kicker { opacity: 0.48; }
+        .guide-desc {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            line-height: 1.48;
+        }
+        .guide-rules-note {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(236, 231, 219, 0.08);
+        }
+        .guide-note-chip {
+            font-size: 11px;
+            color: var(--text-muted);
+            padding: 4px 9px;
+            border-radius: 8px;
+            background: rgba(236, 231, 219, 0.04);
+            border: 1px solid rgba(236, 231, 219, 0.08);
+        }
+        .guide-note-chip strong { color: var(--brass); font-weight: 600; }
+
+        /* Tab 2: 胜率计算器 */
+        .calc-topbar {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 9px 11px;
+            border-radius: 13px;
+            background: #101d16;
+            border: 1px solid rgba(236, 231, 219, 0.08);
+        }
+        .calc-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            height: 30px;
+            padding: 0 11px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text);
+            background: #182b20;
+            border: 1px solid rgba(236, 231, 219, 0.14);
+            transition: all 0.14s ease;
+            white-space: nowrap;
+        }
+        .calc-btn:hover { border-color: rgba(214, 182, 105, 0.5); background: #1e3528; }
+        .calc-btn.is-accent {
+            background: rgba(214, 182, 105, 0.16);
+            border-color: rgba(214, 182, 105, 0.55);
+            color: var(--brass);
+        }
+        .calc-btn.is-accent:hover { background: rgba(214, 182, 105, 0.24); }
+        .calc-opp-stepper {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: auto;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .calc-step-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #182b20;
+            border: 1px solid rgba(236, 231, 219, 0.14);
+            color: var(--text);
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1;
+        }
+        .calc-step-btn:hover { border-color: var(--brass); color: var(--brass); }
+        .calc-opp-num {
+            min-width: 18px;
+            text-align: center;
+            font-weight: 700;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+        }
+        .calc-sync-note {
+            font-size: 11px;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 2px;
+        }
+        .calc-sync-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #34d399;
+            flex-shrink: 0;
+        }
+        .calc-sync-dot.is-idle { background: var(--text-dim); }
+        .calc-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+            gap: 14px;
+            align-items: start;
+        }
+        .calc-left {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 0;
+        }
+        .calc-slots-box {
+            padding: 13px;
+            border-radius: 16px;
+            background: radial-gradient(circle at 50% 0%, #1a3727 0%, #0f1d15 100%);
+            border: 1px solid rgba(236, 231, 219, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .calc-slot-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .calc-slot-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+        .calc-slot-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: nowrap;
+        }
+        .calc-slot-sep {
+            width: 1px;
+            height: 36px;
+            background: rgba(236, 231, 219, 0.12);
+            margin: 0 1px;
+            flex-shrink: 0;
+        }
+        .calc-slot {
+            position: relative;
+            width: 48px;
+            height: 66px;
+            border-radius: 9px;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(11, 21, 16, 0.6);
+            border: 1.5px dashed rgba(236, 231, 219, 0.22);
+            color: var(--text-dim);
+            font-size: 10px;
+            font-weight: 600;
+            transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+            flex-shrink: 0;
+        }
+        .calc-slot:hover { border-color: rgba(214, 182, 105, 0.55); transform: translateY(-1px); }
+        .calc-slot.is-active {
+            border-style: solid;
+            border-color: var(--brass);
+            box-shadow: 0 0 0 3px rgba(214, 182, 105, 0.2);
+            color: var(--brass);
+        }
+        .calc-slot.is-filled {
+            background: #f4efe3;
+            border-style: solid;
+            border-color: rgba(20, 29, 23, 0.18);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            padding: 5px 4px;
+            justify-content: space-between;
+            font-family: var(--font-ui);
+        }
+        .calc-slot.is-filled.is-active {
+            border-color: var(--brass);
+            box-shadow: 0 0 0 3px rgba(214, 182, 105, 0.28), 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        .calc-slot.is-filled .gr { font-size: 16px; font-weight: 800; line-height: 1; letter-spacing: -0.04em; }
+        .calc-slot.is-filled .gs { font-size: 21px; line-height: 0.9; }
+        .calc-slot.s-s { color: var(--suit-spade); }
+        .calc-slot.s-h { color: var(--suit-heart); }
+        .calc-slot.s-d { color: var(--suit-diamond); }
+        .calc-slot.s-c { color: var(--suit-club); }
+        .calc-slot-x {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #233329;
+            border: 1px solid rgba(236, 231, 219, 0.28);
+            color: var(--text);
+            font-size: 11px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+        .calc-slot-x:hover { background: #a83834; border-color: #f0a4a1; }
+
+        /* Inline 4-suit Card Picker */
+        .calc-picker {
+            padding: 10px 10px 11px;
+            border-radius: 14px;
+            background: #101d16;
+            border: 1px solid rgba(236, 231, 219, 0.09);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .calc-picker-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            color: var(--text-muted);
+            padding: 0 2px 2px;
+        }
+        .calc-picker-row {
+            display: grid;
+            grid-template-columns: 20px minmax(0, 1fr);
+            align-items: center;
+            gap: 5px;
+        }
+        .calc-suit-ico {
+            font-size: 14px;
+            text-align: center;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .calc-suit-ico.s-s { color: #d8dcd6; }
+        .calc-suit-ico.s-h { color: #eb5757; }
+        .calc-suit-ico.s-d { color: #4ea1f3; }
+        .calc-suit-ico.s-c { color: #4cc980; }
+        .calc-rank-grid {
+            display: grid;
+            grid-template-columns: repeat(13, minmax(0, 1fr));
+            gap: 3px;
+        }
+        .calc-rank-grid.is-sd { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+        .calc-pk-btn {
+            height: 29px;
+            border-radius: 6px;
+            background: #f2ede0;
+            border: 1px solid rgba(20, 29, 23, 0.14);
+            font-size: 11px;
+            font-weight: 800;
+            font-family: var(--font-ui);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.09s ease, opacity 0.12s ease, box-shadow 0.12s ease;
+            padding: 0;
+        }
+        .calc-pk-btn.s-s { color: var(--suit-spade); }
+        .calc-pk-btn.s-h { color: var(--suit-heart); }
+        .calc-pk-btn.s-d { color: var(--suit-diamond); }
+        .calc-pk-btn.s-c { color: var(--suit-club); }
+        .calc-pk-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,0.35); }
+        .calc-pk-btn:active:not(:disabled) { transform: scale(0.95); }
+        .calc-pk-btn.is-used {
+            opacity: 0.22;
+            cursor: not-allowed;
+        }
+        .calc-pk-btn.is-current {
+            opacity: 1;
+            box-shadow: 0 0 0 2px var(--brass);
+        }
+
+        /* Right Column: Fancy SVG Equity Ring & Breakdown */
+        .calc-right {
+            padding: 15px 15px 13px;
+            border-radius: 16px;
+            background: #101d16;
+            border: 1px solid rgba(236, 231, 219, 0.09);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 0;
+        }
+        .calc-gauge-wrap {
+            position: relative;
+            width: 176px;
+            height: 176px;
+            margin: 2px auto 0;
+        }
+        .calc-gauge-svg { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+        .calc-gauge-track { fill: none; stroke: rgba(236, 231, 219, 0.08); stroke-width: 13; }
+        .calc-gauge-seg {
+            fill: none;
+            stroke-width: 13;
+            stroke-linecap: butt;
+            transition: stroke-dasharray 0.36s cubic-bezier(0.22, 1, 0.36, 1), stroke-dashoffset 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .calc-gauge-center {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            pointer-events: none;
+        }
+        .calc-eq-num {
+            font-size: 36px;
+            font-weight: 800;
+            line-height: 1.02;
+            letter-spacing: -0.03em;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+        }
+        .calc-eq-lbl {
+            margin-top: 4px;
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--brass);
+        }
+        .calc-eq-sub {
+            margin-top: 2px;
+            font-size: 10px;
+            color: var(--text-dim);
+            font-variant-numeric: tabular-nums;
+        }
+        .calc-cur-hand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 7px 10px;
+            border-radius: 10px;
+            background: rgba(236, 231, 219, 0.04);
+            border: 1px solid rgba(236, 231, 219, 0.08);
+            font-size: 12px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+        .calc-cur-hand strong { color: var(--text); font-weight: 700; }
+        .calc-draw-chip {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(214, 182, 105, 0.14);
+            border: 1px solid rgba(214, 182, 105, 0.38);
+            color: var(--brass);
+        }
+        .calc-wtl-bar {
+            display: flex;
+            height: 6px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: rgba(236, 231, 219, 0.07);
+            gap: 1.5px;
+        }
+        .calc-wtl-seg { height: 100%; transition: width 0.3s ease; }
+        .calc-wtl-seg.is-win { background: #34d399; }
+        .calc-wtl-seg.is-tie { background: #d6b669; }
+        .calc-wtl-seg.is-lose { background: #d46965; }
+        .calc-wtl-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 6px;
+        }
+        .calc-stat {
+            padding: 7px 6px;
+            border-radius: 10px;
+            background: #0b1510;
+            border: 1px solid rgba(236, 231, 219, 0.06);
+            text-align: center;
+        }
+        .calc-stat-k {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10.5px;
+            color: var(--text-muted);
+        }
+        .calc-stat-dot { width: 6px; height: 6px; border-radius: 50%; }
+        .calc-stat-v {
+            margin-top: 2px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+        }
+        .calc-dist {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(236, 231, 219, 0.07);
+        }
+        .calc-dist-title {
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-bottom: 1px;
+        }
+        .calc-dist-row {
+            display: grid;
+            grid-template-columns: 92px minmax(0, 1fr) 42px;
+            align-items: center;
+            gap: 7px;
+            font-size: 11px;
+        }
+        .calc-dist-name {
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .calc-dist-track {
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(236, 231, 219, 0.07);
+            overflow: hidden;
+        }
+        .calc-dist-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: var(--brass);
+            opacity: 0.85;
+            transition: width 0.3s ease;
+        }
+        .calc-dist-row.is-strong .calc-dist-fill { background: #34d399; }
+        .calc-dist-pct {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            color: var(--text);
+            font-weight: 600;
+        }
+        .calc-dist-row.is-zero .calc-dist-pct,
+        .calc-dist-row.is-zero .calc-dist-name { color: var(--text-dim); opacity: 0.65; }
+        .calc-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-top: 4px;
+            font-size: 10.5px;
+            color: var(--text-dim);
+        }
+        @media (max-width: 720px) {
+            .guide-grid { grid-template-columns: 1fr; }
+            .calc-layout { grid-template-columns: 1fr; }
+            .calc-gauge-wrap { width: 158px; height: 158px; }
+            .calc-eq-num { font-size: 32px; }
+        }
+        @media (max-width: 680px) {
+            #tools-modal { padding: 0; align-items: flex-end; }
+            .tools-sheet {
+                width: 100%;
+                max-width: 100%;
+                max-height: 92dvh;
+                border-radius: 20px 20px 0 0;
+                border-bottom: none;
+            }
+            .tools-head { padding: 12px 13px; gap: 8px; flex-wrap: nowrap; }
+            .tools-title { display: none; }
+            .tools-tabs { margin-left: 0; flex: 1; justify-content: center; }
+            .tools-tab { flex: 1; text-align: center; padding: 6px 8px; font-size: 12px; }
+            .tools-body { padding: 12px 12px max(16px, env(safe-area-inset-bottom)); }
+            .g-card { width: 31px; height: 42px; }
+            .calc-slot { width: 44px; height: 60px; }
+            .calc-slot-row { gap: 5px; justify-content: center; }
+            .calc-rank-grid { gap: 2px; }
+            .calc-pk-btn { height: 28px; font-size: 10.5px; }
+            .calc-opp-stepper { margin-left: 0; }
+            .calc-dist-row { grid-template-columns: 88px minmax(0, 1fr) 40px; }
+        }
+
+
+        /* =====================================================================
+           12. All-In 仪式感警告弹窗、手机专属手势提示与电脑端自适应字体缩放
+           ===================================================================== */
+        #allin-overlay {
+            background: radial-gradient(circle at 50% 48%, rgba(214, 182, 105, 0.14) 0%, rgba(7, 14, 10, 0.56) 65%, rgba(5, 10, 7, 0.72) 100%);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+            pointer-events: auto;
+            cursor: pointer;
+            padding: 16px;
+            animation: allinBgIn 0.28s ease-out;
+        }
+        #allin-overlay.is-leaving {
+            animation: allinBgOut 0.34s ease-in forwards;
+        }
+        @keyframes allinBgIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes allinBgOut { from { opacity: 1; } to { opacity: 0; } }
+
+        .allin-ritual-card {
+            width: min(360px, 88vw);
+            padding: 18px 18px 16px;
+            border-radius: 22px;
+            background: linear-gradient(180deg, #16291e 0%, #0e1a13 100%);
+            border: 1.5px solid rgba(214, 182, 105, 0.68);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(214, 182, 105, 0.18) inset;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
+            animation: allinCardPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        #allin-overlay.is-leaving .allin-ritual-card {
+            animation: allinCardOut 0.32s ease-in forwards;
+        }
+        @keyframes allinCardPop {
+            0% { transform: scale(0.76) translateY(20px); opacity: 0; }
+            65% { transform: scale(1.03) translateY(-3px); opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        @keyframes allinCardOut {
+            to { transform: scale(0.94) translateY(-10px); opacity: 0; }
+        }
+        .allin-ritual-head {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            width: 100%;
+        }
+        .allin-ritual-badge {
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 0.12em;
+            color: var(--brass);
+            line-height: 1;
+            font-family: var(--font-ui);
+        }
+        .allin-ritual-amt {
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(168, 56, 52, 0.32);
+            border: 1px solid rgba(242, 161, 153, 0.5);
+            color: #ffd9d5;
+            font-size: 13px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+        .allin-ritual-actor {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            margin-top: -2px;
+        }
+        .allin-ritual-actor strong { color: var(--brass); }
+        .allin-meme-frame {
+            width: min(216px, 56vw);
+            height: min(216px, 56vw);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1.5px solid rgba(214, 182, 105, 0.48);
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+            background: #f5eedb;
+            flex-shrink: 0;
+        }
+        .allin-meme-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .allin-ritual-warn {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 11px;
+            background: rgba(214, 182, 105, 0.12);
+            border: 1px solid rgba(214, 182, 105, 0.36);
+            color: #f3dfb0;
+            font-size: 12.5px;
+            font-weight: 700;
+            line-height: 1.4;
+        }
+        .allin-ritual-sub {
+            font-size: 10.5px;
+            color: var(--text-dim);
+            letter-spacing: 0.04em;
+        }
+        /* Replaced harsh brightness flash with subtle matte brass vignette pulse */
+        .allin-flash { animation: allinPulseBorder 0.7s ease-out; }
+        @keyframes allinPulseBorder {
+            0% { box-shadow: inset 0 0 0 0 rgba(214, 182, 105, 0); }
+            35% { box-shadow: inset 0 0 90px rgba(214, 182, 105, 0.24); }
+            100% { box-shadow: inset 0 0 0 0 rgba(214, 182, 105, 0); }
+        }
+
+        /* 手机版专属手势（上滑手牌弃牌 + 三击桌面过牌） */
+        .m-hero-cards {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            will-change: transform, opacity;
+        }
+        .m-hero-cards.is-snapping {
+            transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+        }
+        .m-hero-cards.is-tossing {
+            transition: transform 0.28s cubic-bezier(0.4, 0, 1, 1), opacity 0.24s ease;
+            transform: translateY(-190px) scale(0.76) rotate(-8deg) !important;
+            opacity: 0 !important;
+        }
+        .m-swipe-pill {
+            position: absolute;
+            top: -28px;
+            left: 28%;
+            transform: translateX(-50%);
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(16, 28, 21, 0.92);
+            border: 1px solid rgba(236, 231, 219, 0.25);
+            color: var(--text);
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 12;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            opacity: 0;
+            transition: opacity 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+        }
+        .m-swipe-pill.show { opacity: 1; }
+        .m-swipe-pill.ready {
+            background: rgba(168, 56, 52, 0.94);
+            border-color: rgba(255, 210, 205, 0.65);
+            color: #fff;
+        }
+        .m-gesture-hint {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -16px;
+            text-align: left;
+            padding-left: 4px;
+            font-size: 9.5px;
+            font-weight: 600;
+            color: rgba(214, 182, 105, 0.78);
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+        .m-tap-ripple {
+            position: fixed;
+            width: 68px;
+            height: 68px;
+            margin-left: -34px;
+            margin-top: -34px;
+            border-radius: 50%;
+            border: 2px solid rgba(214, 182, 105, 0.85);
+            background: rgba(214, 182, 105, 0.12);
+            pointer-events: none;
+            z-index: 640;
+            animation: mTapWave 0.48s ease-out forwards;
+        }
+        @keyframes mTapWave {
+            from { transform: scale(0.35); opacity: 0.95; }
+            to { transform: scale(1.75); opacity: 0; }
+        }
+
+        /* 电脑端自适应字体缩放（--ui-scale 由 JS 根据屏幕尺寸动态计算，手机端保持完全不变） */
+        :root { --ui-scale: 1; }
+        #view-game.is-desktop-scaled .game-header {
+            min-height: calc(46px * var(--ui-scale));
+            padding: calc(7px * var(--ui-scale)) calc(14px * var(--ui-scale)) calc(5px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .chip-btn {
+            height: calc(32px * var(--ui-scale));
+            padding: 0 calc(11px * var(--ui-scale));
+            font-size: calc(12px * var(--ui-scale));
+            gap: calc(5px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .chip-btn .btn-ico {
+            font-size: calc(13px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .tools-q-ico {
+            width: calc(16px * var(--ui-scale));
+            height: calc(16px * var(--ui-scale));
+            font-size: calc(11px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .lang-select-header {
+            height: calc(30px * var(--ui-scale));
+            font-size: calc(11.5px * var(--ui-scale));
+            padding: 0 calc(8px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .rules-pill {
+            height: calc(30px * var(--ui-scale));
+            padding: 0 calc(12px * var(--ui-scale));
+            font-size: calc(12px * var(--ui-scale));
+            gap: calc(7px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .rule-tag {
+            font-size: calc(10.5px * var(--ui-scale));
+            padding: calc(1px * var(--ui-scale)) calc(6px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .pot-display-container {
+            padding: calc(4px * var(--ui-scale)) calc(14px * var(--ui-scale));
+            gap: calc(6px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .pot-label {
+            font-size: calc(10.5px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .pot-value {
+            font-size: calc(17px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .pot-mode-tag {
+            font-size: calc(10px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .pot-chip-dot {
+            width: calc(13px * var(--ui-scale));
+            height: calc(13px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .player-main {
+            padding: calc(5px * var(--ui-scale)) calc(6px * var(--ui-scale)) calc(4px * var(--ui-scale));
+            gap: calc(5px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .player-avatar {
+            font-size: calc(21px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .player-name {
+            font-size: calc(12px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .status-badge-inner {
+            font-size: calc(9.5px * var(--ui-scale));
+            padding: 1px calc(5px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .player-chips {
+            font-size: calc(12px * var(--ui-scale));
+            padding: calc(3px * var(--ui-scale)) calc(5px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .bet-badge {
+            font-size: calc(11.5px * var(--ui-scale));
+            padding: calc(2px * var(--ui-scale)) calc(8px * var(--ui-scale));
+            gap: calc(4px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .dealer-btn {
+            width: calc(18px * var(--ui-scale));
+            height: calc(18px * var(--ui-scale));
+            font-size: calc(10px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .timer-number {
+            font-size: calc(11.5px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .btn-add-bot {
+            font-size: calc(13px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .footer-inner {
+            max-width: min(1160px, 96vw);
+        }
+        #view-game.is-desktop-scaled .action-console {
+            padding: calc(10px * var(--ui-scale)) calc(14px * var(--ui-scale));
+            gap: calc(10px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .action-btn {
+            min-height: calc(42px * var(--ui-scale));
+            padding: calc(5px * var(--ui-scale)) calc(10px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .btn-title {
+            font-size: calc(14.5px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .btn-sub {
+            font-size: calc(11.5px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .raise-header,
+        #view-game.is-desktop-scaled .waiting-tip {
+            font-size: calc(12.5px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .raise-amount-input {
+            font-size: calc(14px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .qb-btn {
+            min-height: calc(27px * var(--ui-scale));
+            font-size: calc(11.5px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .pre-btn {
+            height: calc(34px * var(--ui-scale));
+            font-size: calc(12px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .game-drawer .chat-msg,
+        #view-game.is-desktop-scaled .game-drawer .log-item {
+            font-size: calc(12.5px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .lobby-title,
+        #view-game.is-desktop-scaled .lobby-item {
+            font-size: calc(12.5px * var(--ui-scale));
+        }
+        #view-game.is-desktop-scaled .table-info {
+            font-size: calc(11.5px * var(--ui-scale));
+        }
+        /* Keep calculator/guide & home clean and readable on big monitors too */
+        #view-game.is-desktop-scaled #tools-modal .guide-hand-name {
+            font-size: calc(13.5px * min(var(--ui-scale), 1.25));
+        }
+        #view-game.is-desktop-scaled #tools-modal .guide-desc {
+            font-size: calc(11.5px * min(var(--ui-scale), 1.22));
+        }
+        #view-game.is-desktop-scaled #tools-modal .tools-tab {
+            font-size: calc(12.5px * min(var(--ui-scale), 1.2));
+        }
+
     </style>
 </head>
 <body>
@@ -4138,6 +5242,9 @@
             </div>
 
             <div class="header-group">
+                <button class="chip-btn" id="btn-tools-top" onclick="openToolsModal('guide')" data-i18n-title="tools.btnTitle" title="新手攻略与胜率计算器">
+                    <span class="tools-q-ico" aria-hidden="true">?</span><span class="btn-lbl-desktop" data-i18n="tools.btn">攻略</span>
+                </button>
                 <button class="chip-btn hidden" id="btn-meme-top" onclick="openDrawer('meme-drawer')" data-i18n-title="meme.drawerTitle" title="弹幕表情包">
                     <span class="btn-ico">🎭</span><span class="btn-lbl-desktop" data-i18n="game.memes">表情</span>
                 </button>
@@ -4582,6 +5689,138 @@
         </div>
     </div>
 
+    <div id="tools-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeToolsModal()">
+        <div class="menu-card tools-sheet" role="dialog" aria-modal="true" aria-labelledby="tools-modal-title">
+            <div class="tools-head">
+                <div class="tools-brand">
+                    <span class="tools-brand-mark" aria-hidden="true">?</span>
+                    <span id="tools-modal-title" class="tools-title" data-i18n="tools.title">桌面工具</span>
+                </div>
+                <div class="tools-tabs" role="tablist">
+                    <button type="button" class="tools-tab active" id="tools-tab-guide" role="tab" aria-selected="true" onclick="switchToolsTab('guide')" data-i18n="tools.tabGuide">牌型说明书</button>
+                    <button type="button" class="tools-tab" id="tools-tab-calc" role="tab" aria-selected="false" onclick="switchToolsTab('calc')" data-i18n="tools.tabCalc">胜率计算器</button>
+                </div>
+                <button type="button" class="icon-close" onclick="closeToolsModal()" data-i18n-title="common.close" aria-label="关闭">&times;</button>
+            </div>
+
+            <div class="tools-body scrollable">
+                <!-- Tab 1: 图文牌型说明书 -->
+                <div id="tools-panel-guide" class="tools-panel">
+                    <div class="guide-toolbar">
+                        <div class="guide-flow" id="guide-flow"></div>
+                        <button type="button" class="tools-pill-toggle" id="guide-sd-toggle" onclick="toggleGuideShortDeck()">
+                            <span data-i18n="tools.shortDeckMode">6+ 短牌规则</span>
+                        </button>
+                    </div>
+                    <div id="guide-sd-banner" class="guide-sd-banner hidden" data-i18n="guide.sdBanner"></div>
+                    <div id="guide-rankings-grid" class="guide-grid"></div>
+                    <div class="guide-rules-note" id="guide-rules-note"></div>
+                </div>
+
+                <!-- Tab 2: 胜率计算器 -->
+                <div id="tools-panel-calc" class="tools-panel hidden">
+                    <div class="calc-topbar">
+                        <button type="button" class="calc-btn is-accent" onclick="syncCalcFromTable()">
+                            <span aria-hidden="true">↻</span><span data-i18n="calc.syncBtn">同步当前牌桌</span>
+                        </button>
+                        <button type="button" class="calc-btn" onclick="clearCalcAll()" data-i18n="calc.clearBtn">清空</button>
+                        <button type="button" class="tools-pill-toggle" id="calc-sd-toggle" onclick="toggleCalcShortDeck()">
+                            <span>6+</span>
+                        </button>
+                        <div class="calc-opp-stepper">
+                            <span data-i18n="calc.opponents">对手</span>
+                            <button type="button" class="calc-step-btn" onclick="stepCalcOpponents(-1)" aria-label="-">&minus;</button>
+                            <span class="calc-opp-num" id="calc-opp-num">1</span>
+                            <button type="button" class="calc-step-btn" onclick="stepCalcOpponents(1)" aria-label="+">+</button>
+                        </div>
+                    </div>
+                    <div class="calc-sync-note" id="calc-sync-note">
+                        <span class="calc-sync-dot is-idle" id="calc-sync-dot"></span>
+                        <span id="calc-sync-text"></span>
+                    </div>
+
+                    <div class="calc-layout">
+                        <div class="calc-left">
+                            <div class="calc-slots-box">
+                                <div class="calc-slot-group">
+                                    <div class="calc-slot-label">
+                                        <span data-i18n="calc.heroCards">我的手牌</span>
+                                        <span style="color:var(--text-dim);font-weight:500;" data-i18n="calc.tapHint">点击卡槽选牌</span>
+                                    </div>
+                                    <div class="calc-slot-row" id="calc-hero-slots"></div>
+                                </div>
+                                <div class="calc-slot-group">
+                                    <div class="calc-slot-label">
+                                        <span data-i18n="calc.boardCards">公共牌</span>
+                                        <span style="color:var(--text-dim);font-weight:500;">Flop · Turn · River</span>
+                                    </div>
+                                    <div class="calc-slot-row" id="calc-board-slots"></div>
+                                </div>
+                            </div>
+
+                            <div class="calc-picker">
+                                <div class="calc-picker-head">
+                                    <span id="calc-picker-label"></span>
+                                    <span data-i18n="calc.pickerDeckNote" id="calc-picker-deck-note">52 张标准牌</span>
+                                </div>
+                                <div id="calc-picker-grid"></div>
+                            </div>
+                        </div>
+
+                        <div class="calc-right">
+                            <div class="calc-gauge-wrap">
+                                <svg class="calc-gauge-svg" viewBox="0 0 180 180" aria-hidden="true">
+                                    <circle class="calc-gauge-track" cx="90" cy="90" r="74"></circle>
+                                    <circle class="calc-gauge-seg" id="calc-arc-win" cx="90" cy="90" r="74" stroke="#34d399" stroke-dasharray="0 465" stroke-dashoffset="0"></circle>
+                                    <circle class="calc-gauge-seg" id="calc-arc-tie" cx="90" cy="90" r="74" stroke="#d6b669" stroke-dasharray="0 465" stroke-dashoffset="0"></circle>
+                                    <circle class="calc-gauge-seg" id="calc-arc-lose" cx="90" cy="90" r="74" stroke="#d46965" stroke-dasharray="0 465" stroke-dashoffset="0"></circle>
+                                </svg>
+                                <div class="calc-gauge-center">
+                                    <div class="calc-eq-num" id="calc-eq-num">--</div>
+                                    <div class="calc-eq-lbl" data-i18n="calc.equityLbl">综合胜率</div>
+                                    <div class="calc-eq-sub" id="calc-eq-sub"></div>
+                                </div>
+                            </div>
+
+                            <div class="calc-cur-hand" id="calc-cur-hand"></div>
+
+                            <div class="calc-wtl-bar">
+                                <div class="calc-wtl-seg is-win" id="calc-bar-win" style="width:0%"></div>
+                                <div class="calc-wtl-seg is-tie" id="calc-bar-tie" style="width:0%"></div>
+                                <div class="calc-wtl-seg is-lose" id="calc-bar-lose" style="width:0%"></div>
+                            </div>
+
+                            <div class="calc-wtl-grid">
+                                <div class="calc-stat">
+                                    <div class="calc-stat-k"><span class="calc-stat-dot" style="background:#34d399;"></span><span data-i18n="calc.win">独赢</span></div>
+                                    <div class="calc-stat-v" id="calc-pct-win">--</div>
+                                </div>
+                                <div class="calc-stat">
+                                    <div class="calc-stat-k"><span class="calc-stat-dot" style="background:#d6b669;"></span><span data-i18n="calc.tie">平分</span></div>
+                                    <div class="calc-stat-v" id="calc-pct-tie">--</div>
+                                </div>
+                                <div class="calc-stat">
+                                    <div class="calc-stat-k"><span class="calc-stat-dot" style="background:#d46965;"></span><span data-i18n="calc.lose">落败</span></div>
+                                    <div class="calc-stat-v" id="calc-pct-lose">--</div>
+                                </div>
+                            </div>
+
+                            <div class="calc-dist">
+                                <div class="calc-dist-title" data-i18n="calc.distTitle">成牌概率分布</div>
+                                <div id="calc-dist-list"></div>
+                            </div>
+
+                            <div class="calc-foot">
+                                <span id="calc-sim-meta">--</span>
+                                <button type="button" class="calc-btn" id="calc-precise-btn" onclick="runEquityCalc(5000)" data-i18n="calc.preciseBtn">精确重算 (5,000)</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="ledger-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeLedger()">
         <div class="menu-card ledger-box scrollable">
             <div class="card-header">
@@ -4911,6 +6150,90 @@
             "toast.warning": "聚众赌博会导致家庭破碎、负债累累，请注意适度娱乐！",
             "toast.warningPrefix": "提示：",
             "meme.sentBy": "{name} 甩出梗图",
+            "tools.btn": "攻略",
+            "tools.btnTitle": "新手攻略与胜率计算器",
+            "tools.title": "桌面工具",
+            "tools.tabGuide": "牌型说明书",
+            "tools.tabCalc": "胜率计算器",
+            "tools.shortDeckMode": "6+ 短牌规则",
+            "guide.flow1": "翻牌前 2张",
+            "guide.flow2": "翻牌 3张",
+            "guide.flow3": "转牌 1张",
+            "guide.flow4": "河牌 1张",
+            "guide.flow5": "摊牌比5张",
+            "guide.sdBanner": "已开启 6+ 短牌模式：移除 2/3/4/5（共 36 张）。「同花」大于「葫芦」，且 A-6-7-8-9 为最小顺子。",
+            "guide.sdUp": "6+ 高于葫芦",
+            "guide.sdDown": "6+ 低于同花",
+            "guide.noteStandup": "Stand Up：站立者需赢下一手才能坐下，最后留站者赔付。",
+            "guide.note27": "2-7 赏金：用 2-7 杂色赢下底池即可领取赏金。",
+            "guide.noteBurn": "削三张：庄家在翻牌前/转牌/河牌可按规则先烧牌。",
+            "guide.noteFair": "公平洗牌：采用密码学随机源，桌面透明公正。",
+            "hand.rf": "皇家同花顺",
+            "hand.sf": "同花顺",
+            "hand.quads": "四条（铁支）",
+            "hand.fh": "葫芦（满堂红）",
+            "hand.flush": "同花",
+            "hand.straight": "顺子",
+            "hand.trips": "三条",
+            "hand.twoPair": "两对",
+            "hand.pair": "一对",
+            "hand.highCard": "高牌",
+            "guide.desc.rf": "同花色 A-K-Q-J-10，德州最大牌型。",
+            "guide.desc.sf": "5 张同花色连续牌；最大张高者胜。",
+            "guide.desc.quads": "4 张相同点数 + 1 张踢脚牌。",
+            "guide.desc.fh": "3 张同点 + 2 张同点，先比三条点数。",
+            "guide.desc.flush": "任意 5 张同花色牌，按最大点数依次比。",
+            "guide.desc.straight": "5 张连续点数（A 可作 1 组成 A-2-3-4-5）。",
+            "guide.desc.straightSd": "5 张连续点数（6+ 中 A 可组成 A-6-7-8-9）。",
+            "guide.desc.trips": "3 张同点 + 2 张单牌，比完三条再比踢脚。",
+            "guide.desc.twoPair": "两组对子 + 1 张单牌，先比大对子。",
+            "guide.desc.pair": "1 组对子 + 3 张单牌，同对子比踢脚。",
+            "guide.desc.highCard": "未成以上牌型，从最大单牌依次比较。",
+            "calc.syncBtn": "同步当前牌桌",
+            "calc.clearBtn": "清空",
+            "calc.opponents": "对手",
+            "calc.heroCards": "我的手牌",
+            "calc.boardCards": "公共牌",
+            "calc.tapHint": "点击卡槽选牌",
+            "calc.slotHero": "手牌",
+            "calc.slotFlop": "翻牌",
+            "calc.slotTurn": "转牌",
+            "calc.slotRiver": "河牌",
+            "calc.pickerFor": "正在选择：{slot}",
+            "calc.deck52": "52 张标准牌",
+            "calc.deck36": "36 张 6+ 短牌",
+            "calc.equityLbl": "综合胜率",
+            "calc.win": "独赢",
+            "calc.tie": "平分",
+            "calc.lose": "落败",
+            "calc.distTitle": "成牌概率分布",
+            "calc.preciseBtn": "精确重算 (5,000)",
+            "calc.syncedMsg": "已读取牌桌：{h} 张手牌 · {b} 张公共牌 · {o} 位活跃对手",
+            "calc.manualMsg": "自选测算模式（仅读取本人可见手牌与公共牌）",
+            "calc.needHero": "请先选择 2 张手牌开始测算",
+            "calc.curHand": "当前成牌：",
+            "calc.preFlopPair": "口袋对子",
+            "calc.preFlopSuitedConn": "同花连牌",
+            "calc.preFlopSuited": "同花起手",
+            "calc.preFlopConn": "杂色连牌",
+            "calc.preFlopHigh": "高牌起手",
+            "calc.drawFlush": "同花听牌",
+            "calc.drawOesd": "两头顺听牌",
+            "calc.simMeta": "模拟 {n} 局 · {ms} ms",
+            "calc.computing": "计算中...",
+            "calc.vsOpp": "对抗 {o} 人",
+            "allin.warn": "⚠️ 小赌怡情，大赌伤身 · 适度娱乐",
+            "allin.danmaku": "⚠️ 小赌怡情，适度娱乐 · {name} 全下了！",
+            "allin.actor": "{name} 推下全部筹码",
+            "allin.actorAnon": "有人推下了全部筹码",
+            "allin.tapClose": "点击任意处关闭",
+            "gesture.swipeUp": "↑ 上滑弃牌",
+            "gesture.releaseFold": "↑ 松手弃牌",
+            "gesture.hintCheck": "↑ 上滑弃牌 · 三击桌面过牌",
+            "gesture.hintFold": "↑ 上滑弃牌",
+            "gesture.foldedToast": "已上滑弃牌",
+            "gesture.checkedToast": "已三击过牌",
+            "gesture.cantCheck": "需跟注 ¥{amt}，无法过牌",
         },
         en: {
             "page.title": "YunDe Club · CB POKER",
@@ -5101,6 +6424,90 @@
             "toast.warning": "Play responsibly and keep it fun with friends.",
             "toast.warningPrefix": "Note: ",
             "meme.sentBy": "{name} dropped a meme",
+            "tools.btn": "Guide",
+            "tools.btnTitle": "Hand Rankings & Equity Calculator",
+            "tools.title": "Table Tools",
+            "tools.tabGuide": "Hand Guide",
+            "tools.tabCalc": "Equity Calc",
+            "tools.shortDeckMode": "6+ Short Deck",
+            "guide.flow1": "Preflop (2)",
+            "guide.flow2": "Flop (3)",
+            "guide.flow3": "Turn (1)",
+            "guide.flow4": "River (1)",
+            "guide.flow5": "Best 5",
+            "guide.sdBanner": "6+ Short Deck active: 2–5 removed (36 cards). Flush beats Full House, and A-6-7-8-9 is the lowest straight.",
+            "guide.sdUp": "6+ > Full House",
+            "guide.sdDown": "6+ < Flush",
+            "guide.noteStandup": "Stand Up: Win a hand to sit down; last one standing pays.",
+            "guide.note27": "2-7 Bounty: Win a pot holding 2-7 offsuit for a bounty.",
+            "guide.noteBurn": "Burn 3: Dealer burns per house rule before community streets.",
+            "guide.noteFair": "Fair Shuffle: CSPRNG-powered deck randomization.",
+            "hand.rf": "Royal Flush",
+            "hand.sf": "Straight Flush",
+            "hand.quads": "Four of a Kind",
+            "hand.fh": "Full House",
+            "hand.flush": "Flush",
+            "hand.straight": "Straight",
+            "hand.trips": "Three of a Kind",
+            "hand.twoPair": "Two Pair",
+            "hand.pair": "One Pair",
+            "hand.highCard": "High Card",
+            "guide.desc.rf": "A-K-Q-J-10 of the same suit. The strongest hand.",
+            "guide.desc.sf": "Five consecutive cards of the same suit.",
+            "guide.desc.quads": "Four cards of the same rank plus one kicker.",
+            "guide.desc.fh": "Three of a kind plus a pair. Trips decide ties.",
+            "guide.desc.flush": "Any five cards of the same suit, highest card wins.",
+            "guide.desc.straight": "Five consecutive ranks (A-2-3-4-5 counts as low).",
+            "guide.desc.straightSd": "Five consecutive ranks (in 6+, A-6-7-8-9 is low).",
+            "guide.desc.trips": "Three of the same rank plus two kickers.",
+            "guide.desc.twoPair": "Two different pairs plus one kicker.",
+            "guide.desc.pair": "One pair plus three kickers.",
+            "guide.desc.highCard": "No made combination; highest card plays.",
+            "calc.syncBtn": "Sync Table",
+            "calc.clearBtn": "Clear",
+            "calc.opponents": "Opp",
+            "calc.heroCards": "Hero Hand",
+            "calc.boardCards": "Board",
+            "calc.tapHint": "Tap a slot to pick",
+            "calc.slotHero": "Hero",
+            "calc.slotFlop": "Flop",
+            "calc.slotTurn": "Turn",
+            "calc.slotRiver": "River",
+            "calc.pickerFor": "Selecting: {slot}",
+            "calc.deck52": "52-card deck",
+            "calc.deck36": "36-card 6+ deck",
+            "calc.equityLbl": "Equity",
+            "calc.win": "Win",
+            "calc.tie": "Tie",
+            "calc.lose": "Lose",
+            "calc.distTitle": "Hand Distribution",
+            "calc.preciseBtn": "Run 5,000 Trials",
+            "calc.syncedMsg": "Synced: {h} hero · {b} board · {o} active opp",
+            "calc.manualMsg": "Manual mode (uses only your visible cards & board)",
+            "calc.needHero": "Pick 2 hero cards to calculate equity",
+            "calc.curHand": "Current: ",
+            "calc.preFlopPair": "Pocket Pair",
+            "calc.preFlopSuitedConn": "Suited Connectors",
+            "calc.preFlopSuited": "Suited Hand",
+            "calc.preFlopConn": "Connectors",
+            "calc.preFlopHigh": "High Card Hand",
+            "calc.drawFlush": "Flush Draw",
+            "calc.drawOesd": "Straight Draw",
+            "calc.simMeta": "{n} sims · {ms} ms",
+            "calc.computing": "Simulating...",
+            "calc.vsOpp": "vs {o} opp",
+            "allin.warn": "⚠️ Play for fun, stay in control · Keep it friendly",
+            "allin.danmaku": "⚠️ Play responsibly · {name} is ALL IN!",
+            "allin.actor": "{name} pushed all chips in",
+            "allin.actorAnon": "A player pushed all chips in",
+            "allin.tapClose": "Tap anywhere to close",
+            "gesture.swipeUp": "↑ Swipe up to fold",
+            "gesture.releaseFold": "↑ Release to fold",
+            "gesture.hintCheck": "↑ Swipe up fold · 3× tap check",
+            "gesture.hintFold": "↑ Swipe up to fold",
+            "gesture.foldedToast": "Folded via swipe",
+            "gesture.checkedToast": "Checked via triple-tap",
+            "gesture.cantCheck": "Call ¥{amt} to stay in — cannot check",
         },
         ja: {
             "page.title": "云徳社 · CB POKER",
@@ -5291,6 +6698,90 @@
             "toast.warning": "ほどほどに、仲間と健全に楽しみましょう。",
             "toast.warningPrefix": "案内：",
             "meme.sentBy": "{name} のミーム",
+            "tools.btn": "ガイド",
+            "tools.btnTitle": "役一覧と勝率計算機",
+            "tools.title": "テーブルツール",
+            "tools.tabGuide": "役一覧ガイド",
+            "tools.tabCalc": "勝率計算機",
+            "tools.shortDeckMode": "6+ 短札ルール",
+            "guide.flow1": "プリフロップ 2枚",
+            "guide.flow2": "フロップ 3枚",
+            "guide.flow3": "ターン 1枚",
+            "guide.flow4": "リバー 1枚",
+            "guide.flow5": "ベスト5枚",
+            "guide.sdBanner": "6+ ショートデッキ：2〜5 を除外（36枚）。フラッシュがフルハウスより強く、A-6-7-8-9 が最弱ストレート。",
+            "guide.sdUp": "6+ フルハウス超",
+            "guide.sdDown": "6+ フラッシュ未満",
+            "guide.noteStandup": "Stand Up：勝てば着席、最後まで立った人が支払い。",
+            "guide.note27": "2-7 賞金：2-7 オフスーツで勝利すると賞金獲得。",
+            "guide.noteBurn": "バーン3：進行に応じてハウスルールで焼札。",
+            "guide.noteFair": "公正シャッフル：暗号論的乱数を使用。",
+            "hand.rf": "ロイヤルフラッシュ",
+            "hand.sf": "ストレートフラッシュ",
+            "hand.quads": "フォーカード",
+            "hand.fh": "フルハウス",
+            "hand.flush": "フラッシュ",
+            "hand.straight": "ストレート",
+            "hand.trips": "スリーカード",
+            "hand.twoPair": "ツーペア",
+            "hand.pair": "ワンペア",
+            "hand.highCard": "ハイカード",
+            "guide.desc.rf": "同じスートの A-K-Q-J-10。最強の役。",
+            "guide.desc.sf": "同じスートで連続する5枚。",
+            "guide.desc.quads": "同じ数字4枚とキッカー1枚。",
+            "guide.desc.fh": "スリーカード＋ワンペア。3枚側の数字で比較。",
+            "guide.desc.flush": "同じスートの5枚。高い数字から比較。",
+            "guide.desc.straight": "連続する5枚（A-2-3-4-5 も可）。",
+            "guide.desc.straightSd": "連続する5枚（6+ では A-6-7-8-9 も可）。",
+            "guide.desc.trips": "同じ数字3枚＋キッカー2枚。",
+            "guide.desc.twoPair": "2組のペア＋キッカー1枚。",
+            "guide.desc.pair": "1組のペア＋キッカー3枚。",
+            "guide.desc.highCard": "役なし。最も高いカードから比較。",
+            "calc.syncBtn": "テーブル同期",
+            "calc.clearBtn": "クリア",
+            "calc.opponents": "相手",
+            "calc.heroCards": "手札",
+            "calc.boardCards": "ボード",
+            "calc.tapHint": "枠をタップして選択",
+            "calc.slotHero": "手札",
+            "calc.slotFlop": "フロップ",
+            "calc.slotTurn": "ターン",
+            "calc.slotRiver": "リバー",
+            "calc.pickerFor": "選択中：{slot}",
+            "calc.deck52": "52枚スタンダード",
+            "calc.deck36": "36枚 6+ 短札",
+            "calc.equityLbl": "勝率",
+            "calc.win": "勝ち",
+            "calc.tie": "引分",
+            "calc.lose": "負け",
+            "calc.distTitle": "役の出現率",
+            "calc.preciseBtn": "精密計算 (5,000)",
+            "calc.syncedMsg": "同期済：手札 {h} 枚・ボード {b} 枚・相手 {o} 人",
+            "calc.manualMsg": "手動モード（自分の可視カードのみ参照）",
+            "calc.needHero": "手札を2枚選ぶと勝率を計算します",
+            "calc.curHand": "現在の役：",
+            "calc.preFlopPair": "ポケットペア",
+            "calc.preFlopSuitedConn": "スーテッドコネクタ",
+            "calc.preFlopSuited": "スーテッド",
+            "calc.preFlopConn": "コネクタ",
+            "calc.preFlopHigh": "ハイカード",
+            "calc.drawFlush": "フラッシュドロー",
+            "calc.drawOesd": "ストレートドロー",
+            "calc.simMeta": "{n}回試算 · {ms} ms",
+            "calc.computing": "計算中...",
+            "calc.vsOpp": "対 {o} 人",
+            "allin.warn": "⚠️ ほどほどに楽しんで、熱くなりすぎないこと",
+            "allin.danmaku": "⚠️ ほどほどに楽しみましょう · {name} がオールイン！",
+            "allin.actor": "{name} が全チップを投入",
+            "allin.actorAnon": "オールイン宣言",
+            "allin.tapClose": "タップで閉じる",
+            "gesture.swipeUp": "↑ 上スワイプでフォールド",
+            "gesture.releaseFold": "↑ 離してフォールド",
+            "gesture.hintCheck": "↑ 上スワイプ棄牌 · 3回タップでチェック",
+            "gesture.hintFold": "↑ 上スワイプでフォールド",
+            "gesture.foldedToast": "スワイプでフォールドしました",
+            "gesture.checkedToast": "3回タップでチェックしました",
+            "gesture.cantCheck": "コール ¥{amt} が必要なためチェック不可",
         },
         fr: {
             "page.title": "YunDe Club · CB POKER",
@@ -5481,6 +6972,90 @@
             "toast.warning": "Jouez de façon responsable entre amis.",
             "toast.warningPrefix": "Note : ",
             "meme.sentBy": "{name} · mème",
+            "tools.btn": "Guide",
+            "tools.btnTitle": "Combinaisons & Calculateur",
+            "tools.title": "Outils de table",
+            "tools.tabGuide": "Combinaisons",
+            "tools.tabCalc": "Calculateur",
+            "tools.shortDeckMode": "Règles 6+ Court",
+            "guide.flow1": "Préflop (2)",
+            "guide.flow2": "Flop (3)",
+            "guide.flow3": "Turn (1)",
+            "guide.flow4": "River (1)",
+            "guide.flow5": "Meilleures 5",
+            "guide.sdBanner": "Mode 6+ actif : 2–5 retirées (36 cartes). La Couleur bat le Full, et A-6-7-8-9 est la quinte la plus basse.",
+            "guide.sdUp": "6+ > Full",
+            "guide.sdDown": "6+ < Couleur",
+            "guide.noteStandup": "Stand Up : Gagnez un coup pour vous asseoir.",
+            "guide.note27": "Prime 2-7 : Gagnez avec 2-7 dépareillé pour la prime.",
+            "guide.noteBurn": "Burn 3 : Cartes brûlées selon la règle de la table.",
+            "guide.noteFair": "Mélange équitable : Aléatoire cryptographique.",
+            "hand.rf": "Quinte Flush Royale",
+            "hand.sf": "Quinte Flush",
+            "hand.quads": "Carré",
+            "hand.fh": "Full",
+            "hand.flush": "Couleur",
+            "hand.straight": "Quinte",
+            "hand.trips": "Brelan",
+            "hand.twoPair": "Double Paire",
+            "hand.pair": "Paire",
+            "hand.highCard": "Carte Haute",
+            "guide.desc.rf": "A-K-Q-J-10 de la même couleur. Main imbattable.",
+            "guide.desc.sf": "Cinq cartes consécutives de la même couleur.",
+            "guide.desc.quads": "Quatre cartes de même rang + un kicker.",
+            "guide.desc.fh": "Un brelan + une paire. Le brelan départage.",
+            "guide.desc.flush": "Cinq cartes de même couleur, plus haute gagne.",
+            "guide.desc.straight": "Cinq rangs consécutifs (A-2-3-4-5 basse).",
+            "guide.desc.straightSd": "Cinq rangs consécutifs (6+ : A-6-7-8-9 basse).",
+            "guide.desc.trips": "Trois cartes de même rang + deux kickers.",
+            "guide.desc.twoPair": "Deux paires distinctes + un kicker.",
+            "guide.desc.pair": "Une paire + trois kickers.",
+            "guide.desc.highCard": "Aucune combinaison ; la plus haute carte joue.",
+            "calc.syncBtn": "Synchro table",
+            "calc.clearBtn": "Effacer",
+            "calc.opponents": "Adv.",
+            "calc.heroCards": "Ma main",
+            "calc.boardCards": "Tableau",
+            "calc.tapHint": "Touchez une case",
+            "calc.slotHero": "Main",
+            "calc.slotFlop": "Flop",
+            "calc.slotTurn": "Turn",
+            "calc.slotRiver": "River",
+            "calc.pickerFor": "Choix : {slot}",
+            "calc.deck52": "Jeu de 52 cartes",
+            "calc.deck36": "Jeu 6+ (36 cartes)",
+            "calc.equityLbl": "Équité",
+            "calc.win": "Gagne",
+            "calc.tie": "Égalité",
+            "calc.lose": "Perd",
+            "calc.distTitle": "Distribution finale",
+            "calc.preciseBtn": "Calcul précis (5 000)",
+            "calc.syncedMsg": "Synchro : {h} main · {b} tableau · {o} adv.",
+            "calc.manualMsg": "Mode manuel (vos cartes visibles uniquement)",
+            "calc.needHero": "Choisissez 2 cartes pour lancer le calcul",
+            "calc.curHand": "Actuel : ",
+            "calc.preFlopPair": "Paire servie",
+            "calc.preFlopSuitedConn": "Connecteurs assortis",
+            "calc.preFlopSuited": "Cartes assorties",
+            "calc.preFlopConn": "Connecteurs",
+            "calc.preFlopHigh": "Carte haute",
+            "calc.drawFlush": "Tirage couleur",
+            "calc.drawOesd": "Tirage quinte",
+            "calc.simMeta": "{n} essais · {ms} ms",
+            "calc.computing": "Calcul...",
+            "calc.vsOpp": "vs {o} adv.",
+            "allin.warn": "⚠️ Jouez pour le plaisir · Restez raisonnable",
+            "allin.danmaku": "⚠️ Jouez avec modération · {name} fait TAPIS !",
+            "allin.actor": "{name} pousse tout son tapis",
+            "allin.actorAnon": "Un joueur fait tapis",
+            "allin.tapClose": "Touchez pour fermer",
+            "gesture.swipeUp": "↑ Glissez vers le haut : Passer",
+            "gesture.releaseFold": "↑ Relâchez pour passer",
+            "gesture.hintCheck": "↑ Glisser passer · 3× taper parole",
+            "gesture.hintFold": "↑ Glisser vers le haut : Passer",
+            "gesture.foldedToast": "Passé par glissement",
+            "gesture.checkedToast": "Parole par triple tap",
+            "gesture.cantCheck": "Suivre ¥{amt} requis — parole impossible",
         }
     };
 
@@ -5559,6 +7134,11 @@
             if (k) el.setAttribute("title", t(k));
         });
         renderMemePickers();
+        const tm = document.getElementById("tools-modal");
+        if (tm && !tm.classList.contains("hidden")) {
+            renderToolsGuide();
+            renderCalcView();
+        }
         if (latestGameState && latestGameState.game) {
             renderEngine(latestGameState);
         }
@@ -5578,6 +7158,728 @@
     }
 
 
+
+    // -------------------------------------------------------------------------
+    // 新手攻略（图文牌型说明书）与 7 张牌胜率计算器（支持标准 52 张 & 6+ 短牌）
+    // -------------------------------------------------------------------------
+    const CALC_RANKS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+    const CALC_SUITS = ['♠', '♥', '♦', '♣'];
+    const CALC_SUIT_CLASS = ['s-s', 's-h', 's-d', 's-c'];
+    const CALC_SLOT_KEYS = ['h0', 'h1', 'b0', 'b1', 'b2', 'b3', 'b4'];
+    const CALC_ARC_CIRC = 2 * Math.PI * 74;
+
+    let activeToolsTab = 'guide';
+    let guideShortDeck = false;
+    let calcShortDeck = false;
+    let calcOpponents = 1;
+    let calcCards = [null, null, null, null, null, null, null]; // integer 0..51 (suit*13 + rank), or null
+    let activeCalcSlot = 0;
+    let calcRunId = 0;
+    let calcLastResult = null;
+    let calcSyncState = { synced: false, heroCount: 0, boardCount: 0, oppCount: 1 };
+    let calcIsRunning = false;
+
+    function encodeCalcCard(cardStr) {
+        const info = parseCard(cardStr);
+        if (info.hidden || !info.rank || !info.suit) return null;
+        const normRank = info.rank === 'T' ? '10' : info.rank.toUpperCase();
+        const r = CALC_RANKS.indexOf(normRank);
+        const s = CALC_SUITS.indexOf(info.suit);
+        if (r === -1 || s === -1) return null;
+        return s * 13 + r;
+    }
+
+    function decodeCalcCard(code) {
+        const s = (code / 13) | 0;
+        const r = code % 13;
+        return { s, r, rank: CALC_RANKS[r], suit: CALC_SUITS[s], suitCls: CALC_SUIT_CLASS[s] };
+    }
+
+    // Fast 5-card evaluator returning packed score: (cat << 20) | tiebreakers
+    // Standard cats: 0=High, 1=Pair, 2=TwoPair, 3=Trips, 4=Straight, 5=Flush, 6=FullHouse, 7=Quads, 8=StraightFlush
+    // ShortDeck(6+) swaps Flush(6) and FullHouse(5) and supports A-6-7-8-9 straight.
+    function eval5Packed(r0, s0, r1, s1, r2, s2, r3, s3, r4, s4, shortDeck) {
+        const isFlush = (s0 === s1 && s1 === s2 && s2 === s3 && s3 === s4);
+        let mask = (1 << r0) | (1 << r1) | (1 << r2) | (1 << r3) | (1 << r4);
+
+        // Straight detection via 13-bit rank bitmask
+        let straightHigh = -1;
+        const lowBit = mask & -mask;
+        const isDistinct5 = (mask !== 0 && ((mask & (mask - 1)) !== 0));
+        // Count bits quickly or match exact 5-consecutive bit pattern
+        let normalized = mask / lowBit;
+        if (normalized === 31) {
+            // Five consecutive ranks
+            straightHigh = Math.max(r0, r1, r2, r3, r4);
+        } else if (!shortDeck && mask === 0x100F) {
+            // Wheel A-2-3-4-5 (bits 12,0,1,2,3)
+            straightHigh = 3; // 5-high
+        } else if (shortDeck && mask === 0x10F0) {
+            // Short Deck wheel A-6-7-8-9 (bits 12,4,5,6,7)
+            straightHigh = 7; // 9-high
+        }
+
+        if (isFlush && straightHigh !== -1) {
+            return (8 << 20) | (straightHigh << 16);
+        }
+
+        // Rank histogram
+        const cnt = _evalCnt;
+        cnt[0] = cnt[1] = cnt[2] = cnt[3] = cnt[4] = cnt[5] = cnt[6] = cnt[7] = cnt[8] = cnt[9] = cnt[10] = cnt[11] = cnt[12] = 0;
+        cnt[r0]++; cnt[r1]++; cnt[r2]++; cnt[r3]++; cnt[r4]++;
+
+        let q = -1, t = -1, p1 = -1, p2 = -1;
+        let k1 = -1, k2 = -1, k3 = -1, k4 = -1, k5 = -1;
+        for (let r = 12; r >= 0; r--) {
+            const c = cnt[r];
+            if (c === 4) q = r;
+            else if (c === 3) t = r;
+            else if (c === 2) { if (p1 === -1) p1 = r; else p2 = r; }
+            else if (c === 1) {
+                if (k1 === -1) k1 = r;
+                else if (k2 === -1) k2 = r;
+                else if (k3 === -1) k3 = r;
+                else if (k4 === -1) k4 = r;
+                else k5 = r;
+            }
+        }
+
+        if (q !== -1) return (7 << 20) | (q << 16) | (k1 << 12);
+        const fhCat = shortDeck ? 5 : 6;
+        const flCat = shortDeck ? 6 : 5;
+        if (t !== -1 && p1 !== -1) return (fhCat << 20) | (t << 16) | (p1 << 12);
+        if (isFlush) {
+            // Sort descending using k1..k5 when distinct; flush always has 5 distinct ranks in single deck
+            return (flCat << 20) | (k1 << 16) | (k2 << 12) | (k3 << 8) | (k4 << 4) | k5;
+        }
+        if (straightHigh !== -1) return (4 << 20) | (straightHigh << 16);
+        if (t !== -1) return (3 << 20) | (t << 16) | (k1 << 12) | (k2 << 8);
+        if (p1 !== -1 && p2 !== -1) return (2 << 20) | (p1 << 16) | (p2 << 12) | (k1 << 8);
+        if (p1 !== -1) return (1 << 20) | (p1 << 16) | (k1 << 12) | (k2 << 8) | (k3 << 4);
+        return (k1 << 16) | (k2 << 12) | (k3 << 8) | (k4 << 4) | k5;
+    }
+
+    const _evalCnt = new Uint8Array(13);
+    const _evalR = new Int32Array(7);
+    const _evalS = new Int32Array(7);
+
+    // Evaluates 5, 6, or 7 cards (0..51) directly with zero heap allocations
+    function evalCardsBest(cards, len, shortDeck) {
+        for (let i = 0; i < len; i++) {
+            const c = cards[i];
+            _evalS[i] = (c / 13) | 0;
+            _evalR[i] = c % 13;
+        }
+        let best = -1;
+        for (let a = 0; a < len - 4; a++) {
+            const ra = _evalR[a], sa = _evalS[a];
+            for (let b = a + 1; b < len - 3; b++) {
+                const rb = _evalR[b], sb = _evalS[b];
+                for (let c = b + 1; c < len - 2; c++) {
+                    const rc = _evalR[c], sc = _evalS[c];
+                    for (let d = c + 1; d < len - 1; d++) {
+                        const rd = _evalR[d], sd = _evalS[d];
+                        for (let e = d + 1; e < len; e++) {
+                            const score = eval5Packed(ra, sa, rb, sb, rc, sc, rd, sd, _evalR[e], _evalS[e], shortDeck);
+                            if (score > best) best = score;
+                        }
+                    }
+                }
+            }
+        }
+        return best;
+    }
+
+    // Display bucket mapping: 0=High, 1=Pair, 2=TwoPair, 3=Trips, 4=Straight, 5=Flush, 6=FullHouse, 7=Quads, 8=StraightFlush
+    // (For royal flush display, detect score === (8<<20)|(12<<16))
+    function scoreToDisplayCat(score, shortDeck) {
+        const rawCat = score >>> 20;
+        if (shortDeck) {
+            if (rawCat === 5) return 6; // Full House
+            if (rawCat === 6) return 5; // Flush
+        }
+        return rawCat;
+    }
+
+    function catToLabelKey(displayCat, isRoyal) {
+        if (displayCat === 8 && isRoyal) return 'hand.rf';
+        const map = ['hand.highCard', 'hand.pair', 'hand.twoPair', 'hand.trips', 'hand.straight', 'hand.flush', 'hand.fh', 'hand.quads', 'hand.sf'];
+        return map[displayCat] || 'hand.highCard';
+    }
+
+    function detectDraws(knownCards, shortDeck) {
+        const draws = [];
+        if (knownCards.length < 4 || knownCards.length >= 7) return draws;
+        const suitCounts = [0, 0, 0, 0];
+        let rankMask = 0;
+        for (const c of knownCards) {
+            suitCounts[(c / 13) | 0]++;
+            rankMask |= (1 << (c % 13));
+        }
+        if (suitCounts.some(x => x === 4)) draws.push('calc.drawFlush');
+        // Check 4-in-a-window straight draw (excluding already made straight)
+        const minR = shortDeck ? 4 : 0;
+        let hasStraight = false;
+        let has4Window = false;
+        const windows = [];
+        if (!shortDeck) windows.push(0x100F); // A2345
+        else windows.push(0x10F0); // A6789
+        for (let lo = minR; lo <= 8; lo++) windows.push(0x1F << lo);
+        for (const w of windows) {
+            let hits = 0;
+            let inter = rankMask & w;
+            while (inter) { inter &= inter - 1; hits++; }
+            if (hits === 5) hasStraight = true;
+            else if (hits === 4) has4Window = true;
+        }
+        if (!hasStraight && has4Window) draws.push('calc.drawOesd');
+        return draws;
+    }
+
+    function miniCardHtml(code, extraClass = '') {
+        const info = decodeCalcCard(code);
+        return `<span class="g-card ${info.suitCls} ${extraClass}"><span class="gr">${escapeHtml(info.rank)}</span><span class="gs">${info.suit}</span></span>`;
+    }
+
+    function buildGuideHands(shortDeck) {
+        // Explicit cards using encodeCalcCard
+        const c = (s) => encodeCalcCard(s);
+        const list = [
+            { id: 'rf', nameKey: 'hand.rf', descKey: 'guide.desc.rf', cards: [c('A♠'), c('K♠'), c('Q♠'), c('J♠'), c('10♠')], kickers: 0 },
+            { id: 'sf', nameKey: 'hand.sf', descKey: 'guide.desc.sf', cards: shortDeck ? [c('10♥'), c('9♥'), c('8♥'), c('7♥'), c('6♥')] : [c('9♥'), c('8♥'), c('7♥'), c('6♥'), c('5♥')], kickers: 0 },
+            { id: 'quads', nameKey: 'hand.quads', descKey: 'guide.desc.quads', cards: [c('K♠'), c('K♥'), c('K♦'), c('K♣'), c('7♠')], kickers: 1 },
+            { id: 'fh', nameKey: 'hand.fh', descKey: 'guide.desc.fh', cards: [c('Q♠'), c('Q♥'), c('Q♦'), c('8♣'), c('8♥')], kickers: 0, sdBadge: shortDeck ? 'down' : '' },
+            { id: 'flush', nameKey: 'hand.flush', descKey: 'guide.desc.flush', cards: [c('A♦'), c('J♦'), c('9♦'), c('7♦'), shortDeck ? c('6♦') : c('3♦')], kickers: 0, sdBadge: shortDeck ? 'up' : '' },
+            { id: 'straight', nameKey: 'hand.straight', descKey: shortDeck ? 'guide.desc.straightSd' : 'guide.desc.straight', cards: shortDeck ? [c('9♣'), c('8♦'), c('7♠'), c('6♥'), c('A♣')] : [c('10♣'), c('9♦'), c('8♠'), c('7♥'), c('6♣')], kickers: 0 },
+            { id: 'trips', nameKey: 'hand.trips', descKey: 'guide.desc.trips', cards: [c('J♠'), c('J♥'), c('J♣'), c('A♦'), c('8♠')], kickers: 2 },
+            { id: 'twoPair', nameKey: 'hand.twoPair', descKey: 'guide.desc.twoPair', cards: [c('A♠'), c('A♥'), c('9♦'), c('9♣'), c('K♠')], kickers: 1 },
+            { id: 'pair', nameKey: 'hand.pair', descKey: 'guide.desc.pair', cards: [c('10♥'), c('10♠'), c('A♣'), c('J♦'), c('7♥')], kickers: 3 },
+            { id: 'highCard', nameKey: 'hand.highCard', descKey: 'guide.desc.highCard', cards: [c('A♠'), c('Q♦'), c('10♣'), c('8♥'), c('6♠')], kickers: 4 },
+        ];
+        if (shortDeck) {
+            // Swap Full House (idx 3) and Flush (idx 4)
+            const fh = list[3];
+            list[3] = list[4];
+            list[4] = fh;
+        }
+        return list;
+    }
+
+    function renderToolsGuide() {
+        const flowEl = document.getElementById('guide-flow');
+        if (flowEl) {
+            const steps = ['guide.flow1', 'guide.flow2', 'guide.flow3', 'guide.flow4', 'guide.flow5'];
+            flowEl.innerHTML = steps.map((k, i) =>
+                `<span class="guide-flow-step">${escapeHtml(t(k))}</span>` + (i < steps.length - 1 ? '<span class="guide-flow-arrow">→</span>' : '')
+            ).join('');
+        }
+        const sdBtn = document.getElementById('guide-sd-toggle');
+        if (sdBtn) sdBtn.classList.toggle('active', guideShortDeck);
+        const sdBanner = document.getElementById('guide-sd-banner');
+        if (sdBanner) {
+            sdBanner.classList.toggle('hidden', !guideShortDeck);
+            sdBanner.textContent = t('guide.sdBanner');
+        }
+        const grid = document.getElementById('guide-rankings-grid');
+        if (grid) {
+            const items = buildGuideHands(guideShortDeck);
+            grid.innerHTML = items.map((item, idx) => {
+                const badge = item.sdBadge === 'up'
+                    ? `<span class="guide-sd-tag">${escapeHtml(t('guide.sdUp'))}</span>`
+                    : item.sdBadge === 'down'
+                        ? `<span class="guide-sd-tag is-down">${escapeHtml(t('guide.sdDown'))}</span>`
+                        : '';
+                const cardsHtml = item.cards.map((code, ci) =>
+                    miniCardHtml(code, ci >= 5 - item.kickers ? 'is-kicker' : '')
+                ).join('');
+                return `<div class="guide-row ${idx < 3 ? 'is-top' : ''}">
+                    <div class="guide-row-head">
+                        <span class="guide-rank-num">#${idx + 1}</span>
+                        <span class="guide-hand-name">${escapeHtml(t(item.nameKey))}</span>
+                        ${badge}
+                    </div>
+                    <div class="guide-cards">${cardsHtml}</div>
+                    <div class="guide-desc">${escapeHtml(t(item.descKey))}</div>
+                </div>`;
+            }).join('');
+        }
+        const noteEl = document.getElementById('guide-rules-note');
+        if (noteEl) {
+            noteEl.innerHTML = ['guide.noteStandup', 'guide.note27', 'guide.noteBurn', 'guide.noteFair']
+                .map(k => `<span class="guide-note-chip">${escapeHtml(t(k))}</span>`).join('');
+        }
+    }
+
+    function toggleGuideShortDeck() {
+        guideShortDeck = !guideShortDeck;
+        renderToolsGuide();
+    }
+
+    function openToolsModal(tab = 'guide') {
+        closeAllDrawers();
+        closeStandupPopover();
+        const liveSd = !!(latestGameState && latestGameState.game && latestGameState.game.enableShortDeck);
+        guideShortDeck = liveSd;
+        document.getElementById('tools-modal').classList.remove('hidden');
+        switchToolsTab(tab, true);
+    }
+
+    function closeToolsModal() {
+        const m = document.getElementById('tools-modal');
+        if (m) m.classList.add('hidden');
+        calcRunId++; // abort any background Monte Carlo loop
+        calcIsRunning = false;
+    }
+
+    function switchToolsTab(tab, onOpen = false) {
+        activeToolsTab = (tab === 'calc') ? 'calc' : 'guide';
+        const isGuide = activeToolsTab === 'guide';
+        const tabG = document.getElementById('tools-tab-guide');
+        const tabC = document.getElementById('tools-tab-calc');
+        tabG.classList.toggle('active', isGuide);
+        tabC.classList.toggle('active', !isGuide);
+        tabG.setAttribute('aria-selected', isGuide ? 'true' : 'false');
+        tabC.setAttribute('aria-selected', !isGuide ? 'true' : 'false');
+        document.getElementById('tools-panel-guide').classList.toggle('hidden', !isGuide);
+        document.getElementById('tools-panel-calc').classList.toggle('hidden', isGuide);
+        if (isGuide) {
+            renderToolsGuide();
+        } else {
+            if (onOpen || (!calcSyncState.synced && calcCards.every(x => x === null))) {
+                syncCalcFromTable();
+            } else {
+                renderCalcView();
+            }
+        }
+    }
+
+    function getMyLiveTableSnapshot() {
+        const g = latestGameState && latestGameState.game;
+        if (!g) return null;
+        const players = Array.isArray(latestGameState.players)
+            ? latestGameState.players
+            : Object.values(g.players || {});
+        const pureMyName = rawSplitIdentity(myName).name;
+        const me = pureMyName ? players.find(p => p && rawSplitIdentity(p.name).name === pureMyName) : null;
+        const heroRaw = (me && Array.isArray(me.hand)) ? me.hand.map(encodeCalcCard).filter(x => x !== null) : [];
+        const boardRaw = Array.isArray(g.board) ? g.board.map(encodeCalcCard).filter(x => x !== null) : [];
+        const activeOpps = players.filter(p =>
+            p && p.seatIndex !== -1 && (!me || p.name !== me.name) &&
+            !p.isSpectating && !p.isSittingOut && !p.folded && !p.isOut && !p.isKicked
+        ).length;
+        return {
+            hero: heroRaw.slice(0, 2),
+            board: boardRaw.slice(0, 5),
+            shortDeck: !!g.enableShortDeck,
+            oppCount: Math.max(1, Math.min(9, activeOpps || 1))
+        };
+    }
+
+    function syncCalcFromTable() {
+        const snap = getMyLiveTableSnapshot();
+        if (snap) {
+            calcShortDeck = snap.shortDeck;
+            calcCards = [
+                snap.hero[0] ?? null,
+                snap.hero[1] ?? null,
+                snap.board[0] ?? null,
+                snap.board[1] ?? null,
+                snap.board[2] ?? null,
+                snap.board[3] ?? null,
+                snap.board[4] ?? null
+            ];
+            calcOpponents = snap.oppCount;
+            calcSyncState = {
+                synced: (snap.hero.length > 0 || snap.board.length > 0),
+                heroCount: snap.hero.length,
+                boardCount: snap.board.length,
+                oppCount: snap.oppCount
+            };
+        } else {
+            calcSyncState = { synced: false, heroCount: 0, boardCount: 0, oppCount: calcOpponents };
+        }
+        // Focus first empty slot
+        const firstEmpty = calcCards.indexOf(null);
+        activeCalcSlot = firstEmpty === -1 ? 0 : firstEmpty;
+        renderCalcView();
+        triggerAutoCalc();
+    }
+
+    function clearCalcAll() {
+        calcRunId++;
+        calcIsRunning = false;
+        calcCards = [null, null, null, null, null, null, null];
+        activeCalcSlot = 0;
+        calcLastResult = null;
+        calcSyncState = { synced: false, heroCount: 0, boardCount: 0, oppCount: calcOpponents };
+        renderCalcView();
+    }
+
+    function toggleCalcShortDeck() {
+        calcShortDeck = !calcShortDeck;
+        if (calcShortDeck) {
+            // Remove any 2..5 cards
+            calcCards = calcCards.map(c => (c !== null && (c % 13) < 4) ? null : c);
+        }
+        calcSyncState.synced = false;
+        renderCalcView();
+        triggerAutoCalc();
+    }
+
+    function stepCalcOpponents(delta) {
+        calcOpponents = Math.max(1, Math.min(9, calcOpponents + delta));
+        renderCalcView();
+        triggerAutoCalc();
+    }
+
+    function selectCalcSlot(idx) {
+        activeCalcSlot = idx;
+        renderCalcView();
+    }
+
+    function clearCalcSlot(idx, ev) {
+        if (ev) ev.stopPropagation();
+        calcCards[idx] = null;
+        activeCalcSlot = idx;
+        calcSyncState.synced = false;
+        renderCalcView();
+        triggerAutoCalc();
+    }
+
+    function pickCalcCard(code) {
+        const existingIdx = calcCards.indexOf(code);
+        if (existingIdx !== -1 && existingIdx !== activeCalcSlot) return;
+        if (calcCards[activeCalcSlot] === code) {
+            calcCards[activeCalcSlot] = null;
+        } else {
+            calcCards[activeCalcSlot] = code;
+            // Smart auto-advance to next empty slot
+            for (let step = 1; step <= 7; step++) {
+                const nxt = (activeCalcSlot + step) % 7;
+                if (calcCards[nxt] === null) { activeCalcSlot = nxt; break; }
+            }
+        }
+        calcSyncState.synced = false;
+        renderCalcView();
+        triggerAutoCalc();
+    }
+
+    function getCalcSlotName(idx) {
+        if (idx === 0) return `${t('calc.slotHero')} 1`;
+        if (idx === 1) return `${t('calc.slotHero')} 2`;
+        if (idx <= 4) return `${t('calc.slotFlop')} ${idx - 1}`;
+        if (idx === 5) return t('calc.slotTurn');
+        return t('calc.slotRiver');
+    }
+
+    function renderCalcSlotHtml(idx, shortLabel) {
+        const code = calcCards[idx];
+        const activeCls = idx === activeCalcSlot ? 'is-active' : '';
+        if (code === null) {
+            return `<button type="button" class="calc-slot ${activeCls}" onclick="selectCalcSlot(${idx})"><span>${escapeHtml(shortLabel)}</span></button>`;
+        }
+        const info = decodeCalcCard(code);
+        return `<button type="button" class="calc-slot is-filled ${info.suitCls} ${activeCls}" onclick="selectCalcSlot(${idx})">
+            <span class="gr">${escapeHtml(info.rank)}</span>
+            <span class="gs">${info.suit}</span>
+            <span class="calc-slot-x" role="button" tabindex="-1" onclick="clearCalcSlot(${idx}, event)">&times;</span>
+        </button>`;
+    }
+
+    function renderCalcView() {
+        const sdBtn = document.getElementById('calc-sd-toggle');
+        if (sdBtn) sdBtn.classList.toggle('active', calcShortDeck);
+        const oppEl = document.getElementById('calc-opp-num');
+        if (oppEl) oppEl.textContent = String(calcOpponents);
+
+        const dot = document.getElementById('calc-sync-dot');
+        const txt = document.getElementById('calc-sync-text');
+        if (dot && txt) {
+            dot.classList.toggle('is-idle', !calcSyncState.synced);
+            txt.textContent = calcSyncState.synced
+                ? t('calc.syncedMsg', { h: calcSyncState.heroCount, b: calcSyncState.boardCount, o: calcOpponents })
+                : t('calc.manualMsg');
+        }
+
+        const heroEl = document.getElementById('calc-hero-slots');
+        if (heroEl) {
+            heroEl.innerHTML = renderCalcSlotHtml(0, 'H1') + renderCalcSlotHtml(1, 'H2');
+        }
+        const boardEl = document.getElementById('calc-board-slots');
+        if (boardEl) {
+            boardEl.innerHTML =
+                renderCalcSlotHtml(2, 'F1') +
+                renderCalcSlotHtml(3, 'F2') +
+                renderCalcSlotHtml(4, 'F3') +
+                '<span class="calc-slot-sep" aria-hidden="true"></span>' +
+                renderCalcSlotHtml(5, 'T') +
+                '<span class="calc-slot-sep" aria-hidden="true"></span>' +
+                renderCalcSlotHtml(6, 'R');
+        }
+
+        const pkLbl = document.getElementById('calc-picker-label');
+        if (pkLbl) pkLbl.textContent = t('calc.pickerFor', { slot: getCalcSlotName(activeCalcSlot) });
+        const pkDeckNote = document.getElementById('calc-picker-deck-note');
+        if (pkDeckNote) pkDeckNote.textContent = t(calcShortDeck ? 'calc.deck36' : 'calc.deck52');
+
+        const pkGrid = document.getElementById('calc-picker-grid');
+        if (pkGrid) {
+            const minR = calcShortDeck ? 4 : 0;
+            const curCard = calcCards[activeCalcSlot];
+            const usedSet = new Set(calcCards.filter(x => x !== null));
+            let html = '';
+            for (let s = 0; s < 4; s++) {
+                html += `<div class="calc-picker-row">
+                    <span class="calc-suit-ico ${CALC_SUIT_CLASS[s]}">${CALC_SUITS[s]}</span>
+                    <div class="calc-rank-grid ${calcShortDeck ? 'is-sd' : ''}">`;
+                for (let r = 12; r >= minR; r--) {
+                    const code = s * 13 + r;
+                    const isCur = code === curCard;
+                    const isUsed = usedSet.has(code) && !isCur;
+                    const lbl = CALC_RANKS[r] === '10' ? '10' : CALC_RANKS[r];
+                    html += `<button type="button" class="calc-pk-btn ${CALC_SUIT_CLASS[s]} ${isUsed ? 'is-used' : ''} ${isCur ? 'is-current' : ''}" ${isUsed ? 'disabled' : ''} onclick="pickCalcCard(${code})">${lbl}</button>`;
+                }
+                html += `</div></div>`;
+            }
+            pkGrid.innerHTML = html;
+        }
+
+        renderCalcResults();
+    }
+
+    function renderCalcResults() {
+        const hero = calcCards.slice(0, 2).filter(x => x !== null);
+        const board = calcCards.slice(2, 7).filter(x => x !== null);
+        const known = hero.concat(board);
+        const curEl = document.getElementById('calc-cur-hand');
+        const eqNum = document.getElementById('calc-eq-num');
+        const eqSub = document.getElementById('calc-eq-sub');
+        const metaEl = document.getElementById('calc-sim-meta');
+        const arcW = document.getElementById('calc-arc-win');
+        const arcT = document.getElementById('calc-arc-tie');
+        const arcL = document.getElementById('calc-arc-lose');
+        const barW = document.getElementById('calc-bar-win');
+        const barT = document.getElementById('calc-bar-tie');
+        const barL = document.getElementById('calc-bar-lose');
+        const pctW = document.getElementById('calc-pct-win');
+        const pctT = document.getElementById('calc-pct-tie');
+        const pctL = document.getElementById('calc-pct-lose');
+        const distEl = document.getElementById('calc-dist-list');
+
+        // Current hand badge
+        if (curEl) {
+            if (hero.length < 2) {
+                curEl.innerHTML = `<span>${escapeHtml(t('calc.needHero'))}</span>`;
+            } else if (known.length >= 5) {
+                const score = evalCardsBest(known, known.length, calcShortDeck);
+                const dispCat = scoreToDisplayCat(score, calcShortDeck);
+                const isRoyal = score === ((8 << 20) | (12 << 16));
+                const handName = t(catToLabelKey(dispCat, isRoyal));
+                const draws = detectDraws(known, calcShortDeck).map(k => `<span class="calc-draw-chip">${escapeHtml(t(k))}</span>`).join('');
+                curEl.innerHTML = `<span>${escapeHtml(t('calc.curHand'))}</span><strong>${escapeHtml(handName)}</strong>${draws}`;
+            } else {
+                const h0 = decodeCalcCard(hero[0]);
+                const h1 = decodeCalcCard(hero[1]);
+                let tagKey = 'calc.preFlopHigh';
+                if (h0.r === h1.r) tagKey = 'calc.preFlopPair';
+                else {
+                    const diff = Math.abs(h0.r - h1.r);
+                    const suited = h0.s === h1.s;
+                    const conn = diff === 1 || (diff === 12 && !calcShortDeck) || (diff === 8 && calcShortDeck && Math.max(h0.r, h1.r) === 12);
+                    if (suited && conn) tagKey = 'calc.preFlopSuitedConn';
+                    else if (suited) tagKey = 'calc.preFlopSuited';
+                    else if (conn) tagKey = 'calc.preFlopConn';
+                }
+                const draws = detectDraws(known, calcShortDeck).map(k => `<span class="calc-draw-chip">${escapeHtml(t(k))}</span>`).join('');
+                curEl.innerHTML = `<span>${escapeHtml(t('calc.curHand'))}</span><strong>${escapeHtml(t(tagKey))}</strong>${draws}`;
+            }
+        }
+
+        const res = (hero.length === 2) ? calcLastResult : null;
+        if (!res || res.trials === 0) {
+            if (eqNum) eqNum.textContent = '--';
+            if (eqSub) eqSub.textContent = hero.length === 2 ? t('calc.vsOpp', { o: calcOpponents }) : '';
+            if (arcW) { arcW.setAttribute('stroke-dasharray', `0 ${CALC_ARC_CIRC}`); }
+            if (arcT) { arcT.setAttribute('stroke-dasharray', `0 ${CALC_ARC_CIRC}`); }
+            if (arcL) { arcL.setAttribute('stroke-dasharray', `0 ${CALC_ARC_CIRC}`); }
+            if (barW) barW.style.width = '0%';
+            if (barT) barT.style.width = '0%';
+            if (barL) barL.style.width = '0%';
+            if (pctW) pctW.textContent = '--';
+            if (pctT) pctT.textContent = '--';
+            if (pctL) pctL.textContent = '--';
+            if (metaEl) metaEl.textContent = calcIsRunning ? t('calc.computing') : '--';
+            if (distEl) {
+                const order = calcShortDeck ? [8, 7, 5, 6, 4, 3, 2, 1, 0] : [8, 7, 6, 5, 4, 3, 2, 1, 0];
+                distEl.innerHTML = order.map(cat => `<div class="calc-dist-row is-zero">
+                    <span class="calc-dist-name">${escapeHtml(t(catToLabelKey(cat, false)))}</span>
+                    <div class="calc-dist-track"><div class="calc-dist-fill" style="width:0%"></div></div>
+                    <span class="calc-dist-pct">0%</span>
+                </div>`).join('');
+            }
+            return;
+        }
+
+        const eqPct = (res.equity / res.trials) * 100;
+        const winPct = (res.wins / res.trials) * 100;
+        const tiePct = (res.ties / res.trials) * 100;
+        const losePct = (res.losses / res.trials) * 100;
+
+        if (eqNum) eqNum.textContent = `${eqPct.toFixed(1)}%`;
+        if (eqSub) eqSub.textContent = t('calc.vsOpp', { o: calcOpponents });
+
+        const lenW = (winPct / 100) * CALC_ARC_CIRC;
+        const lenT = (tiePct / 100) * CALC_ARC_CIRC;
+        const lenL = (losePct / 100) * CALC_ARC_CIRC;
+        if (arcW) {
+            arcW.setAttribute('stroke-dasharray', `${lenW.toFixed(2)} ${CALC_ARC_CIRC.toFixed(2)}`);
+            arcW.setAttribute('stroke-dashoffset', '0');
+        }
+        if (arcT) {
+            arcT.setAttribute('stroke-dasharray', `${lenT.toFixed(2)} ${CALC_ARC_CIRC.toFixed(2)}`);
+            arcT.setAttribute('stroke-dashoffset', `${(-lenW).toFixed(2)}`);
+        }
+        if (arcL) {
+            arcL.setAttribute('stroke-dasharray', `${lenL.toFixed(2)} ${CALC_ARC_CIRC.toFixed(2)}`);
+            arcL.setAttribute('stroke-dashoffset', `${(-(lenW + lenT)).toFixed(2)}`);
+        }
+
+        if (barW) barW.style.width = `${winPct.toFixed(2)}%`;
+        if (barT) barT.style.width = `${tiePct.toFixed(2)}%`;
+        if (barL) barL.style.width = `${losePct.toFixed(2)}%`;
+        if (pctW) pctW.textContent = `${winPct.toFixed(1)}%`;
+        if (pctT) pctT.textContent = `${tiePct.toFixed(1)}%`;
+        if (pctL) pctL.textContent = `${losePct.toFixed(1)}%`;
+        if (metaEl) {
+            metaEl.textContent = calcIsRunning
+                ? `${t('calc.computing')} ${res.trials.toLocaleString()}`
+                : t('calc.simMeta', { n: res.trials.toLocaleString(), ms: Math.round(res.elapsedMs) });
+        }
+        if (distEl) {
+            const order = calcShortDeck ? [8, 7, 5, 6, 4, 3, 2, 1, 0] : [8, 7, 6, 5, 4, 3, 2, 1, 0];
+            distEl.innerHTML = order.map(cat => {
+                const p = (res.dist[cat] / res.trials) * 100;
+                const isStrong = cat >= 4;
+                const isZero = res.dist[cat] === 0;
+                const label = t(catToLabelKey(cat, false));
+                return `<div class="calc-dist-row ${isStrong ? 'is-strong' : ''} ${isZero ? 'is-zero' : ''}">
+                    <span class="calc-dist-name" title="${escapeHtml(label)}">${escapeHtml(label)}</span>
+                    <div class="calc-dist-track"><div class="calc-dist-fill" style="width:${Math.min(100, p).toFixed(1)}%"></div></div>
+                    <span class="calc-dist-pct">${p >= 9.95 ? p.toFixed(0) : p.toFixed(1)}%</span>
+                </div>`;
+            }).join('');
+        }
+    }
+
+    function triggerAutoCalc() {
+        const hero = calcCards.slice(0, 2).filter(x => x !== null);
+        if (hero.length < 2) {
+            calcRunId++;
+            calcIsRunning = false;
+            calcLastResult = null;
+            renderCalcResults();
+            return;
+        }
+        runEquityCalc(1500);
+    }
+
+    function runEquityCalc(targetTrials = 1500) {
+        const hero = calcCards.slice(0, 2).filter(x => x !== null);
+        if (hero.length < 2) { renderCalcResults(); return; }
+        const board = calcCards.slice(2, 7).filter(x => x !== null);
+        const used = new Set(hero.concat(board));
+        const minR = calcShortDeck ? 4 : 0;
+        const deck = [];
+        for (let s = 0; s < 4; s++) {
+            for (let r = minR; r <= 12; r++) {
+                const c = s * 13 + r;
+                if (!used.has(c)) deck.push(c);
+            }
+        }
+        const needBoard = 5 - board.length;
+        const maxOpp = Math.floor((deck.length - needBoard) / 2);
+        const oppCount = Math.max(1, Math.min(calcOpponents, maxOpp));
+        const needed = needBoard + oppCount * 2;
+        if (needed > deck.length) return;
+
+        const myRun = ++calcRunId;
+        calcIsRunning = true;
+        const startTime = performance.now();
+        let wins = 0, ties = 0, losses = 0, equity = 0, done = 0;
+        const dist = new Int32Array(9);
+        const hHand = new Int32Array(7);
+        const oHand = new Int32Array(7);
+        hHand[0] = hero[0]; hHand[1] = hero[1];
+        for (let i = 0; i < board.length; i++) {
+            hHand[2 + i] = board[i];
+            oHand[2 + i] = board[i];
+        }
+        const shortDeck = calcShortDeck;
+        const deckLen = deck.length;
+        const chunkSize = targetTrials >= 4000 ? 420 : 500;
+
+        function step() {
+            if (myRun !== calcRunId) return;
+            const end = Math.min(targetTrials, done + chunkSize);
+            for (let tr = done; tr < end; tr++) {
+                // Partial Fisher-Yates shuffle for the exact number of cards needed
+                for (let i = 0; i < needed; i++) {
+                    const j = i + Math.floor(Math.random() * (deckLen - i));
+                    const tmp = deck[i];
+                    deck[i] = deck[j];
+                    deck[j] = tmp;
+                }
+                for (let i = 0; i < needBoard; i++) {
+                    const bc = deck[i];
+                    hHand[2 + board.length + i] = bc;
+                    oHand[2 + board.length + i] = bc;
+                }
+                const heroScore = evalCardsBest(hHand, 7, shortDeck);
+                dist[scoreToDisplayCat(heroScore, shortDeck)]++;
+
+                let beaten = false;
+                let tieCount = 0;
+                let ptr = needBoard;
+                for (let o = 0; o < oppCount; o++) {
+                    oHand[0] = deck[ptr++];
+                    oHand[1] = deck[ptr++];
+                    const oppScore = evalCardsBest(oHand, 7, shortDeck);
+                    if (oppScore > heroScore) {
+                        beaten = true;
+                        break;
+                    } else if (oppScore === heroScore) {
+                        tieCount++;
+                    }
+                }
+                if (beaten) {
+                    losses++;
+                } else if (tieCount > 0) {
+                    ties++;
+                    equity += 1 / (tieCount + 1);
+                } else {
+                    wins++;
+                    equity += 1;
+                }
+            }
+            done = end;
+            calcIsRunning = done < targetTrials;
+            calcLastResult = {
+                trials: done,
+                wins,
+                ties,
+                losses,
+                equity,
+                dist,
+                elapsedMs: performance.now() - startTime
+            };
+            renderCalcResults();
+            if (calcIsRunning) {
+                requestAnimationFrame(step);
+            }
+        }
+        step();
+    }
+
     // -------------------------------------------------------------------------
     // 工具函数
     // -------------------------------------------------------------------------
@@ -5590,7 +7892,32 @@
             .replace(/'/g, "&#39;");
     }
 
-    function splitPlayerIdentity(rawName) {
+    const ALLIN_MEME_IMG = "data:image/webp;base64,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";
+    const BOT_PERSONAS = [
+        { name: "小美", avatar: "🦊", color: "#f6b2ab" },
+        { name: "大壮", avatar: "🐻", color: "#d6b669" },
+        { name: "小帅", avatar: "🐺", color: "#8bd0ff" },
+        { name: "秦始王", avatar: "👑", color: "#f0d47e" },
+        { name: "Naruto", avatar: "🍜", color: "#ffb168" },
+        { name: "赌神", avatar: "🎩", color: "#e5e0d4" },
+        { name: "赌圣", avatar: "🃏", color: "#86efac" },
+        { name: "赌鬼", avatar: "👻", color: "#c4b5fd" },
+        { name: "关羽", avatar: "🐉", color: "#7be09f" },
+        { name: "赵云", avatar: "🐴", color: "#a3d8f4" }
+    ];
+    let botAliasMap = new Map(); // rawPureName -> persona
+
+    function hashString32(str) {
+        let h = 2166136261 >>> 0;
+        const s = String(str || "");
+        for (let i = 0; i < s.length; i++) {
+            h ^= s.charCodeAt(i);
+            h = Math.imul(h, 16777619) >>> 0;
+        }
+        return h >>> 0;
+    }
+
+    function rawSplitIdentity(rawName) {
         const s = String(rawName || "");
         if (s.includes("|")) {
             const parts = s.split("|");
@@ -5601,6 +7928,241 @@
             };
         }
         return { avatar: "🗿", name: s, color: "#f0ebe0" };
+    }
+
+    function rebuildBotAliasMap(playersArray) {
+        const nextMap = new Map();
+        const bots = (playersArray || []).filter(p => p && p.isBot);
+        // Sort deterministically by raw key so every client resolves identical bot names
+        bots.sort((a, b) => String(a.id || a.name).localeCompare(String(b.id || b.name)));
+        const used = new Set();
+        // Reserve names already used by human players to avoid confusion
+        (playersArray || []).forEach(p => {
+            if (p && !p.isBot) used.add(rawSplitIdentity(p.name).name);
+        });
+        bots.forEach(p => {
+            const raw = rawSplitIdentity(p.name);
+            const rawKey = raw.name;
+            if (nextMap.has(rawKey)) return;
+            // Respect already-mapped name if the bot happens to be named from persona list
+            const exact = BOT_PERSONAS.find(x => x.name === rawKey && !used.has(x.name));
+            if (exact) {
+                used.add(exact.name);
+                nextMap.set(rawKey, exact);
+                return;
+            }
+            const m = rawKey.match(/(\d+)/);
+            let idx = m ? ((parseInt(m[1], 10) - 1) % BOT_PERSONAS.length) : (hashString32(rawKey) % BOT_PERSONAS.length);
+            if (idx < 0) idx += BOT_PERSONAS.length;
+            let picked = null;
+            for (let step = 0; step < BOT_PERSONAS.length; step++) {
+                const cand = BOT_PERSONAS[(idx + step) % BOT_PERSONAS.length];
+                if (!used.has(cand.name)) { picked = cand; break; }
+            }
+            if (!picked) picked = BOT_PERSONAS[idx];
+            used.add(picked.name);
+            nextMap.set(rawKey, picked);
+        });
+        botAliasMap = nextMap;
+    }
+
+    function replaceBotNamesInText(text) {
+        let out = String(text ?? "");
+        if (!botAliasMap || botAliasMap.size === 0 || !out) return out;
+        // Replace longest keys first to avoid partial prefix match (e.g., Bot1 vs Bot10)
+        const keys = Array.from(botAliasMap.keys()).filter(Boolean).sort((a, b) => b.length - a.length);
+        keys.forEach(k => {
+            const alias = botAliasMap.get(k);
+            if (alias && alias.name && k !== alias.name) {
+                out = out.replaceAll(k, alias.name);
+            }
+        });
+        return out;
+    }
+
+    function triggerHaptic(pattern) {
+        try {
+            if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+            if (navigator && typeof navigator.vibrate === "function") {
+                navigator.vibrate(pattern);
+            }
+        } catch (e) {}
+    }
+
+    function spawnMobileTapRipple(x, y) {
+        const dot = document.createElement("div");
+        dot.className = "m-tap-ripple";
+        dot.style.left = `${x}px`;
+        dot.style.top = `${y}px`;
+        document.body.appendChild(dot);
+        setTimeout(() => dot.remove(), 520);
+    }
+
+    function getMobileHeroTurnContext() {
+        if (!latestGameState || !latestGameState.game) return null;
+        const g = latestGameState.game;
+        const players = latestGameState.players || [];
+        const pureMy = rawSplitIdentity(myName).name;
+        const me = players.find(p => p && rawSplitIdentity(p.name).name === pureMy);
+        if (!me || me.seatIndex === -1 || me.isSittingOut || me.isSpectating || me.folded || me.chips <= 0) return null;
+        const isActiveHand = g.status !== "WAITING" && g.status !== "LOBBY" && g.status !== "DRAWING" && g.status !== "PICK_SEAT" && g.status !== "SHOWDOWN" && g.status !== "STANDUP_PAY";
+        if (!isActiveHand || g.turnIndex !== me.seatIndex) return null;
+        const currentBet = parseFloat(g.currentBet) || 0;
+        const myBet = parseFloat(me.betThisRound) || 0;
+        const callAmount = Math.round((currentBet - myBet) * 100) / 100;
+        return { g, me, callAmount };
+    }
+
+    function initMobileGestures() {
+        const heroCards = document.getElementById("m-hero-cards");
+        const arena = document.getElementById("mobile-arena");
+        if (!heroCards || !arena) return;
+
+        // 1. Mobile-only: Swipe UP on hero cards to FOLD (with live drag + haptic vibration)
+        let swipe = null;
+        const FOLD_THRESHOLD = 68;
+
+        function ensureSwipePill() {
+            let pill = document.getElementById("m-swipe-pill");
+            if (!pill) {
+                pill = document.createElement("div");
+                pill.id = "m-swipe-pill";
+                pill.className = "m-swipe-pill";
+                heroCards.appendChild(pill);
+            }
+            return pill;
+        }
+
+        heroCards.addEventListener("touchstart", (e) => {
+            if (!document.body.classList.contains("is-mobile-portrait")) return;
+            if (!e.touches || e.touches.length !== 1) return;
+            const ctx = getMobileHeroTurnContext();
+            if (!ctx) return;
+            heroCards.classList.remove("is-snapping", "is-tossing");
+            swipe = {
+                x0: e.touches[0].clientX,
+                y0: e.touches[0].clientY,
+                dy: 0,
+                dx: 0,
+                armed: false,
+                dragging: false
+            };
+        }, { passive: true });
+
+        heroCards.addEventListener("touchmove", (e) => {
+            if (!swipe || !document.body.classList.contains("is-mobile-portrait")) return;
+            if (!e.touches || e.touches.length !== 1) return;
+            const t0 = e.touches[0];
+            const dx = t0.clientX - swipe.x0;
+            const dy = t0.clientY - swipe.y0;
+            swipe.dx = dx;
+            swipe.dy = dy;
+            if (dy < -10 && Math.abs(dy) > Math.abs(dx) * 1.1) {
+                swipe.dragging = true;
+                if (e.cancelable) e.preventDefault();
+                const clamped = Math.max(-135, dy);
+                const prog = Math.min(1, Math.abs(clamped) / FOLD_THRESHOLD);
+                const rot = Math.max(-7, Math.min(7, dx * 0.06));
+                heroCards.style.transform = `translate3d(${dx * 0.16}px, ${clamped}px, 0) scale(${1 - prog * 0.08}) rotate(${rot}deg)`;
+                heroCards.style.opacity = `${1 - prog * 0.28}`;
+                const pill = ensureSwipePill();
+                const nowArmed = dy <= -FOLD_THRESHOLD;
+                pill.textContent = t(nowArmed ? "gesture.releaseFold" : "gesture.swipeUp");
+                pill.classList.add("show");
+                pill.classList.toggle("ready", nowArmed);
+                if (nowArmed && !swipe.armed) {
+                    swipe.armed = true;
+                    triggerHaptic(20);
+                } else if (!nowArmed && swipe.armed) {
+                    swipe.armed = false;
+                }
+            }
+        }, { passive: false });
+
+        const finishSwipe = () => {
+            if (!swipe) return;
+            const s = swipe;
+            swipe = null;
+            const pill = document.getElementById("m-swipe-pill");
+            if (pill) pill.classList.remove("show", "ready");
+            const isValidFold = s.dragging && s.dy <= -FOLD_THRESHOLD && Math.abs(s.dy) > Math.abs(s.dx) * 1.2;
+            const ctx = isValidFold ? getMobileHeroTurnContext() : null;
+            if (isValidFold && ctx) {
+                triggerHaptic([38, 30, 58]);
+                heroCards.classList.add("is-tossing");
+                closeMobileRaiseSheet();
+                showToast(t("gesture.foldedToast"));
+                setTimeout(() => {
+                    send({ type: "ACTION", name: myName, action: "FOLD" });
+                    setTimeout(() => {
+                        heroCards.classList.remove("is-tossing", "is-snapping");
+                        heroCards.style.transform = "";
+                        heroCards.style.opacity = "";
+                    }, 180);
+                }, 160);
+            } else {
+                heroCards.classList.add("is-snapping");
+                heroCards.style.transform = "";
+                heroCards.style.opacity = "";
+                setTimeout(() => heroCards.classList.remove("is-snapping"), 280);
+            }
+        };
+        heroCards.addEventListener("touchend", finishSwipe, { passive: true });
+        heroCards.addEventListener("touchcancel", finishSwipe, { passive: true });
+
+        // 2. Mobile-only: Triple-tap anywhere on felt/arena to CHECK (with ripple + haptic vibration)
+        let tapCount = 0;
+        let lastTapTime = 0;
+        let firstTapX = 0;
+        let firstTapY = 0;
+        arena.addEventListener("touchend", (e) => {
+            if (!document.body.classList.contains("is-mobile-portrait")) return;
+            if (!e.changedTouches || e.changedTouches.length !== 1) return;
+            if (e.target.closest("button, input, select, textarea, a, .m-hero-cards, .m-act-btn, .m-pre-pill, .m-raise-sheet, .m-opp, .m-overlay-card, .draw-card, .game-drawer, .modal-backdrop, .standup-popover")) {
+                tapCount = 0;
+                return;
+            }
+            const touch = e.changedTouches[0];
+            const now = Date.now();
+            const near = Math.hypot(touch.clientX - firstTapX, touch.clientY - firstTapY) <= 68;
+            if (tapCount > 0 && now - lastTapTime <= 380 && near) {
+                tapCount++;
+            } else {
+                tapCount = 1;
+                firstTapX = touch.clientX;
+                firstTapY = touch.clientY;
+            }
+            lastTapTime = now;
+
+            if (tapCount >= 3) {
+                tapCount = 0;
+                const ctx = getMobileHeroTurnContext();
+                if (!ctx) return;
+                spawnMobileTapRipple(touch.clientX, touch.clientY);
+                if (ctx.callAmount <= 0) {
+                    triggerHaptic([24, 34, 42]);
+                    closeMobileRaiseSheet();
+                    showToast(t("gesture.checkedToast"));
+                    send({ type: "ACTION", name: myName, action: "CALL" });
+                } else {
+                    triggerHaptic([16, 26, 16]);
+                    showToast(t("gesture.cantCheck", { amt: formatMoney(ctx.callAmount) }));
+                }
+            }
+        }, { passive: true });
+    }
+
+    function splitPlayerIdentity(rawName) {
+        const base = rawSplitIdentity(rawName);
+        if (botAliasMap && botAliasMap.has(base.name)) {
+            const alias = botAliasMap.get(base.name);
+            return {
+                avatar: (base.avatar === "🗿" || base.avatar === "🤖" || !base.avatar) ? alias.avatar : base.avatar,
+                name: alias.name,
+                color: (base.color === "#f0ebe0" || !base.color) ? alias.color : base.color
+            };
+        }
+        return base;
     }
 
     function formatMoney(val) {
@@ -5726,41 +8288,51 @@
         if (W < 80 || H < 80) return;
 
         const isCompact = !isPortrait && (H < 480 || W < 860);
+        const isDesktopScaled = !isPortrait && !isCompact;
         currentLayoutMode = isPortrait ? "portrait" : "landscape";
 
         table.classList.toggle("portrait", isPortrait);
         table.classList.toggle("compact", isCompact);
+        viewGame.classList.toggle("is-desktop-scaled", isDesktopScaled);
 
-        if (isPortrait) return;
+        if (isPortrait) {
+            document.documentElement.style.setProperty("--ui-scale", "1");
+            return;
+        }
+
+        const uiScale = isDesktopScaled
+            ? Math.max(1.06, Math.min(1.50, Math.min(window.innerWidth / 1160, window.innerHeight / 660)))
+            : 1;
 
         let seatW, seatH, tableW, tableH, boardCardW, boardCardH, holeCardW, holeCardH, heroCardW, heroCardH;
 
-        seatW = Math.round(Math.max(72, Math.min(W * 0.105, H * 0.24, 114)));
-        seatH = Math.round(Math.max(44, Math.min(seatW * 0.62, 68)));
-        const padX = seatW * 0.54 + 16;
-        const padY = seatH * 0.6 + (isCompact ? 18 : 26);
+        seatW = Math.round(Math.max(72, Math.min(W * 0.12, H * 0.25, 118 * uiScale)));
+        seatH = Math.round(Math.max(44, Math.min(seatW * 0.62, 70 * uiScale)));
+        const padX = seatW * 0.56 + (isCompact ? 16 : 22);
+        const padY = seatH * 0.62 + (isCompact ? 18 : 28 * uiScale * 0.85);
         const maxTW = Math.max(260, W - padX * 2);
         const maxTH = Math.max(140, H - padY * 2);
-        const targetRatio = isCompact ? 2.55 : 2.05;
-        tableW = Math.min(maxTW, 1180);
-        tableH = Math.min(maxTH, 540);
+        const targetRatio = isCompact ? 2.55 : 2.02;
+        tableW = Math.min(maxTW, Math.round(1180 * Math.min(uiScale, 1.32)));
+        tableH = Math.min(maxTH, Math.round(540 * Math.min(uiScale, 1.28)));
         if (tableW / tableH > targetRatio + 0.35) {
             tableW = Math.min(maxTW, tableH * (targetRatio + 0.25));
         } else if (tableW / tableH < 1.55) {
             tableH = Math.min(maxTH, tableW / 1.65);
         }
-        boardCardW = Math.round(Math.max(38, Math.min(tableH * (isCompact ? 0.235 : 0.245), tableW * (isCompact ? 0.098 : 0.088), 94)));
+        boardCardW = Math.round(Math.max(38, Math.min(tableH * (isCompact ? 0.235 : 0.245), tableW * (isCompact ? 0.098 : 0.088), Math.round(96 * Math.min(uiScale, 1.28)))));
         boardCardH = Math.round(boardCardW * 1.4);
         table.classList.toggle("tiny-board", boardCardW < 50);
-        holeCardW = Math.round(Math.max(26, Math.min(seatW * 0.36, 46)));
+        holeCardW = Math.round(Math.max(26, Math.min(seatW * 0.36, Math.round(48 * Math.min(uiScale, 1.25)))));
         holeCardH = Math.round(holeCardW * 1.4);
-        heroCardW = Math.round(Math.max(isCompact ? 48 : 66, Math.min(W * 0.088, H * (isCompact ? 0.22 : 0.155), isCompact ? 76 : 96)));
+        heroCardW = Math.round(Math.max(isCompact ? 48 : 66, Math.min(W * 0.088, H * (isCompact ? 0.22 : 0.155), isCompact ? 76 : Math.round(96 * Math.min(uiScale, 1.25)))));
         heroCardH = Math.round(heroCardW * 1.4);
 
         table.style.width = `${Math.round(tableW)}px`;
         table.style.height = `${Math.round(tableH)}px`;
 
         const root = document.documentElement.style;
+        root.setProperty("--ui-scale", uiScale.toFixed(3));
         root.setProperty("--seat-w", `${seatW}px`);
         root.setProperty("--seat-h", `${seatH}px`);
         root.setProperty("--board-card-w", `${boardCardW}px`);
@@ -6106,15 +8678,50 @@
         }, 1950);
     }
 
-    function playAllInAnimation() {
+    let allInOverlayTimer = null;
+    function dismissAllInOverlay() {
         const overlay = document.getElementById("allin-overlay");
-        overlay.classList.remove("hidden");
-        overlay.innerHTML = `<div class="allin-text">ALL IN</div>`;
-        document.body.classList.add("allin-flash");
+        if (!overlay || overlay.classList.contains("hidden")) return;
+        if (allInOverlayTimer) { clearTimeout(allInOverlayTimer); allInOverlayTimer = null; }
+        overlay.classList.add("is-leaving");
+        document.body.classList.remove("allin-flash");
         setTimeout(() => {
             overlay.classList.add("hidden");
-            document.body.classList.remove("allin-flash");
-        }, 1000);
+            overlay.classList.remove("is-leaving");
+        }, 320);
+    }
+
+    function playAllInAnimation(actorRawName = "", amount = null) {
+        const overlay = document.getElementById("allin-overlay");
+        if (!overlay) return;
+        if (allInOverlayTimer) { clearTimeout(allInOverlayTimer); allInOverlayTimer = null; }
+        const dispName = actorRawName ? splitPlayerIdentity(actorRawName).name : "";
+        const actorHtml = dispName
+            ? t("allin.actor", { name: `<strong>${escapeHtml(dispName)}</strong>` })
+            : escapeHtml(t("allin.actorAnon"));
+        const amtHtml = (amount !== null && Number.isFinite(Number(amount)) && Number(amount) > 0)
+            ? `<span class="allin-ritual-amt">¥${formatMoney(amount)}</span>`
+            : "";
+
+        overlay.classList.remove("hidden", "is-leaving");
+        overlay.innerHTML = `
+            <div class="allin-ritual-card" role="alertdialog" aria-live="assertive">
+                <div class="allin-ritual-head">
+                    <span class="allin-ritual-badge">ALL IN</span>
+                    ${amtHtml}
+                </div>
+                <div class="allin-ritual-actor">${actorHtml}</div>
+                <div class="allin-meme-frame">
+                    <img src="${ALLIN_MEME_IMG}" alt="ALL IN">
+                </div>
+                <div class="allin-ritual-warn">${escapeHtml(t("allin.warn"))}</div>
+                <div class="allin-ritual-sub">${escapeHtml(t("allin.tapClose"))}</div>
+            </div>`;
+        overlay.onclick = dismissAllInOverlay;
+        document.body.classList.add("allin-flash");
+        if (document.body.classList.contains("is-mobile-portrait")) triggerHaptic([42, 36, 68]);
+        shootSystemWarning(t("allin.danmaku", { name: dispName || "有人" }));
+        allInOverlayTimer = setTimeout(dismissAllInOverlay, 3200);
     }
 
     // -------------------------------------------------------------------------
@@ -6629,6 +9236,7 @@
 
         const g = state.game;
         const playersArray = state.players || [];
+        rebuildBotAliasMap(playersArray);
 
         if (!hasSyncedOnce) {
             localAllInTime = g.lastActionTime || 0;
@@ -6707,7 +9315,11 @@
         }
         if (g.lastActionEffect === "ALL_IN" && g.lastActionTime !== localAllInTime) {
             localAllInTime = g.lastActionTime;
-            playAllInAnimation();
+            const aiPlayer = playersArray.find(x => x && (x.name === g.lastActionPlayer || x.name === g.aggressorName))
+                || playersArray.find(x => x && x.seatIndex !== -1 && !x.folded && x.chips === 0 && (x.betThisRound || 0) > 0);
+            const aiName = aiPlayer ? aiPlayer.name : (g.lastActionPlayer || g.aggressorName || "");
+            const aiAmt = aiPlayer ? (aiPlayer.betThisRound || null) : null;
+            playAllInAnimation(aiName, aiAmt);
         }
         if (g.lastActionEffect === "BURN_THREE" && g.lastActionTime !== localBurnTime) {
             localBurnTime = g.lastActionTime;
@@ -6725,7 +9337,7 @@
         // 牌局日志
         if (g.logVersion !== localLogVersion) {
             const box = document.getElementById("log-content");
-            box.innerHTML = (g.logs || []).map(l => `<div class="log-item">${escapeHtml(l)}</div>`).join("");
+            box.innerHTML = (g.logs || []).map(l => `<div class="log-item">${escapeHtml(replaceBotNamesInText(l))}</div>`).join("");
             box.scrollTop = box.scrollHeight;
             localLogVersion = g.logVersion;
         }
@@ -6746,13 +9358,14 @@
             }
             const cl = document.getElementById("chat-list");
             cl.innerHTML = chatLogs.map(c => {
-                const p = playersArray.find(x => splitPlayerIdentity(x.name).name === c.sender);
+                const p = playersArray.find(x => rawSplitIdentity(x.name).name === c.sender || splitPlayerIdentity(x.name).name === c.sender);
                 const col = p ? splitPlayerIdentity(p.name).color : "#f0ebe0";
                 const meme = getMemeMeta(c.msg);
                 if (meme) {
                     return `<div class="chat-msg"><strong style="color:${escapeHtml(col)}">${escapeHtml(c.sender)}:</strong> ${escapeHtml(c.msg)}<div class="chat-msg-meme"><img src="${meme.img}" alt="${escapeHtml(meme.title)}"><div class="chat-msg-meme-meta"><span class="chat-msg-meme-title">${escapeHtml(meme.title)}</span><span class="chat-msg-meme-sub">${escapeHtml(meme.sub)}</span></div></div></div>`;
                 }
-                return `<div class="chat-msg"><strong style="color:${escapeHtml(col)}">${escapeHtml(c.sender)}:</strong> ${escapeHtml(c.msg)}</div>`;
+                const sDisp = escapeHtml(splitPlayerIdentity(c.sender).name);
+                return `<div class="chat-msg"><strong style="color:${escapeHtml(col)}">${sDisp}:</strong> ${escapeHtml(replaceBotNamesInText(c.msg))}</div>`;
             }).join("");
             cl.scrollTop = cl.scrollHeight;
             localChatVersion = g.chatVersion;
@@ -6791,8 +9404,8 @@
         prevBoardLength = boardCards.length;
         prevBurnLength = burnCards.length;
 
-        const pureMyName = splitPlayerIdentity(myName).name;
-        const myDataRecord = playersArray.find(p => p && splitPlayerIdentity(p.name).name === pureMyName);
+        const pureMyName = rawSplitIdentity(myName).name;
+        const myDataRecord = playersArray.find(p => p && rawSplitIdentity(p.name).name === pureMyName);
         const amISeated = !!(myDataRecord && myDataRecord.seatIndex !== -1);
         const isHost = g.hostName === myName;
         const amIDealer = amISeated && myDataRecord.seatIndex === g.dealerIndex;
@@ -6872,7 +9485,7 @@
             const hasBankrupt = playersArray.some(p => !p.isKicked && p.seatIndex !== -1 && (p.chips === 0 || p.isOut) && !p.isSpectating && !p.isSittingOut);
             if (hasBankrupt) {
                 if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
-                banner.innerHTML = `<div style="font-size:14px; line-height:1.5; margin-bottom:8px;">${g.winMessage || ""}</div>
+                banner.innerHTML = `<div style="font-size:14px; line-height:1.5; margin-bottom:8px;">${replaceBotNamesInText(g.winMessage || "")}</div>
                     <div style="font-size:12px; color:var(--brass); background:var(--brass-soft); padding:6px 10px; border-radius:8px;">${escapeHtml(t("banner.bankrupt"))}</div>`;
             } else {
                 if (!countdownInterval && !isNextHandSent) {
@@ -6890,7 +9503,7 @@
                         }
                     }, 1000);
                 }
-                banner.innerHTML = `<div style="font-size:14px; line-height:1.5; margin-bottom:8px;">${g.winMessage || ""}</div>
+                banner.innerHTML = `<div style="font-size:14px; line-height:1.5; margin-bottom:8px;">${replaceBotNamesInText(g.winMessage || "")}</div>
                     <div style="display:flex; align-items:center; justify-content:center; gap:10px; font-size:12px; color:var(--text-muted);">
                         <span>${escapeHtml(t("banner.nextHand"))} <strong class="auto-start-cd tabular" style="color:var(--brass); font-size:15px;">10</strong>s</span>
                         ${isHost
@@ -7520,7 +10133,10 @@
                 heroTimer = `<div class="m-opp-ptr ${left <= 5 ? "urgent" : ""}" id="m-timer-num" style="top:-12px;">${left}s</div>`;
             }
 
-            heroCardsEl.innerHTML = myImmersiveCardsHtml || "";
+            const gHint = isMyTurn
+                ? `<div class="m-gesture-hint">${escapeHtml(t((parseFloat(g.currentBet) || 0) <= (parseFloat(myDataRecord.betThisRound) || 0) ? "gesture.hintCheck" : "gesture.hintFold"))}</div>`
+                : "";
+            heroCardsEl.innerHTML = (myImmersiveCardsHtml || "") + gHint;
             heroCardEl.className = `m-hero-card ${isMyTurn ? "is-turn" : ""}`;
             heroCardEl.innerHTML = `
                 ${(myDataRecord.betThisRound > 0 && isActiveHand) ? `<div class="m-hero-bet">${escapeHtml(t("status.betPrefix"))} ¥${formatMoney(myDataRecord.betThisRound)}</div>` : ""}
@@ -7611,6 +10227,8 @@
 
     document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
+            dismissAllInOverlay();
+            closeToolsModal();
             closeEmojiPopover();
             closeAllDrawers();
             closeStandupPopover();
@@ -7627,7 +10245,7 @@
         if (reduced) return;
 
         document.addEventListener("pointerdown", (e) => {
-            const btn = e.target.closest(".btn, .action-btn, .m-act-btn, .chip-btn, .meme-tile, .btn-emoji-trigger");
+            const btn = e.target.closest(".btn, .action-btn, .m-act-btn, .chip-btn, .meme-tile, .btn-emoji-trigger, .tools-tab, .calc-btn, .tools-pill-toggle");
             if (!btn || btn.disabled) return;
             const rect = btn.getBoundingClientRect();
             let wrap = btn.querySelector(":scope > .fx-ripple-wrap");
@@ -7653,6 +10271,7 @@
 
     window.addEventListener("load", () => {
         initMicroInteractions();
+        initMobileGestures();
         hydrateChatShortcutThumbs();
         applyI18n();
         initFullscreenBtn();
@@ -7668,5 +10287,8 @@
         layoutTable();
     });
 </script>
+</body>
+</html>
+cript>
 </body>
 </html>
