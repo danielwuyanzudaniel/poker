@@ -5086,6 +5086,438 @@
             font-size: calc(12.5px * min(var(--ui-scale), 1.2));
         }
 
+
+        /* =====================================================================
+           13. 房间设定与角色创建页大屏字体比例 + 现代化选择器升级
+           ===================================================================== */
+        select.setting-input,
+        select.lang-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23d6b669' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            padding-right: 28px !important;
+        }
+
+        #view-settings .setup-card {
+            width: min(520px, 100%);
+            max-width: 520px;
+            padding: 24px 22px;
+            gap: 20px;
+        }
+        .setup-back-btn { min-height: 36px; padding: 0 14px; font-size: 13px; border-radius: 999px; }
+        .setup-lang-sel { min-height: 36px; font-size: 13px; border-radius: 999px; }
+        .setting-item-stack {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 10px;
+            padding: 12px 0;
+        }
+        .setting-item-stack.is-disabled {
+            opacity: 0.38;
+            pointer-events: none;
+        }
+        .setting-row-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            width: 100%;
+        }
+        .setting-input-unit {
+            display: inline-flex;
+            align-items: center;
+            background: #0b150f;
+            border: 1px solid rgba(236, 231, 219, 0.16);
+            border-radius: 10px;
+            padding: 0 12px;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .setting-input-unit:focus-within {
+            border-color: var(--brass);
+            box-shadow: 0 0 0 3px rgba(214, 182, 105, 0.14);
+        }
+        .setting-input-unit .setting-input {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+            width: 82px;
+            min-height: 38px;
+        }
+        .setting-input-unit .setting-input:focus { outline: none; border: none; }
+        .unit-prefix, .unit-suffix {
+            color: var(--brass);
+            font-size: 13px;
+            font-weight: 700;
+            opacity: 0.85;
+            user-select: none;
+        }
+        .unit-prefix { margin-right: 4px; }
+        .unit-suffix { margin-left: 4px; color: var(--text-muted); }
+
+        .preset-row {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 7px;
+        }
+        .preset-pill {
+            height: 34px;
+            border-radius: 9px;
+            background: #0b150f;
+            border: 1px solid rgba(236, 231, 219, 0.11);
+            color: var(--text-muted);
+            font-size: 12.5px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            transition: all 0.14s ease;
+        }
+        .preset-pill:hover { border-color: rgba(214, 182, 105, 0.42); color: var(--text); }
+        .preset-pill.active {
+            background: rgba(214, 182, 105, 0.16);
+            border-color: rgba(214, 182, 105, 0.65);
+            color: var(--brass);
+        }
+
+        .seg-control {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 4px;
+            padding: 4px;
+            border-radius: 12px;
+            background: #0b150f;
+            border: 1px solid rgba(236, 231, 219, 0.1);
+        }
+        .seg-control.seg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .seg-btn {
+            min-height: 34px;
+            padding: 0 8px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: all 0.15s ease;
+        }
+        .seg-btn:hover { color: var(--text); background: rgba(236, 231, 219, 0.05); }
+        .seg-btn.active {
+            background: var(--brass);
+            color: var(--brass-ink);
+            font-weight: 700;
+        }
+
+        @media (min-width: 860px) {
+            #view-settings .setup-card {
+                width: clamp(860px, 72vw, 1080px);
+                max-width: 1080px;
+                padding: clamp(28px, 2.8vw, 42px) clamp(32px, 3vw, 46px);
+                gap: clamp(22px, 2vw, 28px);
+                border-radius: 28px;
+            }
+            #view-settings .card-title { font-size: clamp(25px, 2vw, 31px); }
+            #view-settings .setup-subtitle { font-size: clamp(13px, 1vw, 15px); margin-top: 2px; }
+            #view-settings .setup-back-btn,
+            #view-settings .setup-lang-sel {
+                min-height: clamp(38px, 2.8vw, 44px);
+                font-size: clamp(13.5px, 1vw, 15px);
+                padding: 0 18px;
+            }
+            #view-settings .setup-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: clamp(18px, 1.8vw, 26px);
+            }
+            #view-settings .setting-group {
+                padding: clamp(16px, 1.6vw, 24px) clamp(20px, 1.8vw, 28px);
+                border-radius: 20px;
+            }
+            #view-settings .setting-group-title {
+                font-size: clamp(12.5px, 0.95vw, 14px);
+                padding-bottom: 10px;
+                margin-bottom: 4px;
+            }
+            #view-settings .setting-item {
+                min-height: clamp(54px, 4vw, 64px);
+                padding: 10px 0;
+            }
+            #view-settings .setting-item-stack { padding: 13px 0; }
+            #view-settings .setting-label { font-size: clamp(15px, 1.15vw, 17px); }
+            #view-settings .setting-hint { font-size: clamp(12px, 0.9vw, 13.5px); margin-top: 3px; }
+            #view-settings .setting-input-unit .setting-input {
+                width: clamp(92px, 7.5vw, 112px);
+                min-height: clamp(40px, 3vw, 46px);
+                font-size: clamp(15px, 1.1vw, 17px);
+            }
+            #view-settings .preset-pill,
+            #view-settings .seg-btn {
+                min-height: clamp(38px, 2.8vw, 44px);
+                font-size: clamp(13.5px, 1vw, 15px);
+            }
+            #view-settings .switch {
+                width: 50px;
+                height: 30px;
+            }
+            #view-settings .switch-track::after {
+                width: 24px;
+                height: 24px;
+            }
+            #view-settings .switch input:checked + .switch-track::after {
+                transform: translateX(20px);
+            }
+            #view-settings .setup-submit-btn {
+                min-height: clamp(54px, 4vw, 62px);
+                font-size: clamp(16.5px, 1.25vw, 19px);
+                border-radius: 16px;
+            }
+        }
+
+        /* Profile Creation Studio (#sit-modal) */
+        .sit-studio-card {
+            width: min(440px, 100%);
+            max-width: 440px;
+            padding: 20px 20px 22px;
+            gap: 16px;
+            border-radius: 24px;
+        }
+        .sit-studio-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .sit-preview-col {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .sit-preview-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 16px 16px;
+            border-radius: 18px;
+            background: radial-gradient(circle at 50% 0%, #1c3a29 0%, #0e1a13 100%);
+            border: 1px solid rgba(214, 182, 105, 0.22);
+        }
+        .sit-preview-tag {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: var(--brass);
+            opacity: 0.85;
+            text-transform: uppercase;
+        }
+        .sit-seat-demo {
+            width: 100%;
+            max-width: 220px;
+            border-radius: 14px;
+            background: rgba(15, 25, 19, 0.92);
+            border: 1.5px solid rgba(214, 182, 105, 0.52);
+            overflow: hidden;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.44);
+        }
+        .sit-seat-demo-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 14px 12px;
+        }
+        .sit-preview-avatar {
+            font-size: 40px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        .sit-preview-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+            flex: 1;
+        }
+        .sit-preview-name {
+            font-size: 17px;
+            font-weight: 700;
+            color: #f0ebe0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sit-preview-status {
+            display: inline-block;
+            width: fit-content;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 5px;
+            background: rgba(92, 201, 145, 0.22);
+            color: var(--success);
+        }
+        .sit-seat-demo-chips {
+            background: var(--brass);
+            color: var(--brass-ink);
+            text-align: center;
+            font-size: 14px;
+            font-weight: 800;
+            padding: 5px 8px;
+            font-variant-numeric: tabular-nums;
+        }
+        .sit-random-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 34px;
+            padding: 0 14px;
+            border-radius: 999px;
+            background: rgba(236, 231, 219, 0.06);
+            border: 1px solid rgba(236, 231, 219, 0.16);
+            color: var(--text);
+            font-size: 12.5px;
+            font-weight: 600;
+            transition: all 0.14s ease;
+        }
+        .sit-random-btn:hover {
+            border-color: rgba(214, 182, 105, 0.5);
+            background: rgba(214, 182, 105, 0.12);
+            color: var(--brass);
+        }
+        .sit-name-block { display: flex; flex-direction: column; gap: 6px; }
+        .sit-name-input {
+            width: 100%;
+            min-height: 46px;
+            border-radius: 12px;
+            font-size: 15px;
+            letter-spacing: 0.03em;
+            text-transform: none;
+            background: #0b150f;
+        }
+        .sit-pick-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+        .sit-pick-section { display: flex; flex-direction: column; gap: 8px; }
+        .sit-section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        #sit-modal #avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+            gap: 6px;
+            padding: 10px;
+            max-height: 210px;
+            background: #0d1811;
+            border: 1px solid rgba(236, 231, 219, 0.09);
+            border-radius: 14px;
+            align-content: start;
+        }
+        #sit-modal .avatar-opt {
+            width: 100%;
+            aspect-ratio: 1;
+            height: auto;
+            font-size: 25px;
+            border-radius: 10px;
+            background: transparent;
+            border: 1.5px solid transparent;
+        }
+        #sit-modal .avatar-opt:hover {
+            background: rgba(236, 231, 219, 0.08);
+            transform: scale(1.06);
+        }
+        #sit-modal .avatar-opt.selected {
+            border-color: var(--brass);
+            background: rgba(214, 182, 105, 0.16);
+            box-shadow: 0 0 0 2px rgba(214, 182, 105, 0.22);
+        }
+        #sit-modal #color-grid {
+            display: grid;
+            grid-template-columns: repeat(9, minmax(0, 1fr));
+            gap: 10px;
+            padding: 12px 14px;
+            background: #0d1811;
+            border: 1px solid rgba(236, 231, 219, 0.09);
+            border-radius: 14px;
+            justify-items: center;
+            max-height: none;
+        }
+        #sit-modal .color-opt {
+            width: 30px;
+            height: 30px;
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #sit-modal .color-opt.selected::after {
+            content: "✓";
+            color: #101d16;
+            font-size: 14px;
+            font-weight: 900;
+            text-shadow: 0 0 3px rgba(255, 255, 255, 0.8);
+        }
+        .sit-actions-row {
+            display: flex;
+            gap: 12px;
+            padding-top: 4px;
+        }
+        .sit-btn-cancel { flex: 1; min-height: 46px; font-size: 14.5px; border-radius: 12px; }
+        .sit-btn-confirm { flex: 1.8; min-height: 46px; font-size: 15.5px; border-radius: 12px; }
+
+        #sit-modal #avatar-grid::-webkit-scrollbar { width: 6px; }
+        #sit-modal #avatar-grid::-webkit-scrollbar-track { background: transparent; }
+        #sit-modal #avatar-grid::-webkit-scrollbar-thumb {
+            background: rgba(236, 231, 219, 0.16);
+            border-radius: 999px;
+        }
+        #sit-modal #avatar-grid::-webkit-scrollbar-thumb:hover {
+            background: rgba(214, 182, 105, 0.4);
+        }
+
+        @media (min-width: 780px) {
+            .sit-studio-card {
+                width: clamp(760px, 64vw, 940px);
+                max-width: 940px;
+                padding: clamp(26px, 2.5vw, 36px) clamp(28px, 2.8vw, 40px);
+                gap: 22px;
+                border-radius: 28px;
+            }
+            .sit-studio-head .card-title { font-size: clamp(22px, 1.8vw, 27px); }
+            .sit-studio-grid {
+                display: grid;
+                grid-template-columns: clamp(248px, 22vw, 296px) minmax(0, 1fr);
+                gap: clamp(20px, 2vw, 28px);
+                align-items: start;
+            }
+            .sit-preview-box { padding: 24px 20px 20px; gap: 16px; }
+            .sit-seat-demo { max-width: 248px; }
+            .sit-preview-avatar { font-size: 46px; }
+            .sit-preview-name { font-size: 18px; }
+            .sit-name-input { min-height: 50px; font-size: 16px; }
+            .sit-pick-col { gap: 18px; }
+            #sit-modal .picker-label { font-size: 13.5px; }
+            #sit-modal .avatar-tab { padding: 6px 14px; font-size: 13px; }
+            #sit-modal #avatar-grid {
+                grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+                gap: 8px;
+                padding: 14px;
+                max-height: clamp(240px, 34vh, 300px);
+            }
+            #sit-modal .avatar-opt { font-size: 29px; border-radius: 12px; }
+            #sit-modal #color-grid { gap: 12px; padding: 14px 18px; }
+            #sit-modal .color-opt { width: 34px; height: 34px; }
+            .sit-btn-cancel, .sit-btn-confirm { min-height: 52px; font-size: 16px; border-radius: 14px; }
+        }
+        @media (max-width: 480px) {
+            #view-settings .setup-header { flex-wrap: wrap; justify-content: space-between; }
+            #view-settings .setup-title-wrap { order: 3; flex: 1 0 100%; padding-top: 4px; }
+            #view-settings .setup-subtitle { white-space: nowrap; }
+        }
+        @media (max-width: 440px) {
+            #sit-modal #color-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; }
+            .seg-control.seg-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
     </style>
 </head>
 <body>
@@ -5162,35 +5594,70 @@
     <section id="view-settings" class="view-screen hidden">
         <div class="menu-card setup-card scrollable">
             <div class="card-header setup-header">
-                <button type="button" class="btn btn-secondary btn-sm" onclick="navTo('view-home')" data-i18n="common.back">⟵ 返回</button>
+                <button type="button" class="btn btn-secondary btn-sm setup-back-btn" onclick="navTo('view-home')" data-i18n="common.back">⟵ 返回</button>
                 <div class="setup-title-wrap">
                     <h2 class="card-title" data-i18n="settings.title">房间设定</h2>
                     <span class="setup-subtitle" data-i18n="settings.subtitle">创建后生成 5 位房号邀请好友</span>
                 </div>
-                <select class="lang-select" data-lang-switch onchange="setLang(this.value)" aria-label="Language"><option value="zh">中文</option><option value="en">EN</option><option value="ja">日本語</option><option value="fr">FR</option></select>
+                <select class="lang-select setup-lang-sel" data-lang-switch onchange="setLang(this.value)" aria-label="Language"><option value="zh">中文</option><option value="en">EN</option><option value="ja">日本語</option><option value="fr">FR</option></select>
             </div>
 
             <div class="setup-grid">
                 <div class="setting-group">
                     <div class="setting-group-title" data-i18n="settings.basic">基础参数</div>
-                    <div class="setting-item">
-                        <label class="setting-label" for="set-buyin" data-i18n="settings.buyin">标准买入额</label>
-                        <input type="number" id="set-buyin" class="setting-input" value="30" min="1">
+
+                    <div class="setting-item setting-item-stack">
+                        <div class="setting-row-top">
+                            <label class="setting-label" for="set-buyin" data-i18n="settings.buyin">标准买入额</label>
+                            <div class="setting-input-unit">
+                                <span class="unit-prefix">¥</span>
+                                <input type="number" id="set-buyin" class="setting-input" value="30" min="1" oninput="syncSetupPresets()">
+                            </div>
+                        </div>
+                        <div class="preset-row" id="set-buyin-presets">
+                            <button type="button" class="preset-pill" onclick="applyBuyinPreset(20)">¥20</button>
+                            <button type="button" class="preset-pill active" onclick="applyBuyinPreset(30)">¥30</button>
+                            <button type="button" class="preset-pill" onclick="applyBuyinPreset(50)">¥50</button>
+                            <button type="button" class="preset-pill" onclick="applyBuyinPreset(100)">¥100</button>
+                        </div>
                     </div>
+
                     <div class="setting-item">
                         <label class="setting-label" for="set-sb"><span data-i18n="settings.sb">小盲注</span><span class="setting-hint" data-i18n="settings.sbHint">大盲自动为 2 倍</span></label>
-                        <input type="number" id="set-sb" class="setting-input" value="0.25" step="0.25" min="0.25">
+                        <div class="setting-input-unit">
+                            <span class="unit-prefix">¥</span>
+                            <input type="number" id="set-sb" class="setting-input" value="0.25" step="0.25" min="0.25">
+                        </div>
                     </div>
-                    <div class="setting-item">
-                        <label class="setting-label" for="set-timer"><span data-i18n="settings.timer">行动倒计时 (秒)</span><span class="setting-hint" data-i18n="settings.timerHint">0 为不限时</span></label>
-                        <input type="number" id="set-timer" class="setting-input" value="0" min="0">
+
+                    <div class="setting-item setting-item-stack">
+                        <div class="setting-row-top">
+                            <label class="setting-label" for="set-timer"><span data-i18n="settings.timer">行动倒计时 (秒)</span><span class="setting-hint" data-i18n="settings.timerHint">0 为不限时</span></label>
+                            <div class="setting-input-unit">
+                                <input type="number" id="set-timer" class="setting-input" value="0" min="0" oninput="syncSetupPresets()">
+                                <span class="unit-suffix">s</span>
+                            </div>
+                        </div>
+                        <div class="preset-row" id="set-timer-presets">
+                            <button type="button" class="preset-pill active" data-val="0" onclick="applyTimerPreset(0)" data-i18n="settings.unlimited">不限</button>
+                            <button type="button" class="preset-pill" data-val="15" onclick="applyTimerPreset(15)">15s</button>
+                            <button type="button" class="preset-pill" data-val="30" onclick="applyTimerPreset(30)">30s</button>
+                            <button type="button" class="preset-pill" data-val="60" onclick="applyTimerPreset(60)">60s</button>
+                        </div>
                     </div>
-                    <div class="setting-item">
-                        <label class="setting-label" for="set-bot-level" data-i18n="settings.botLevel">机器人难度</label>
-                        <select id="set-bot-level" class="setting-input">
+
+                    <div class="setting-item setting-item-stack">
+                        <div class="setting-row-top">
+                            <label class="setting-label" for="set-bot-level" data-i18n="settings.botLevel">机器人难度</label>
+                        </div>
+                        <select id="set-bot-level" class="hidden" onchange="syncSetupPresets()">
                             <option value="1" data-i18n="settings.botLv1">Lv.1 气氛组</option>
                             <option value="2" data-i18n="settings.botLv2">Lv.2 常客</option>
                         </select>
+                        <div class="seg-control" id="set-bot-seg">
+                            <button type="button" class="seg-btn active" data-val="1" onclick="selectBotLevel('1')" data-i18n="settings.botLv1">Lv.1 气氛组</button>
+                            <button type="button" class="seg-btn" data-val="2" onclick="selectBotLevel('2')" data-i18n="settings.botLv2">Lv.2 常客</button>
+                        </div>
                     </div>
                 </div>
 
@@ -5202,20 +5669,28 @@
                     </div>
                     <div class="setting-item">
                         <span class="setting-label" data-i18n="settings.shortdeck">短牌模式 (6+)</span>
-                        <label class="switch"><input type="checkbox" id="set-enable-shortdeck" onchange="toggleTwoSeven('set')"><span class="switch-track"></span></label>
+                        <label class="switch"><input type="checkbox" id="set-enable-shortdeck" onchange="toggleTwoSeven('set'); syncSetupPresets();"><span class="switch-track"></span></label>
                     </div>
                     <div class="setting-item">
                         <span class="setting-label" data-i18n="settings.standup">Stand Up 生存模式</span>
-                        <label class="switch"><input type="checkbox" id="set-enable-standup"><span class="switch-track"></span></label>
+                        <label class="switch"><input type="checkbox" id="set-enable-standup" onchange="syncSetupPresets()"><span class="switch-track"></span></label>
                     </div>
-                    <div class="setting-item">
-                        <label class="setting-label" for="set-standup-penalty" data-i18n="settings.standupPenalty">Stand Up 罚金</label>
-                        <select id="set-standup-penalty" class="setting-input">
-                            <option value="0.5" data-i18n="settings.pen05" data-i18n="settings.pen05">罚 ¥0.5</option>
-                            <option value="1" selected data-i18n="settings.pen1" data-i18n="settings.pen1">罚 ¥1</option>
-                            <option value="2" data-i18n="settings.pen2" data-i18n="settings.pen2">罚 ¥2</option>
-                            <option value="5" data-i18n="settings.pen5" data-i18n="settings.pen5">罚 ¥5</option>
+                    <div class="setting-item setting-item-stack is-disabled" id="set-penalty-row">
+                        <div class="setting-row-top">
+                            <label class="setting-label" for="set-standup-penalty" data-i18n="settings.standupPenalty">Stand Up 罚金</label>
+                        </div>
+                        <select id="set-standup-penalty" class="hidden" onchange="syncSetupPresets()">
+                            <option value="0.5" data-i18n="settings.pen05">罚 ¥0.5</option>
+                            <option value="1" selected data-i18n="settings.pen1">罚 ¥1</option>
+                            <option value="2" data-i18n="settings.pen2">罚 ¥2</option>
+                            <option value="5" data-i18n="settings.pen5">罚 ¥5</option>
                         </select>
+                        <div class="seg-control seg-4" id="set-pen-seg">
+                            <button type="button" class="seg-btn" data-val="0.5" onclick="selectPenalty('0.5')" data-i18n="settings.pen05">罚 ¥0.5</button>
+                            <button type="button" class="seg-btn active" data-val="1" onclick="selectPenalty('1')" data-i18n="settings.pen1">罚 ¥1</button>
+                            <button type="button" class="seg-btn" data-val="2" onclick="selectPenalty('2')" data-i18n="settings.pen2">罚 ¥2</button>
+                            <button type="button" class="seg-btn" data-val="5" onclick="selectPenalty('5')" data-i18n="settings.pen5">罚 ¥5</button>
+                        </div>
                     </div>
                     <div class="setting-item" id="set-twoseven-container">
                         <span class="setting-label" data-i18n="settings.twoseven">2-7 炸鱼赏金</span>
@@ -5626,31 +6101,60 @@
 
     <!-- ========================= 模态弹窗 ========================= -->
     <div id="sit-modal" class="modal-backdrop hidden">
-        <div class="menu-card scrollable" style="max-width:420px; gap:12px;">
-            <div class="card-header">
+        <div class="menu-card sit-studio-card scrollable">
+            <div class="card-header sit-studio-head">
                 <h2 id="sit-modal-title" class="card-title">角色创建</h2>
                 <button class="icon-close" onclick="document.getElementById('sit-modal').classList.add('hidden')" aria-label="关闭">&times;</button>
             </div>
-            <div>
-                <div class="picker-label" data-i18n="sit.pickAvatar">1. 选择头像</div>
-                <div class="avatar-tabs" id="avatar-tabs">
-                    <button type="button" class="avatar-tab active" data-cat="animals" data-i18n="sit.animals">动物</button>
-                    <button type="button" class="avatar-tab" data-cat="faces" data-i18n="sit.faces">表情</button>
-                    <button type="button" class="avatar-tab" data-cat="all" data-i18n="sit.all">全部</button>
+
+            <div class="sit-studio-grid">
+                <div class="sit-preview-col">
+                    <div class="sit-preview-box">
+                        <span class="sit-preview-tag" data-i18n="sit.previewLbl">牌桌预览</span>
+                        <div class="sit-seat-demo">
+                            <div class="sit-seat-demo-top">
+                                <span id="sit-preview-avatar" class="sit-preview-avatar">🦊</span>
+                                <div class="sit-preview-meta">
+                                    <span id="sit-preview-name" class="sit-preview-name">玩家昵称</span>
+                                    <span class="sit-preview-status" data-i18n="status.think">思考中</span>
+                                </div>
+                            </div>
+                            <div class="sit-seat-demo-chips">¥30</div>
+                        </div>
+                        <button type="button" class="sit-random-btn" onclick="randomizeProfile()">
+                            <span aria-hidden="true">🎲</span><span data-i18n="sit.randomize">随机搭配</span>
+                        </button>
+                    </div>
+
+                    <div class="sit-name-block">
+                        <label class="picker-label" for="sit-name" data-i18n="sit.nickname">昵称</label>
+                        <input type="text" id="sit-name" class="input-code sit-name-input" data-i18n-placeholder="sit.namePlaceholder" placeholder="输入昵称" oninput="updateSitPreview()" onkeydown="if(event.key==='Enter') confirmSit()">
+                    </div>
                 </div>
-                <div id="avatar-grid" class="picker-grid scrollable"></div>
+
+                <div class="sit-pick-col">
+                    <div class="sit-pick-section">
+                        <div class="sit-section-head">
+                            <div class="picker-label" style="margin:0;" data-i18n="sit.pickAvatar">选择头像</div>
+                            <div class="avatar-tabs" id="avatar-tabs" style="margin:0;">
+                                <button type="button" class="avatar-tab active" data-cat="animals" data-i18n="sit.animals">动物</button>
+                                <button type="button" class="avatar-tab" data-cat="faces" data-i18n="sit.faces">表情</button>
+                                <button type="button" class="avatar-tab" data-cat="all" data-i18n="sit.all">全部</button>
+                            </div>
+                        </div>
+                        <div id="avatar-grid" class="picker-grid scrollable"></div>
+                    </div>
+
+                    <div class="sit-pick-section">
+                        <div class="picker-label" data-i18n="sit.pickColor">专属昵称色</div>
+                        <div id="color-grid" class="picker-grid"></div>
+                    </div>
+                </div>
             </div>
-            <div>
-                <div class="picker-label" data-i18n="sit.pickColor">2. 专属昵称色</div>
-                <div id="color-grid" class="picker-grid scrollable"></div>
-            </div>
-            <div>
-                <label class="picker-label" for="sit-name" style="display:block;" data-i18n="sit.nickname">3. 昵称</label>
-                <input type="text" id="sit-name" class="input-code" data-i18n-placeholder="sit.namePlaceholder" placeholder="输入昵称" style="width:100%; letter-spacing:0.04em; text-transform:none;" onkeydown="if(event.key==='Enter') confirmSit()">
-            </div>
-            <div style="display:flex; gap:10px; margin-top:4px;">
-                <button type="button" class="btn btn-secondary" style="flex:1;" onclick="document.getElementById('sit-modal').classList.add('hidden')" data-i18n="common.cancel">取消</button>
-                <button type="button" id="btn-confirm-sit" class="btn btn-primary" style="flex:1.6;" onclick="confirmSit()">确定进入</button>
+
+            <div class="sit-actions-row">
+                <button type="button" class="btn btn-secondary sit-btn-cancel" onclick="document.getElementById('sit-modal').classList.add('hidden')" data-i18n="common.cancel">取消</button>
+                <button type="button" id="btn-confirm-sit" class="btn btn-primary sit-btn-confirm" onclick="confirmSit()">确定进入</button>
             </div>
         </div>
     </div>
@@ -5926,15 +6430,15 @@
     ];
 
     const ANIMAL_AVATARS = [
-        '🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐻‍❄️','🐨','🐯','🦁','🐮','🐷','🐽','🐸','🐵','🙈','🙉','🙊','🐒','🦍','🦧','🐕','🦮','🐕‍🦺','🐩','🐺','🦝','🐈','🐈‍⬛','🐅','🐆','🐴','🐎','🦄','🦓','🦌','🦬','🐂','🐃','🐄','🐖','🐗','🐑','🐏','🐐','🐪','🐫','🦙','🦒','🐘','🦣','🦏','🦛','🐀','🐇','🐿️','🦫','🦔','🦇','🦥','🦦','🦨','🦘','🦡','🐾','🦃','🐔','🐓','🐣','🐤','🐥','🐦','🐧','🕊️','🦅','🦆','🦢','🦉','🦤','🦩','🦚','🦜','🐊','🐢','🦎','🐍','🐲','🐉','🦕','🦖','🐳','🐋','🐬','🦭','🐟','🐠','🐡','🦈','🐙','🐚','🪸','🐌','🦋','🐛','🐜','🐝','🪲','🐞','🦗','🕷️','🕸️','🦂'
+        '🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐮','🐷','🐽','🐸','🐵','🙈','🙉','🙊','🐒','🦍','🐕','🐩','🐺','🦝','🐈','🐅','🐆','🐴','🐎','🦄','🦓','🦌','🐂','🐃','🐄','🐖','🐗','🐑','🐏','🐐','🐪','🐫','🦙','🦒','🐘','🦏','🦛','🐀','🐇','🐿️','🦔','🦇','🦘','🦡','🐾','🦃','🐔','🐓','🐣','🐤','🐥','🐦','🐧','🕊️','🦅','🦆','🦢','🦉','🦚','🦜','🐊','🐢','🦎','🐍','🐲','🐉','🦕','🦖','🐳','🐋','🐬','🐟','🐠','🐡','🦈','🐙','🐚','🐌','🦋','🐛','🐜','🐝','🐞','🦗','🕷️','🦂'
     ];
     const FACE_AVATARS = [
-        '🔥','💥','🗿','😀','😃','😄','😁','😆','😅','😂','🤣','🥲','☺️','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🥸','🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','☹️','😣','😖','😫','😩','🥺','😢','😭','😮‍💨','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓','🤗','🤔','🫣','🤭','🫢','🫡','🤫','🫠','🤥','😶','🫥','😐','😑','😬','🫨','🙄','😯','😦','😧','😮','😲','🥱','😴','🤤','😪','😵','😵‍💫','🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕','🤑','🤠','😈','👿','👹','👺','🤡','💩','👻','💀','☠️','👽','👾','🤖','🎃','😺','😸','😹','😻','😼','😽','🙀','😿','😾'
+        '🔥','💥','🗿','😀','😃','😄','😁','😆','😅','😂','🤣','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','☹️','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓','🤗','🤔','🤭','🤫','🤥','😶','😐','😑','😬','🙄','😯','😦','😧','😮','😲','😴','🤤','😪','😵','🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕','🤑','🤠','😈','👿','👹','👺','🤡','💩','👻','💀','☠️','👽','👾','🤖','🎃','😺','😸','😹','😻','😼','😽','🙀','😿','😾'
     ];
     const AVATAR_LIST = [
         ...ANIMAL_AVATARS,
         ...FACE_AVATARS,
-        '👋','🤚','🖐️','✋','🖖','👌','🤌','🤏','✌️','🤞','🫰','🤟','🤘','🤙','👈','👉','👆','🖕','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','👐','🫶','🤲','🤝','🙏','💪','👀','🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🫐','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🍔','🍟','🍕','🌮','🍺','🍻','🥂','🥃','☕','🧋','⚽','🏀','🏈','⚾','🎾','🎱','🎮','🎰','🎲','♟️','🎯','🚗','🚀','💸','💵','💴','🪙','💰','💳','💎','👑','❤️','🧡','💛','💚','💙','💜','🖤','🤍','💯','🏆','🥇'
+        '👋','🤚','✋','🖖','👌','✌️','🤞','🤟','🤘','🤙','👈','👉','👆','👇','☝️','👍','👎','✊','👊','🤛','🤜','👏','🙌','👐','🤲','🤝','🙏','💪','👀','🍏','🍎','🍐','🍊','🍋','🍌','🍉','🍇','🍓','🍈','🍒','🍑','🥭','🍍','🥥','🥝','🍅','🍆','🥑','🥦','🍔','🍟','🍕','🌮','🍺','🍻','🥂','🥃','☕','⚽','🏀','🏈','⚾','🎾','🎱','🎮','🎰','🎲','♟️','🎯','🚗','🚀','💸','💵','💴','💰','💳','💎','👑','❤️','🧡','💛','💚','💙','💜','🖤','💯','🏆','🥇'
     ];
 
     const COLOR_LIST = [
@@ -6023,6 +6527,7 @@
             "settings.sbHint": "大盲自动为 2 倍",
             "settings.timer": "行动倒计时 (秒)",
             "settings.timerHint": "0 为不限时",
+            "settings.unlimited": "不限",
             "settings.botLevel": "机器人难度",
             "settings.botLv1": "Lv.1 气氛组",
             "settings.botLv2": "Lv.2 常客",
@@ -6129,15 +6634,18 @@
             "menu.botCall": "强跟",
             "sit.createTitle": "角色创建",
             "sit.editTitle": "修改个人资料",
-            "sit.pickAvatar": "1. 选择头像",
+            "sit.pickAvatar": "选择头像",
             "sit.animals": "动物",
             "sit.faces": "表情",
             "sit.all": "全部",
-            "sit.pickColor": "2. 专属昵称色",
-            "sit.nickname": "3. 昵称",
+            "sit.pickColor": "专属昵称色",
+            "sit.nickname": "昵称",
             "sit.namePlaceholder": "输入昵称",
             "sit.confirmEnter": "确定进入",
             "sit.entering": "正在进入...",
+            "sit.previewLbl": "牌桌预览",
+            "sit.randomize": "随机搭配",
+            "sit.previewName": "玩家昵称",
             "sit.saveProfile": "保存修改",
             "update.title": "修改规则",
             "update.hint": "修改将于下一局生效，倒计时设为 0 表示不限时。",
@@ -6299,6 +6807,7 @@
             "settings.sbHint": "Big blind is automatically 2×",
             "settings.timer": "Action Timer (sec)",
             "settings.timerHint": "0 for unlimited",
+            "settings.unlimited": "None",
             "settings.botLevel": "Bot Difficulty",
             "settings.botLv1": "Lv.1 Casual",
             "settings.botLv2": "Lv.2 Regular",
@@ -6405,15 +6914,18 @@
             "menu.botCall": "Call",
             "sit.createTitle": "Create Profile",
             "sit.editTitle": "Edit Profile",
-            "sit.pickAvatar": "1. Avatar",
+            "sit.pickAvatar": "Avatar",
             "sit.animals": "Animals",
             "sit.faces": "Faces",
             "sit.all": "All",
-            "sit.pickColor": "2. Name Color",
-            "sit.nickname": "3. Nickname",
+            "sit.pickColor": "Name Color",
+            "sit.nickname": "Nickname",
             "sit.namePlaceholder": "Enter nickname",
             "sit.confirmEnter": "Enter Table",
             "sit.entering": "Entering...",
+            "sit.previewLbl": "Seat Preview",
+            "sit.randomize": "Randomize",
+            "sit.previewName": "Player Name",
             "sit.saveProfile": "Save",
             "update.title": "Edit Rules",
             "update.hint": "Changes apply next hand. Set timer to 0 for unlimited.",
@@ -6575,6 +7087,7 @@
             "settings.sbHint": "ビッグブラインドは自動で2倍",
             "settings.timer": "思考時間 (秒)",
             "settings.timerHint": "0 で無制限",
+            "settings.unlimited": "無制限",
             "settings.botLevel": "Bot 強さ",
             "settings.botLv1": "Lv.1 エンジョイ",
             "settings.botLv2": "Lv.2 常連",
@@ -6681,15 +7194,18 @@
             "menu.botCall": "コール",
             "sit.createTitle": "プロフィール作成",
             "sit.editTitle": "プロフィール編集",
-            "sit.pickAvatar": "1. アバター",
+            "sit.pickAvatar": "アバター",
             "sit.animals": "動物",
             "sit.faces": "表情",
             "sit.all": "すべて",
-            "sit.pickColor": "2. ネームカラー",
-            "sit.nickname": "3. ニックネーム",
+            "sit.pickColor": "ネームカラー",
+            "sit.nickname": "ニックネーム",
             "sit.namePlaceholder": "名前を入力",
             "sit.confirmEnter": "着席して開始",
             "sit.entering": "入室中...",
+            "sit.previewLbl": "着席プレビュー",
+            "sit.randomize": "ランダム",
+            "sit.previewName": "プレイヤー名",
             "sit.saveProfile": "保存",
             "update.title": "ルール変更",
             "update.hint": "変更は次のハンドから適用されます。0で時間無制限。",
@@ -6851,6 +7367,7 @@
             "settings.sbHint": "La grosse blinde est auto ×2",
             "settings.timer": "Chrono (sec)",
             "settings.timerHint": "0 = illimité",
+            "settings.unlimited": "Illimité",
             "settings.botLevel": "Niveau des bots",
             "settings.botLv1": "Lv.1 Détente",
             "settings.botLv2": "Lv.2 Régulier",
@@ -6957,15 +7474,18 @@
             "menu.botCall": "Suivre",
             "sit.createTitle": "Créer un profil",
             "sit.editTitle": "Modifier le profil",
-            "sit.pickAvatar": "1. Avatar",
+            "sit.pickAvatar": "Avatar",
             "sit.animals": "Animaux",
             "sit.faces": "Émoticônes",
             "sit.all": "Tout",
-            "sit.pickColor": "2. Couleur du nom",
-            "sit.nickname": "3. Pseudo",
+            "sit.pickColor": "Couleur du nom",
+            "sit.nickname": "Pseudo",
             "sit.namePlaceholder": "Entrez un pseudo",
             "sit.confirmEnter": "Entrer",
             "sit.entering": "Connexion...",
+            "sit.previewLbl": "Aperçu siège",
+            "sit.randomize": "Aléatoire",
+            "sit.previewName": "Votre pseudo",
             "sit.saveProfile": "Enregistrer",
             "update.title": "Modifier les règles",
             "update.hint": "Actif à la main suivante. 0 = sans limite.",
@@ -7182,7 +7702,9 @@
             renderEngine(latestGameState);
         }
         const sm = document.getElementById("sit-modal");
+        syncSetupPresets();
         if (sm && !sm.classList.contains("hidden")) {
+            updateSitPreview();
             document.getElementById("sit-modal-title").innerText = t(isEditingProfile ? "sit.editTitle" : "sit.createTitle");
             const cb = document.getElementById("btn-confirm-sit");
             if (cb && !cb.disabled) cb.innerText = t(isEditingProfile ? "sit.saveProfile" : "sit.confirmEnter");
@@ -9233,6 +9755,71 @@
         copyText(window.location.href, t("toast.copiedInvite"));
     }
 
+
+    function applyBuyinPreset(val) {
+        const el = document.getElementById("set-buyin");
+        if (el) el.value = val;
+        syncSetupPresets();
+    }
+    function applyTimerPreset(val) {
+        const el = document.getElementById("set-timer");
+        if (el) el.value = val;
+        syncSetupPresets();
+    }
+    function selectBotLevel(val) {
+        const el = document.getElementById("set-bot-level");
+        if (el) el.value = String(val);
+        syncSetupPresets();
+    }
+    function selectPenalty(val) {
+        const el = document.getElementById("set-standup-penalty");
+        if (el) el.value = String(val);
+        syncSetupPresets();
+    }
+    function syncSetupPresets() {
+        const buyin = Number(document.getElementById("set-buyin")?.value || 0);
+        document.querySelectorAll("#set-buyin-presets .preset-pill").forEach(btn => {
+            const num = parseFloat(btn.textContent.replace(/[^\d.]/g, ""));
+            btn.classList.toggle("active", num === buyin);
+        });
+        const timer = Number(document.getElementById("set-timer")?.value || 0);
+        document.querySelectorAll("#set-timer-presets .preset-pill").forEach(btn => {
+            btn.classList.toggle("active", Number(btn.dataset.val) === timer);
+        });
+        const botVal = String(document.getElementById("set-bot-level")?.value || "1");
+        document.querySelectorAll("#set-bot-seg .seg-btn").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.val === botVal);
+        });
+        const penVal = String(document.getElementById("set-standup-penalty")?.value || "1");
+        document.querySelectorAll("#set-pen-seg .seg-btn").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.val === penVal);
+        });
+        const suOn = !!document.getElementById("set-enable-standup")?.checked;
+        const penRow = document.getElementById("set-penalty-row");
+        if (penRow) penRow.classList.toggle("is-disabled", !suOn);
+    }
+
+    function updateSitPreview() {
+        const av = document.getElementById("sit-preview-avatar");
+        const nm = document.getElementById("sit-preview-name");
+        const inp = document.getElementById("sit-name");
+        if (av) av.textContent = selectedAvatar;
+        if (nm) {
+            const val = inp ? inp.value.trim() : "";
+            nm.textContent = val || t("sit.previewName");
+            nm.style.color = selectedColor || "#f0ebe0";
+        }
+    }
+
+    function randomizeProfile() {
+        const pool = [...ANIMAL_AVATARS.slice(0, 48), ...FACE_AVATARS.slice(0, 24)];
+        selectedAvatar = pool[cryptoRandomInt(pool.length)];
+        selectedColor = COLOR_LIST[cryptoRandomInt(COLOR_LIST.length)].hex;
+        renderAvatarGrid();
+        renderColorGrid();
+        updateSitPreview();
+    }
+
     function openSitModal() {
         isEditingProfile = false;
         document.getElementById("sit-modal-title").innerText = t("sit.createTitle");
@@ -9242,6 +9829,7 @@
         document.getElementById("sit-modal").classList.remove("hidden");
         renderAvatarGrid();
         renderColorGrid();
+        updateSitPreview();
     }
 
     function openEditProfile() {
@@ -9258,6 +9846,7 @@
         document.getElementById("sit-modal").classList.remove("hidden");
         renderAvatarGrid();
         renderColorGrid();
+        updateSitPreview();
     }
 
     function renderAvatarGrid() {
@@ -10469,6 +11058,7 @@
         if (!btn) return;
         selectedAvatar = btn.dataset.avatar;
         renderAvatarGrid();
+        updateSitPreview();
     });
 
     document.getElementById("color-grid").addEventListener("click", (e) => {
@@ -10476,6 +11066,7 @@
         if (!btn) return;
         selectedColor = btn.dataset.color;
         renderColorGrid();
+        updateSitPreview();
     });
 
     document.getElementById("chat-input").addEventListener("keydown", (e) => {
@@ -10540,6 +11131,7 @@
     window.addEventListener("load", () => {
         initMicroInteractions();
         initSfxControls();
+        syncSetupPresets();
         initMobileGestures();
         hydrateChatShortcutThumbs();
         applyI18n();
