@@ -683,9 +683,10 @@
             overflow: hidden;
             display: grid;
             grid-template-columns: minmax(0, 1fr);
-            grid-template-rows: auto minmax(0, 1fr) auto;
+            grid-template-rows: auto auto minmax(0, 1fr) auto;
             grid-template-areas:
                 "header"
+                "sdtip"
                 "board"
                 "footer";
             justify-items: stretch;
@@ -5518,6 +5519,470 @@
             .seg-control.seg-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
+
+        /* =====================================================================
+           14. Stand Up 聚光灯氛围 / 逐人赔付清单 & 短牌 (6+) 规则主动提醒
+           ===================================================================== */
+        /* Global red-gold breathing vignette (pointer-events: none so chat/menu remain clickable) */
+        #standup-vignette {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 45;
+            background:
+                radial-gradient(ellipse at 50% 48%, rgba(0, 0, 0, 0) 34%, rgba(132, 34, 28, 0.24) 76%, rgba(86, 20, 18, 0.50) 100%),
+                inset 0 0 0 1px rgba(214, 182, 105, 0.24);
+            box-shadow: inset 0 0 92px rgba(176, 52, 42, 0.36), inset 0 0 28px rgba(214, 182, 105, 0.18);
+            animation: suVignettePulse 2.4s ease-in-out infinite;
+        }
+        @keyframes suVignettePulse {
+            0%, 100% { opacity: 0.72; }
+            50% { opacity: 1; }
+        }
+
+        /* Seat spotlight highlights during STANDUP_PAY */
+        .player-card.su-loser-seat {
+            border-color: rgba(235, 92, 82, 0.92) !important;
+            box-shadow: 0 0 0 2px rgba(214, 182, 105, 0.58), 0 0 24px rgba(214, 68, 56, 0.55) !important;
+            animation: suLoserPulse 1.5s ease-in-out infinite;
+        }
+        @keyframes suLoserPulse {
+            0%, 100% { box-shadow: 0 0 0 2px rgba(214, 182, 105, 0.45), 0 0 16px rgba(214, 68, 56, 0.42); }
+            50% { box-shadow: 0 0 0 3px rgba(214, 182, 105, 0.85), 0 0 30px rgba(224, 82, 70, 0.72); }
+        }
+        .player-card.su-payee-seat {
+            border-color: rgba(214, 182, 105, 0.72) !important;
+            box-shadow: 0 0 0 1px rgba(214, 182, 105, 0.34), 0 0 16px rgba(214, 182, 105, 0.28) !important;
+        }
+        .player-card.su-paid-seat {
+            border-color: rgba(52, 211, 153, 0.85) !important;
+            box-shadow: 0 0 0 1.5px rgba(52, 211, 153, 0.42), 0 0 16px rgba(52, 211, 153, 0.26) !important;
+        }
+        .m-opp.su-loser-seat .m-opp-avatar-wrap {
+            border-radius: 50%;
+            box-shadow: 0 0 0 2.5px #e05c52, 0 0 18px rgba(214, 182, 105, 0.55);
+            animation: suLoserPulse 1.5s ease-in-out infinite;
+        }
+        .m-opp.su-payee-seat .m-opp-avatar-wrap {
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px rgba(214, 182, 105, 0.8);
+        }
+        .m-opp.su-paid-seat .m-opp-avatar-wrap {
+            border-radius: 50%;
+            box-shadow: 0 0 0 2.5px #34d399;
+        }
+        .m-hero-card.su-loser-seat {
+            border-color: rgba(235, 92, 82, 0.92) !important;
+            box-shadow: 0 0 0 2px rgba(214, 182, 105, 0.58), 0 0 24px rgba(214, 68, 56, 0.55) !important;
+        }
+        .m-hero-card.su-payee-seat {
+            border-color: rgba(214, 182, 105, 0.78) !important;
+        }
+        .su-seat-tag {
+            display: inline-block;
+            width: fit-content;
+            max-width: 100%;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 4px;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+        .su-seat-tag.is-loser { background: rgba(188, 66, 61, 0.34); color: #ffb4ae; border: 1px solid rgba(235, 92, 82, 0.45); }
+        .su-seat-tag.is-payee { background: rgba(214, 182, 105, 0.22); color: #f1d99b; border: 1px solid rgba(214, 182, 105, 0.4); }
+        .su-seat-tag.is-paid { background: rgba(52, 211, 153, 0.2); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.42); }
+
+        /* Non-loser floating wait banner */
+        .standup-wait-banner {
+            position: fixed;
+            left: 50%;
+            top: 24%;
+            transform: translateX(-50%);
+            z-index: 155;
+            pointer-events: none;
+            width: min(440px, calc(100vw - 28px));
+            padding: 12px 16px;
+            border-radius: 16px;
+            background: rgba(17, 29, 22, 0.94);
+            border: 1px solid rgba(214, 182, 105, 0.5);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.54), inset 0 0 0 1px rgba(188, 66, 61, 0.28);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 4px;
+        }
+        .su-wait-line1 {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.4;
+        }
+        .su-wait-line1 strong { color: #f6b2ab; }
+        .su-wait-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #e05c52;
+            box-shadow: 0 0 8px rgba(224, 92, 82, 0.85);
+            flex-shrink: 0;
+            animation: suLoserPulse 1.2s ease-in-out infinite;
+        }
+        .su-wait-line2 {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--brass);
+            font-variant-numeric: tabular-nums;
+            line-height: 1.35;
+        }
+        body.is-mobile-portrait .standup-wait-banner {
+            padding: 10px 13px;
+            border-radius: 14px;
+            width: calc(100vw - 24px);
+        }
+        body.is-mobile-portrait .su-wait-line1 { font-size: 12.5px; }
+        body.is-mobile-portrait .su-wait-line2 { font-size: 11.5px; }
+
+        /* Last standing player per-player checklist modal */
+        #standup-pay-console { z-index: 240; padding: 16px; }
+        .su-pay-card {
+            width: min(440px, 100%);
+            max-width: 440px;
+            max-height: min(86dvh, 720px);
+            padding: 20px 20px 18px;
+            gap: 13px;
+            border-radius: 22px;
+            background: #14231a;
+            border: 1px solid rgba(214, 182, 105, 0.48);
+            box-shadow: 0 26px 64px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(214, 182, 105, 0.22);
+            display: flex;
+            flex-direction: column;
+        }
+        .su-pay-top {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 5px;
+        }
+        .su-pay-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #ffb4ae;
+            background: rgba(188, 66, 61, 0.22);
+            border: 1px solid rgba(235, 92, 82, 0.44);
+        }
+        .su-pay-title {
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--brass);
+            line-height: 1.25;
+        }
+        .su-pay-summary {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            line-height: 1.45;
+        }
+        .su-pay-summary strong { color: var(--text); font-weight: 700; }
+        .su-progress-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .su-progress-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+        }
+        .su-progress-head strong { color: var(--brass); }
+        .su-progress-wrap.is-done .su-progress-head strong { color: #6ee7b7; }
+        .su-progress-track {
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(236, 231, 219, 0.08);
+            overflow: hidden;
+        }
+        .su-progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #d6b669 0%, #34d399 100%);
+            transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .su-pay-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            max-height: min(38dvh, 300px);
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+        .su-pay-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 11px;
+            border-radius: 13px;
+            background: #0e1a13;
+            border: 1px solid rgba(236, 231, 219, 0.09);
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+        .su-pay-row.is-paid {
+            border-color: rgba(52, 211, 153, 0.36);
+            background: rgba(19, 46, 33, 0.56);
+        }
+        .su-pay-player {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+            flex: 1;
+        }
+        .su-pay-avatar { font-size: 22px; line-height: 1; flex-shrink: 0; }
+        .su-pay-name {
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .su-pay-one-btn {
+            min-height: 34px;
+            padding: 0 13px;
+            border-radius: 999px;
+            background: rgba(214, 182, 105, 0.16);
+            border: 1px solid rgba(214, 182, 105, 0.58);
+            color: var(--brass);
+            font-size: 12.5px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.14s ease;
+        }
+        .su-pay-one-btn:hover { background: var(--brass); color: var(--brass-ink); }
+        .su-pay-one-btn:active { transform: scale(0.95); }
+        .su-paid-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            min-height: 34px;
+            padding: 0 12px;
+            border-radius: 999px;
+            background: rgba(52, 211, 153, 0.18);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            color: #6ee7b7;
+            font-size: 12.5px;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .su-pay-status-note {
+            font-size: 11.5px;
+            color: var(--text-dim);
+            text-align: center;
+            line-height: 1.4;
+        }
+        .su-pay-status-note.is-done { color: #6ee7b7; font-weight: 600; }
+        .su-coin-fly {
+            position: fixed;
+            pointer-events: none;
+            z-index: 900;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: #231f10;
+            border: 1px solid var(--brass);
+            color: #f6dc8d;
+            font-size: 12px;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+            animation: suCoinFloat 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes suCoinFloat {
+            0% { transform: translate(-50%, -20%) scale(0.85); opacity: 0; }
+            22% { opacity: 1; transform: translate(-50%, -60%) scale(1.06); }
+            100% { transform: translate(-50%, -185%) scale(0.95); opacity: 0; }
+        }
+        @media (max-width: 680px) {
+            #standup-pay-console { padding: 12px; }
+            .su-pay-card { padding: 16px 15px 15px; border-radius: 18px; }
+            .su-pay-title { font-size: 19px; }
+        }
+
+        /* Short Deck (6+) active rule reminder cards (Settings & Edit Rules modal) */
+        .sd-rule-card {
+            margin: 2px 0 8px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(214, 182, 105, 0.08);
+            border: 1px solid rgba(214, 182, 105, 0.34);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .sd-rule-card-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--brass);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .sd-rule-card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            font-size: 11.5px;
+            line-height: 1.48;
+            color: #e6ddc2;
+            margin: 0;
+            padding-left: 16px;
+        }
+        .sd-rule-card-list strong { color: #f6e2ab; }
+        .sd-rule-card-note {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+        @media (min-width: 860px) {
+            #view-settings .sd-rule-card { padding: 12px 14px; gap: 7px; }
+            #view-settings .sd-rule-card-title { font-size: clamp(12.5px, 0.95vw, 14px); }
+            #view-settings .sd-rule-card-list { font-size: clamp(12px, 0.9vw, 13.5px); }
+            #view-settings .sd-rule-card-note { font-size: clamp(11px, 0.85vw, 12px); }
+        }
+
+        /* Short Deck (6+) dismissible top strip in dedicated CSS Grid row "sdtip" */
+        .sd-tip-bar {
+            grid-area: sdtip;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 5px 12px;
+            margin: 0 12px 2px;
+            border-radius: 12px;
+            background: rgba(21, 37, 28, 0.94);
+            border: 1px solid rgba(214, 182, 105, 0.34);
+            z-index: 108;
+            min-width: 0;
+        }
+        .sd-tip-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(214, 182, 105, 0.18);
+            border: 1px solid rgba(214, 182, 105, 0.48);
+            color: var(--brass);
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .sd-tip-chips {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            min-width: 0;
+        }
+        .sd-tip-chip {
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #0e1a13;
+            border: 1px solid rgba(236, 231, 219, 0.12);
+            color: var(--text);
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .sd-tip-chip.is-key {
+            border-color: rgba(214, 182, 105, 0.42);
+            color: #f3dfb0;
+        }
+        .sd-tip-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .sd-tip-more {
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--brass);
+            background: rgba(214, 182, 105, 0.1);
+            border: 1px solid rgba(214, 182, 105, 0.34);
+            white-space: nowrap;
+        }
+        .sd-tip-more:hover { background: rgba(214, 182, 105, 0.22); }
+        .sd-tip-close {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1;
+            background: rgba(236, 231, 219, 0.06);
+        }
+        .sd-tip-close:hover { color: var(--text); background: rgba(236, 231, 219, 0.16); }
+
+        #view-game.is-desktop-scaled .sd-tip-bar {
+            max-width: min(920px, calc(100% - 28px));
+            justify-self: center;
+            padding: 6px 14px;
+        }
+        #view-game.is-desktop-scaled .sd-tip-chip,
+        #view-game.is-desktop-scaled .sd-tip-more {
+            font-size: calc(11px * min(var(--ui-scale), 1.24));
+        }
+        @media (max-width: 680px) {
+            .sd-tip-bar {
+                margin: 2px 10px 0;
+                padding: 6px 8px;
+                gap: 6px;
+                justify-content: space-between;
+            }
+            .sd-tip-chips {
+                justify-content: flex-start;
+                flex: 1;
+                gap: 4px;
+            }
+            .sd-tip-chip {
+                font-size: 10.5px;
+                padding: 2px 7px;
+                white-space: nowrap;
+            }
+            .sd-tip-more { font-size: 10.5px; padding: 2px 7px; }
+        }
+
     </style>
 </head>
 <body>
@@ -5526,6 +5991,8 @@
     <div id="toast" role="status" aria-live="polite"></div>
     <div id="danmaku-container"></div>
     <div id="allin-overlay" class="hidden"></div>
+    <div id="standup-vignette" class="hidden" aria-hidden="true"></div>
+    <div id="standup-wait-banner" class="standup-wait-banner hidden" role="status" aria-live="polite"></div>
 
     <!-- ========================= 首页 ========================= -->
     <main id="view-home" class="view-screen">
@@ -5671,6 +6138,15 @@
                         <span class="setting-label" data-i18n="settings.shortdeck">短牌模式 (6+)</span>
                         <label class="switch"><input type="checkbox" id="set-enable-shortdeck" onchange="toggleTwoSeven('set'); syncSetupPresets();"><span class="switch-track"></span></label>
                     </div>
+                    <div id="set-shortdeck-reminder" class="sd-rule-card hidden">
+                        <div class="sd-rule-card-title" data-i18n="sd.cardTitle">6+ 短牌规则变动</div>
+                        <ul class="sd-rule-card-list">
+                            <li data-i18n-html="sd.ruleDeck">移除 <strong>2–5</strong>（共 36 张牌）</li>
+                            <li data-i18n-html="sd.ruleRank"><strong>同花 &gt; 葫芦</strong>（顺子仍大于三条）</li>
+                            <li data-i18n-html="sd.ruleWheel"><strong>A 可作 5</strong>：A-6-7-8-9 为最小顺子</li>
+                        </ul>
+                        <div class="sd-rule-card-note" data-i18n="sd.ruleNote">注：是「同花与葫芦」互换，常规德州中同花本就大于顺子。</div>
+                    </div>
                     <div class="setting-item">
                         <span class="setting-label" data-i18n="settings.standup">Stand Up 生存模式</span>
                         <label class="switch"><input type="checkbox" id="set-enable-standup" onchange="syncSetupPresets()"><span class="switch-track"></span></label>
@@ -5763,6 +6239,20 @@
                 </button>
             </div>
         </header>
+
+        <!-- 6+ 短牌模式顶部轻量规则提示条（专属 sdtip Grid 行） -->
+        <div id="shortdeck-tip-bar" class="sd-tip-bar hidden" role="region" aria-label="6+ Short Deck Rules">
+            <span class="sd-tip-mark">6+</span>
+            <div class="sd-tip-chips">
+                <span class="sd-tip-chip" data-i18n="sd.chipDeck">去 2–5 (36张)</span>
+                <span class="sd-tip-chip is-key" data-i18n="sd.chipFlush">同花 &gt; 葫芦</span>
+                <span class="sd-tip-chip" data-i18n="sd.chipWheel">A-6-7-8-9 最小顺子</span>
+            </div>
+            <div class="sd-tip-actions">
+                <button type="button" class="sd-tip-more" onclick="openToolsModal('guide', true)" data-i18n="sd.more">详规 ›</button>
+                <button type="button" class="sd-tip-close" onclick="dismissShortDeckTip()" data-i18n-title="common.close" aria-label="关闭">&times;</button>
+            </div>
+        </div>
 
         <!-- 中央牌桌 -->
         <div class="game-board" id="game-board">
@@ -6184,6 +6674,15 @@
                     <span class="setting-label" data-i18n="settings.shortdeck">短牌模式 (6+)</span>
                     <label class="switch"><input type="checkbox" id="update-enable-shortdeck" onchange="toggleTwoSeven('update')"><span class="switch-track"></span></label>
                 </div>
+                <div id="update-shortdeck-reminder" class="sd-rule-card hidden">
+                    <div class="sd-rule-card-title" data-i18n="sd.cardTitle">6+ 短牌规则变动</div>
+                    <ul class="sd-rule-card-list">
+                        <li data-i18n-html="sd.ruleDeck">移除 <strong>2–5</strong>（共 36 张牌）</li>
+                        <li data-i18n-html="sd.ruleRank"><strong>同花 &gt; 葫芦</strong>（顺子仍大于三条）</li>
+                        <li data-i18n-html="sd.ruleWheel"><strong>A 可作 5</strong>：A-6-7-8-9 为最小顺子</li>
+                    </ul>
+                    <div class="sd-rule-card-note" data-i18n="sd.ruleNote">注：是「同花与葫芦」互换，常规德州中同花本就大于顺子。</div>
+                </div>
                 <div class="setting-item">
                     <span class="setting-label" data-i18n="settings.standup">Stand Up 生存模式</span>
                     <label class="switch"><input type="checkbox" id="update-enable-standup"><span class="switch-track"></span></label>
@@ -6208,10 +6707,24 @@
     </div>
 
     <div id="standup-pay-console" class="modal-backdrop hidden">
-        <div class="menu-card" style="max-width:340px; text-align:center;">
-            <div style="font-size:22px; font-weight:700; color:var(--brass);" data-i18n="standup.payTitle">Stand Up 结算</div>
-            <div style="font-size:14px; color:var(--text-muted); line-height:1.6;" data-i18n="standup.payDesc">你是本轮最后一名站立的玩家，请点击确认向全场发放罚金。</div>
-            <button type="button" class="btn btn-primary btn-full" onclick="send({type:'PAY_STANDUP', name:myName})" data-i18n="standup.payBtn">确认并支付罚金</button>
+        <div class="menu-card su-pay-card" role="dialog" aria-modal="true" aria-labelledby="su-pay-title">
+            <div class="su-pay-top">
+                <span class="su-pay-badge" data-i18n="standup.pauseBadge">全员暂停 · 结算中</span>
+                <div id="su-pay-title" class="su-pay-title" data-i18n="standup.payTitle">Stand Up 逐人赔付</div>
+                <div id="su-pay-summary" class="su-pay-summary"></div>
+            </div>
+            <div class="su-progress-wrap" id="su-progress-wrap">
+                <div class="su-progress-head">
+                    <span data-i18n="standup.progressLbl">赔付进度</span>
+                    <strong id="su-progress-text">0/0</strong>
+                </div>
+                <div class="su-progress-track">
+                    <div class="su-progress-fill" id="su-progress-fill"></div>
+                </div>
+            </div>
+            <div id="su-pay-list" class="su-pay-list scrollable"></div>
+            <div id="su-pay-status-note" class="su-pay-status-note" data-i18n="standup.checklistTip">逐位点击支付，全部付清后自动恢复牌局。</div>
+            <button type="button" id="btn-standup-pay-fallback" class="btn btn-secondary btn-full" onclick="payAllStandUpFallback()" data-i18n="standup.payAllBtn">确认并支付全部罚金</button>
         </div>
     </div>
 
@@ -6296,7 +6809,7 @@
                             <div class="calc-picker">
                                 <div class="calc-picker-head">
                                     <span id="calc-picker-label"></span>
-                                    <span data-i18n="calc.pickerDeckNote" id="calc-picker-deck-note">52 张标准牌</span>
+                                    <span id="calc-picker-deck-note">52 张标准牌</span>
                                 </div>
                                 <div id="calc-picker-grid"></div>
                             </div>
@@ -6650,9 +7163,34 @@
             "update.title": "修改规则",
             "update.hint": "修改将于下一局生效，倒计时设为 0 表示不限时。",
             "update.save": "保存并广播",
-            "standup.payTitle": "Stand Up 结算",
-            "standup.payDesc": "你是本轮最后一名站立的玩家，请点击确认向全场发放罚金。",
+            "standup.payTitle": "Stand Up 逐人赔付",
+            "standup.payDesc": "你是本轮最后一名站立的玩家，请向每位在座玩家发放罚金。",
             "standup.payBtn": "确认并支付罚金",
+            "standup.pauseBadge": "全员暂停 · 结算中",
+            "standup.progressLbl": "赔付进度",
+            "standup.payOne": "付 ¥{amt} →",
+            "standup.paid": "✓ 已付",
+            "standup.checklistTip": "逐位点击支付，全部付清后自动恢复牌局。",
+            "standup.allPaidResuming": "✓ 已全部付清，正在恢复牌局…",
+            "standup.noPayees": "当前无待收款玩家，请点击恢复牌局。",
+            "standup.payAllBtn": "一键全部支付并恢复",
+            "standup.resumeBtn": "确认并恢复牌局",
+            "standup.retryBtn": "重试恢复牌局",
+            "standup.summary": "每人 <strong>¥{pen}</strong> × <strong>{n}</strong> 人 · 合计 <strong>¥{total}</strong>",
+            "standup.waitLine1": "全员暂停 · 最后站立：<strong>{name}</strong> · 等待逐人赔付",
+            "standup.waitLine2": "每人 ¥{pen} × {n} 人 · 合计 ¥{total}",
+            "standup.tagLoser": "待赔付",
+            "standup.tagPayee": "待收 ¥{amt}",
+            "standup.tagPaid": "✓ 已付",
+            "sd.cardTitle": "6+ 短牌规则变动",
+            "sd.ruleDeck": "移除 <strong>2–5</strong>（共 36 张牌）",
+            "sd.ruleRank": "<strong>同花 &gt; 葫芦</strong>（顺子仍大于三条）",
+            "sd.ruleWheel": "<strong>A 可作 5</strong>：A-6-7-8-9 为最小顺子",
+            "sd.ruleNote": "注：是「同花与葫芦」互换，常规德州中同花本就大于顺子。",
+            "sd.chipDeck": "去 2–5 (36张)",
+            "sd.chipFlush": "同花 > 葫芦",
+            "sd.chipWheel": "A-6-7-8-9 最小顺子",
+            "sd.more": "详规 ›",
             "twoseven.msg": "玩家 <strong>{name}</strong> 使用 2-7 赢得底池！<br><span style=\"font-size:12px; color:var(--text-muted);\">系统已自动发放赏金奖励。</span>",
             "ledger.title": "战绩账单",
             "ledger.player": "玩家",
@@ -6930,9 +7468,34 @@
             "update.title": "Edit Rules",
             "update.hint": "Changes apply next hand. Set timer to 0 for unlimited.",
             "update.save": "Save & Broadcast",
-            "standup.payTitle": "Stand Up Settlement",
-            "standup.payDesc": "You are the last player standing. Confirm to pay the penalty to the table.",
+            "standup.payTitle": "Stand Up Payout",
+            "standup.payDesc": "You are the last player standing. Pay each seated player.",
             "standup.payBtn": "Confirm & Pay Penalty",
+            "standup.pauseBadge": "Paused · Settling",
+            "standup.progressLbl": "Progress",
+            "standup.payOne": "Pay ¥{amt} →",
+            "standup.paid": "✓ Paid",
+            "standup.checklistTip": "Tap each player to pay; game resumes automatically when all paid.",
+            "standup.allPaidResuming": "✓ All paid — resuming table…",
+            "standup.noPayees": "No payees remaining. Tap below to resume.",
+            "standup.payAllBtn": "Pay All & Resume",
+            "standup.resumeBtn": "Confirm & Resume",
+            "standup.retryBtn": "Retry Resume",
+            "standup.summary": "<strong>¥{pen}</strong> each × <strong>{n}</strong> · Total <strong>¥{total}</strong>",
+            "standup.waitLine1": "Table paused · Last standing: <strong>{name}</strong> · Settling payouts",
+            "standup.waitLine2": "¥{pen} each × {n} players · Total ¥{total}",
+            "standup.tagLoser": "Owes",
+            "standup.tagPayee": "Due ¥{amt}",
+            "standup.tagPaid": "✓ Paid",
+            "sd.cardTitle": "6+ Short Deck Rule Changes",
+            "sd.ruleDeck": "Removes <strong>2–5</strong> (36-card deck)",
+            "sd.ruleRank": "<strong>Flush &gt; Full House</strong> (Straight still beats Trips)",
+            "sd.ruleWheel": "<strong>A plays as 5</strong>: A-6-7-8-9 is lowest straight",
+            "sd.ruleNote": "Note: Flush swaps with Full House — Flush already beats Straight in Hold'em.",
+            "sd.chipDeck": "No 2–5 (36)",
+            "sd.chipFlush": "Flush > Full House",
+            "sd.chipWheel": "A-6-7-8-9 low straight",
+            "sd.more": "Rules ›",
             "twoseven.msg": "<strong>{name}</strong> won the pot with 2-7!<br><span style=\"font-size:12px; color:var(--text-muted);\">Bounty paid automatically.</span>",
             "ledger.title": "Player Ledger",
             "ledger.player": "Player",
@@ -7210,9 +7773,34 @@
             "update.title": "ルール変更",
             "update.hint": "変更は次のハンドから適用されます。0で時間無制限。",
             "update.save": "保存して通知",
-            "standup.payTitle": "Stand Up 精算",
-            "standup.payDesc": "最後まで起立状態でした。確認して罰金を分配します。",
+            "standup.payTitle": "Stand Up 個別精算",
+            "standup.payDesc": "最後まで起立状態でした。各着席プレイヤーへ支払ってください。",
             "standup.payBtn": "罰金を支払う",
+            "standup.pauseBadge": "全員一時停止・精算中",
+            "standup.progressLbl": "支払状況",
+            "standup.payOne": "¥{amt} 支払 →",
+            "standup.paid": "✓ 支払済",
+            "standup.checklistTip": "各プレイヤーを順に支払うと、完了後に自動で再開します。",
+            "standup.allPaidResuming": "✓ 全額支払完了・テーブルを再開中…",
+            "standup.noPayees": "対象者がいません。再開を押してください。",
+            "standup.payAllBtn": "一括支払して再開",
+            "standup.resumeBtn": "確認して再開",
+            "standup.retryBtn": "再開を再試行",
+            "standup.summary": "各 <strong>¥{pen}</strong> × <strong>{n}</strong> 人 · 合計 <strong>¥{total}</strong>",
+            "standup.waitLine1": "一時停止中 · 最後の起立：<strong>{name}</strong> · 精算待ち",
+            "standup.waitLine2": "各 ¥{pen} × {n} 人 · 合計 ¥{total}",
+            "standup.tagLoser": "支払待ち",
+            "standup.tagPayee": "受取 ¥{amt}",
+            "standup.tagPaid": "✓ 支払済",
+            "sd.cardTitle": "6+ ショートデッキ変更点",
+            "sd.ruleDeck": "<strong>2〜5</strong> を除外（計36枚）",
+            "sd.ruleRank": "<strong>フラッシュ &gt; フルハウス</strong>（ストレート &gt; スリーカード維持）",
+            "sd.ruleWheel": "<strong>A は 5 扱い</strong>：A-6-7-8-9 が最弱ストレート",
+            "sd.ruleNote": "※ 入れ替わるのはフラッシュとフルハウスです（通常もフラッシュはストレートより強いです）。",
+            "sd.chipDeck": "2–5除外(36枚)",
+            "sd.chipFlush": "フラッシュ > フルハウス",
+            "sd.chipWheel": "A-6-7-8-9 最弱",
+            "sd.more": "詳細 ›",
             "twoseven.msg": "<strong>{name}</strong> が 2-7 で勝利しました！<br><span style=\"font-size:12px; color:var(--text-muted);\">バウンティは自動付与されました。</span>",
             "ledger.title": "収支表",
             "ledger.player": "名前",
@@ -7491,8 +8079,33 @@
             "update.hint": "Actif à la main suivante. 0 = sans limite.",
             "update.save": "Enregistrer",
             "standup.payTitle": "Règlement Stand Up",
-            "standup.payDesc": "Dernier joueur debout. Confirmez pour payer la pénalité.",
+            "standup.payDesc": "Dernier joueur debout. Réglez chaque joueur assis.",
             "standup.payBtn": "Payer la pénalité",
+            "standup.pauseBadge": "Pause · Règlement",
+            "standup.progressLbl": "Progression",
+            "standup.payOne": "Payer ¥{amt} →",
+            "standup.paid": "✓ Payé",
+            "standup.checklistTip": "Réglez chaque joueur ; la partie reprend automatiquement ensuite.",
+            "standup.allPaidResuming": "✓ Tout est réglé — reprise…",
+            "standup.noPayees": "Aucun bénéficiaire. Touchez pour reprendre.",
+            "standup.payAllBtn": "Tout payer et reprendre",
+            "standup.resumeBtn": "Confirmer et reprendre",
+            "standup.retryBtn": "Réessayer",
+            "standup.summary": "<strong>¥{pen}</strong> × <strong>{n}</strong> joueurs · Total <strong>¥{total}</strong>",
+            "standup.waitLine1": "Table en pause · Dernier debout : <strong>{name}</strong> · Paiement en cours",
+            "standup.waitLine2": "¥{pen} par joueur × {n} · Total ¥{total}",
+            "standup.tagLoser": "Doit payer",
+            "standup.tagPayee": "Reçoit ¥{amt}",
+            "standup.tagPaid": "✓ Payé",
+            "sd.cardTitle": "Règles 6+ Short Deck",
+            "sd.ruleDeck": "Cartes <strong>2–5</strong> retirées (36 cartes)",
+            "sd.ruleRank": "<strong>Couleur &gt; Full</strong> (Quinte bat toujours Brelan)",
+            "sd.ruleWheel": "<strong>A vaut 5</strong> : A-6-7-8-9 quinte la plus basse",
+            "sd.ruleNote": "Note : Couleur et Full s'inversent (la Couleur bat déjà la Quinte en Hold'em).",
+            "sd.chipDeck": "Sans 2–5 (36)",
+            "sd.chipFlush": "Couleur > Full",
+            "sd.chipWheel": "A-6-7-8-9 basse",
+            "sd.more": "Règles ›",
             "twoseven.msg": "<strong>{name}</strong> gagne le pot avec 2-7 !<br><span style=\"font-size:12px; color:var(--text-muted);\">Prime versée automatiquement.</span>",
             "ledger.title": "Bilan des joueurs",
             "ledger.player": "Joueur",
@@ -7976,11 +8589,11 @@
         renderToolsGuide();
     }
 
-    function openToolsModal(tab = 'guide') {
+    function openToolsModal(tab = 'guide', forceShortDeck = null) {
         closeAllDrawers();
         closeStandupPopover();
         const liveSd = !!(latestGameState && latestGameState.game && latestGameState.game.enableShortDeck);
-        guideShortDeck = liveSd;
+        guideShortDeck = (forceShortDeck === null) ? liveSd : !!forceShortDeck;
         document.getElementById('tools-modal').classList.remove('hidden');
         switchToolsTab(tab, true);
     }
@@ -8653,7 +9266,7 @@
         ping.stop(t0 + 0.03);
     }
 
-    function playPokerSfx(kind, fromLocal = false) {
+    function playPokerSfx(kind, fromLocal = false, stepRatio = 0) {
         if (!sfxEnabled) return;
         const nowMs = Date.now();
         if (fromLocal) {
@@ -8730,6 +9343,44 @@
                     o.connect(lp);
                     o.start(t0 + 0.14);
                     o.stop(t0 + 0.92);
+                });
+            } else if (kind === "standupAlert") {
+                // Low warm warning double pulse for Stand Up pause spotlight
+                const lp = ctx.createBiquadFilter();
+                lp.type = "lowpass";
+                lp.frequency.setValueAtTime(520, t0);
+                lp.frequency.exponentialRampToValueAtTime(210, t0 + 0.65);
+                const ag = ctx.createGain();
+                ag.gain.setValueAtTime(0.0001, t0);
+                ag.gain.linearRampToValueAtTime(0.18, t0 + 0.03);
+                ag.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.62);
+                lp.connect(ag).connect(ctx.destination);
+                [196, 130.81].forEach((hz, idx) => {
+                    const o = ctx.createOscillator();
+                    o.type = "triangle";
+                    o.frequency.setValueAtTime(hz, t0 + idx * 0.05);
+                    o.frequency.exponentialRampToValueAtTime(hz * 0.88, t0 + 0.56);
+                    o.connect(lp);
+                    o.start(t0 + idx * 0.05);
+                    o.stop(t0 + 0.64);
+                });
+            } else if (kind === "coinPay") {
+                // Crisp ascending gold coin chime scaled by checklist progress
+                const base = 620 + Math.max(0, Math.min(1, stepRatio)) * 420;
+                playChipClack(ctx, t0, 3400 + Math.round(stepRatio * 900), 0.16);
+                [base, base * 1.25].forEach((hz, i) => {
+                    const o = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    o.type = "sine";
+                    const ts = t0 + i * 0.055;
+                    o.frequency.setValueAtTime(hz, ts);
+                    o.frequency.exponentialRampToValueAtTime(hz * 1.04, ts + 0.14);
+                    g.gain.setValueAtTime(0.0001, ts);
+                    g.gain.linearRampToValueAtTime(i === 0 ? 0.14 : 0.12, ts + 0.008);
+                    g.gain.exponentialRampToValueAtTime(0.0001, ts + 0.22);
+                    o.connect(g).connect(ctx.destination);
+                    o.start(ts);
+                    o.stop(ts + 0.24);
                 });
             }
         } catch (e) {}
@@ -9054,6 +9705,7 @@
 
         if (isPortrait) {
             document.documentElement.style.setProperty("--ui-scale", "1");
+            positionStandupWaitBanner();
             return;
         }
 
@@ -9065,10 +9717,13 @@
 
         seatW = Math.round(Math.max(72, Math.min(W * 0.12, H * 0.25, 118 * uiScale)));
         seatH = Math.round(Math.max(44, Math.min(seatW * 0.62, 70 * uiScale)));
+        const sdTipBar = document.getElementById("shortdeck-tip-bar");
+        const hasSdTip = !!(sdTipBar && !sdTipBar.classList.contains("hidden"));
+        const tipClearance = hasSdTip ? (isCompact ? 8 : 18) : 0;
         const padX = seatW * 0.56 + (isCompact ? 16 : 22);
-        const padY = seatH * 0.62 + (isCompact ? 18 : 28 * uiScale * 0.85);
+        const padY = seatH * 0.62 + (isCompact ? 18 : 28 * uiScale * 0.85) + tipClearance;
         const maxTW = Math.max(260, W - padX * 2);
-        const maxTH = Math.max(140, H - padY * 2);
+        const maxTH = Math.max(140, H - padY * 2 - tipClearance * 0.4);
         const targetRatio = isCompact ? 2.55 : 2.02;
         tableW = Math.min(maxTW, Math.round(1180 * Math.min(uiScale, 1.32)));
         tableH = Math.min(maxTH, Math.round(540 * Math.min(uiScale, 1.28)));
@@ -9113,6 +9768,7 @@
                 bet.className = `bet-badge bet-dir-${c.bet}`;
             }
         });
+        positionStandupWaitBanner();
     }
 
     const boardObserver = typeof ResizeObserver !== "undefined"
@@ -9423,11 +10079,283 @@
         setTimeout(() => fx.remove(), 1800);
     }
 
-    function playPainEffect() {
+
+    // -------------------------------------------------------------------------
+    // Stand Up 结算氛围、逐人赔付清单 & 短牌 (6+) 顶部提醒条控制
+    // -------------------------------------------------------------------------
+    let standUpSessionKey = "";
+    let standUpPaidSet = new Set();
+    let standUpAlertPlayedKey = "";
+    let standUpPaySentKey = "";
+    let standUpAutoSendTimer = null;
+    let shortDeckTipDismissedRoom = null;
+    let lastShortDeckEnabled = false;
+    let lastShortDeckRoomId = null;
+
+    function getStandUpPayContext(g, playersArray) {
+        if (!g || g.status !== "STANDUP_PAY") return null;
+        const penalty = Number(g.standUpPenalty) > 0
+            ? Number(g.standUpPenalty)
+            : (Number(g.bigBlind) > 0 ? Number(g.bigBlind) : 1);
+        const loserName = g.standUpLoser || "";
+        const payees = (playersArray || []).filter(p =>
+            p && p.seatIndex !== -1 && !p.isKicked && !p.isSpectating && !p.isSittingOut && !p.isOut && p.name !== loserName
+        );
+        const total = formatMoney(penalty * payees.length);
+        const key = `${currentRoomId || ""}|${g.handCount || 0}|${loserName}|${g.standUpEffect || 0}`;
+        return { penalty, loserName, payees, total, key, amILoser: loserName === myName };
+    }
+
+    function ensureStandUpSession(ctx) {
+        if (!ctx) {
+            standUpSessionKey = "";
+            standUpPaidSet = new Set();
+            standUpPaySentKey = "";
+            if (standUpAutoSendTimer) { clearTimeout(standUpAutoSendTimer); standUpAutoSendTimer = null; }
+            return;
+        }
+        if (ctx.key !== standUpSessionKey) {
+            standUpSessionKey = ctx.key;
+            standUpPaidSet = new Set();
+            standUpPaySentKey = "";
+            if (standUpAutoSendTimer) { clearTimeout(standUpAutoSendTimer); standUpAutoSendTimer = null; }
+        }
+        if (ctx.key !== standUpAlertPlayedKey) {
+            standUpAlertPlayedKey = ctx.key;
+            playPokerSfx("standupAlert", true);
+            if (document.body.classList.contains("is-mobile-portrait")) triggerHaptic([60, 40, 80]);
+        }
+    }
+
+    function spawnCoinFlyBubble(originEl, text) {
+        const bubble = document.createElement("div");
+        bubble.className = "su-coin-fly";
+        bubble.textContent = text;
+        let x = window.innerWidth / 2;
+        let y = window.innerHeight / 2;
+        if (originEl && originEl.getBoundingClientRect) {
+            const r = originEl.getBoundingClientRect();
+            x = r.left + r.width / 2;
+            y = r.top;
+        }
+        bubble.style.left = `${x}px`;
+        bubble.style.top = `${y}px`;
+        document.body.appendChild(bubble);
+        setTimeout(() => bubble.remove(), 760);
+    }
+
+    function renderStandUpUI(g, playersArray) {
+        const vig = document.getElementById("standup-vignette");
+        const waitBanner = document.getElementById("standup-wait-banner");
+        const payConsole = document.getElementById("standup-pay-console");
+        const ctx = getStandUpPayContext(g, playersArray);
+        ensureStandUpSession(ctx);
+
+        if (!ctx) {
+            document.body.classList.remove("is-standup-pause");
+            if (vig) vig.classList.add("hidden");
+            if (waitBanner) waitBanner.classList.add("hidden");
+            if (payConsole) payConsole.classList.add("hidden");
+            return null;
+        }
+
+        document.body.classList.add("is-standup-pause");
+        if (vig) vig.classList.remove("hidden");
+
+        const loserDisp = ctx.loserName ? splitPlayerIdentity(ctx.loserName).name : "—";
+
+        if (ctx.amILoser) {
+            // Last standing player sees interactive per-player checklist (NO competing wait banner!)
+            if (waitBanner) waitBanner.classList.add("hidden");
+            if (payConsole) payConsole.classList.remove("hidden");
+            renderStandUpChecklist(ctx);
+        } else {
+            // Other players see crisp floating wait banner
+            if (payConsole) payConsole.classList.add("hidden");
+            if (waitBanner) {
+                waitBanner.innerHTML = `
+                    <div class="su-wait-line1"><span class="su-wait-dot" aria-hidden="true"></span><span>${t("standup.waitLine1", { name: escapeHtml(loserDisp) })}</span></div>
+                    <div class="su-wait-line2">${escapeHtml(t("standup.waitLine2", { pen: formatMoney(ctx.penalty), n: ctx.payees.length, total: ctx.total }))}</div>`;
+                waitBanner.classList.remove("hidden");
+                positionStandupWaitBanner();
+            }
+        }
+        return ctx;
+    }
+
+    function renderStandUpChecklist(ctx) {
+        const sumEl = document.getElementById("su-pay-summary");
+        const progWrap = document.getElementById("su-progress-wrap");
+        const progTxt = document.getElementById("su-progress-text");
+        const progFill = document.getElementById("su-progress-fill");
+        const listEl = document.getElementById("su-pay-list");
+        const noteEl = document.getElementById("su-pay-status-note");
+        const fbBtn = document.getElementById("btn-standup-pay-fallback");
+
+        const totalCount = ctx.payees.length;
+        const paidCount = ctx.payees.filter(p => standUpPaidSet.has(p.name)).length;
+        const allPaid = totalCount > 0 && paidCount >= totalCount;
+        const pct = totalCount > 0 ? Math.round((paidCount / totalCount) * 100) : 100;
+
+        if (sumEl) {
+            sumEl.innerHTML = t("standup.summary", { pen: formatMoney(ctx.penalty), n: totalCount, total: ctx.total });
+        }
+        if (progWrap) progWrap.classList.toggle("is-done", allPaid || totalCount === 0);
+        if (progTxt) progTxt.textContent = `${paidCount}/${totalCount}`;
+        if (progFill) progFill.style.width = `${pct}%`;
+
+        if (listEl) {
+            if (totalCount === 0) {
+                listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:13px;padding:12px 0;">${escapeHtml(t("standup.noPayees"))}</div>`;
+            } else {
+                listEl.innerHTML = ctx.payees.map(p => {
+                    const id = splitPlayerIdentity(p.name);
+                    const isPaid = standUpPaidSet.has(p.name);
+                    const actionHtml = isPaid
+                        ? `<span class="su-paid-pill">${escapeHtml(t("standup.paid"))}</span>`
+                        : `<button type="button" class="su-pay-one-btn" data-su-pay="${escapeHtml(p.name)}" onclick="payStandUpOne(this.dataset.suPay, this)">${escapeHtml(t("standup.payOne", { amt: formatMoney(ctx.penalty) }))}</button>`;
+                    return `<div class="su-pay-row ${isPaid ? "is-paid" : ""}">
+                        <div class="su-pay-player">
+                            <span class="su-pay-avatar">${id.avatar}</span>
+                            <span class="su-pay-name" style="color:${escapeHtml(id.color)}">${escapeHtml(id.name)}</span>
+                        </div>
+                        ${actionHtml}
+                    </div>`;
+                }).join("");
+            }
+        }
+
+        if (noteEl) {
+            noteEl.classList.toggle("is-done", allPaid);
+            noteEl.textContent = allPaid
+                ? t("standup.allPaidResuming")
+                : (totalCount === 0 ? t("standup.noPayees") : t("standup.checklistTip"));
+        }
+
+        if (fbBtn) {
+            if (totalCount === 0) {
+                fbBtn.className = "btn btn-primary btn-full";
+                fbBtn.textContent = t("standup.resumeBtn");
+            } else if (standUpPaySentKey === ctx.key) {
+                fbBtn.className = "btn btn-secondary btn-full";
+                fbBtn.textContent = t("standup.retryBtn");
+            } else if (allPaid) {
+                fbBtn.className = "btn btn-primary btn-full";
+                fbBtn.textContent = t("standup.resumeBtn");
+            } else {
+                fbBtn.className = "btn btn-secondary btn-full";
+                fbBtn.textContent = t("standup.payAllBtn");
+            }
+        }
+    }
+
+    function sendStandUpResumeOnce(sessionKey) {
+        standUpPaySentKey = sessionKey;
+        send({ type: "PAY_STANDUP", name: myName });
+        if (latestGameState && latestGameState.game) {
+            const ctx = getStandUpPayContext(latestGameState.game, latestGameState.players || []);
+            if (ctx && ctx.amILoser) renderStandUpChecklist(ctx);
+        }
+    }
+
+    function payStandUpOne(rawTargetName, btnEl) {
+        if (!latestGameState || !latestGameState.game) return;
+        const ctx = getStandUpPayContext(latestGameState.game, latestGameState.players || []);
+        if (!ctx || !ctx.amILoser || standUpPaidSet.has(rawTargetName)) return;
+
+        standUpPaidSet.add(rawTargetName);
+        const paidCount = ctx.payees.filter(p => standUpPaidSet.has(p.name)).length;
+        const ratio = ctx.payees.length > 0 ? paidCount / ctx.payees.length : 1;
+
+        playPokerSfx("coinPay", true, ratio);
+        if (document.body.classList.contains("is-mobile-portrait")) triggerHaptic(22);
+        spawnCoinFlyBubble(btnEl, `¥${formatMoney(ctx.penalty)} →`);
+
+        // Re-render checklist AND live seats behind modal so borders turn green immediately
+        renderEngine(latestGameState);
+
+        if (paidCount >= ctx.payees.length && standUpPaySentKey !== ctx.key) {
+            if (standUpAutoSendTimer) clearTimeout(standUpAutoSendTimer);
+            const targetKey = ctx.key;
+            standUpAutoSendTimer = setTimeout(() => {
+                standUpAutoSendTimer = null;
+                if (standUpSessionKey === targetKey && standUpPaySentKey !== targetKey) {
+                    sendStandUpResumeOnce(targetKey);
+                }
+            }, 550);
+        }
+    }
+
+    function payAllStandUpFallback() {
+        if (!latestGameState || !latestGameState.game) return;
+        const ctx = getStandUpPayContext(latestGameState.game, latestGameState.players || []);
+        if (!ctx || !ctx.amILoser) return;
+        if (standUpAutoSendTimer) { clearTimeout(standUpAutoSendTimer); standUpAutoSendTimer = null; }
+        let addedAny = false;
+        ctx.payees.forEach(p => {
+            if (!standUpPaidSet.has(p.name)) { standUpPaidSet.add(p.name); addedAny = true; }
+        });
+        if (addedAny) playPokerSfx("coinPay", true, 1);
+        renderEngine(latestGameState);
+        sendStandUpResumeOnce(ctx.key);
+    }
+
+    function positionStandupWaitBanner() {
+        const wb = document.getElementById("standup-wait-banner");
+        if (!wb || wb.classList.contains("hidden")) return;
+        if (document.body.classList.contains("is-mobile-portrait")) {
+            const oppEl = document.getElementById("m-opponents");
+            const topPx = oppEl ? Math.max(58, Math.round(oppEl.getBoundingClientRect().bottom + 12)) : 120;
+            wb.style.top = `${topPx}px`;
+            wb.style.transform = "translateX(-50%)";
+        } else {
+            // Desktop: sit cleanly inside upper-center paused felt space, clear of header & top seat cards
+            const board = document.getElementById("game-board");
+            if (board) {
+                const r = board.getBoundingClientRect();
+                wb.style.top = `${Math.round(r.top + r.height * 0.25)}px`;
+            } else {
+                wb.style.top = "24%";
+            }
+            wb.style.transform = "translateX(-50%)";
+        }
+    }
+
+    function updateShortDeckTipBar(g) {
+        const bar = document.getElementById("shortdeck-tip-bar");
+        if (!bar) return;
+        const roomId = currentRoomId || "";
+        const enabled = !!(g && g.enableShortDeck);
+
+        if (roomId !== lastShortDeckRoomId) {
+            lastShortDeckRoomId = roomId;
+            shortDeckTipDismissedRoom = null;
+        }
+        if (enabled && !lastShortDeckEnabled) {
+            shortDeckTipDismissedRoom = null;
+        }
+        lastShortDeckEnabled = enabled;
+
+        const shouldShow = enabled && (shortDeckTipDismissedRoom !== roomId);
+        bar.classList.toggle("hidden", !shouldShow);
+    }
+
+    function dismissShortDeckTip() {
+        shortDeckTipDismissedRoom = currentRoomId || "";
+        const bar = document.getElementById("shortdeck-tip-bar");
+        if (bar) bar.classList.add("hidden");
+        requestAnimationFrame(layoutTable);
+    }
+
+    function playPainEffect(opts = {}) {
         document.body.classList.add("pain-shake");
+        if (opts && opts.suppressBanner) {
+            setTimeout(() => { document.body.classList.remove("pain-shake"); }, 550);
+            return;
+        }
         const fx = document.createElement("div");
         fx.className = "chat-fx-container";
-        fx.innerHTML = `<div class="standup-fx-banner"><span>🧍‍♂️</span><span>起立！STAND UP</span></div>`;
+        fx.innerHTML = `<div class="standup-fx-banner"><span>!</span><span>${escapeHtml(t("standup.payTitle"))}</span></div>`;
         document.body.appendChild(fx);
         setTimeout(() => {
             document.body.classList.remove("pain-shake");
@@ -9503,12 +10431,15 @@
         const shortDeckBox = document.getElementById(prefix + "-enable-shortdeck");
         const tsBox = document.getElementById(prefix + "-enable-twoseven");
         const tsContainer = document.getElementById(prefix + "-twoseven-container");
+        const sdCard = document.getElementById(prefix + "-shortdeck-reminder");
         if (shortDeckBox && shortDeckBox.checked) {
             if (tsBox) { tsBox.checked = false; tsBox.disabled = true; }
             if (tsContainer) tsContainer.style.opacity = "0.45";
+            if (sdCard) sdCard.classList.remove("hidden");
         } else {
             if (tsBox) tsBox.disabled = false;
             if (tsContainer) tsContainer.style.opacity = "1";
+            if (sdCard) sdCard.classList.add("hidden");
         }
     }
 
@@ -9749,6 +10680,10 @@
         if (hdr) hdr.innerText = roomId ? `#${roomId}` : "-----";
         if (pill) pill.innerText = `ROOM: ${roomId || "------"}`;
         if (mpill) mpill.innerText = `ROOM: ${roomId || "------"}`;
+        if (roomId && roomId !== lastShortDeckRoomId) {
+            shortDeckTipDismissedRoom = null;
+            lastShortDeckRoomId = roomId;
+        }
     }
 
     function copyInviteLink() {
@@ -10139,7 +11074,7 @@
         }
         if (g.standUpEffect && g.standUpEffect !== localStandUpEffect) {
             localStandUpEffect = g.standUpEffect;
-            playPainEffect();
+            playPainEffect({ suppressBanner: g.status === "STANDUP_PAY" && g.standUpLoser === myName });
         }
         if (g.lastActionEffect === "ALL_IN" && g.lastActionTime !== localAllInTime) {
             localAllInTime = g.lastActionTime;
@@ -10334,7 +11269,8 @@
             psBanner.classList.add("hidden");
         }
 
-        standUpPayConsole.classList.toggle("hidden", !(g.status === "STANDUP_PAY" && g.standUpLoser === myName));
+        updateShortDeckTipBar(g);
+        const standUpCtx = renderStandUpUI(g, playersArray);
 
         if (g.status === "SHOWDOWN") {
             const hasBankrupt = playersArray.some(p => !p.isKicked && p.seatIndex !== -1 && (p.chips === 0 || p.isOut) && !p.isSpectating && !p.isSittingOut);
@@ -10586,13 +11522,27 @@
                 const betHtml = (p.betThisRound > 0 && g.status !== "WAITING" && g.status !== "LOBBY")
                     ? `<div class="bet-badge bet-dir-${c.bet}"><i class="bet-chip-dot"></i>¥${formatMoney(p.betThisRound)}</div>` : "";
 
+                let suSeatCls = "";
+                if (standUpCtx) {
+                    if (p.name === standUpCtx.loserName) {
+                        suSeatCls = "su-loser-seat";
+                        badgeHtml = `<div class="su-seat-tag is-loser">${escapeHtml(t("standup.tagLoser"))}</div>`;
+                    } else if (standUpCtx.payees.some(x => x.name === p.name)) {
+                        const isPaid = standUpPaidSet.has(p.name);
+                        suSeatCls = isPaid ? "su-paid-seat" : "su-payee-seat";
+                        badgeHtml = isPaid
+                            ? `<div class="su-seat-tag is-paid">${escapeHtml(t("standup.tagPaid"))}</div>`
+                            : `<div class="su-seat-tag is-payee">${escapeHtml(t("standup.tagPayee", { amt: formatMoney(standUpCtx.penalty) }))}</div>`;
+                    }
+                }
                 const cardClasses = [
                     "player-card",
                     isMySeat ? "my-seat" : "",
                     isActive && !p.folded && !isOut && !isSpectating && !p.isSittingOut ? "active" : "",
                     isAggressor ? "aggressor-highlight" : "",
                     isOut || isSpectating || p.isSittingOut ? "out-state" : "",
-                    p.folded && !isOut ? "folded-state" : ""
+                    p.folded && !isOut ? "folded-state" : "",
+                    suSeatCls
                 ].filter(Boolean).join(" ");
 
                 seatsHtml += `
@@ -10738,7 +11688,8 @@
             amIDealer,
             isMyTurn,
             isStandupPaused,
-            myImmersiveCardsHtml
+            myImmersiveCardsHtml,
+            standUpCtx
         });
 
         // 底部面板高度可能随状态变化（如弹出操作台），异步重新贴合牌桌大小
@@ -10765,7 +11716,7 @@
         if (!oppEl || !boardEl) return;
 
         const g = state.game;
-        const { playersArray, myDataRecord, amISeated, isHost, amIDealer, isMyTurn, isStandupPaused, myImmersiveCardsHtml } = ctx;
+        const { playersArray, myDataRecord, amISeated, isHost, amIDealer, isMyTurn, isStandupPaused, myImmersiveCardsHtml, standUpCtx } = ctx;
         const isActiveHand = g.status !== "WAITING" && g.status !== "LOBBY" && g.status !== "DRAWING" && g.status !== "PICK_SEAT";
 
         // 1. 顶部对手横向极简排
@@ -10811,7 +11762,20 @@
                     ? `<div class="m-opp-role">${isDealer ? `<div class="dealer-btn">D</div>` : ""}${isSB ? `<div class="dealer-btn badge-s">S</div>` : ""}${isBB ? `<div class="dealer-btn badge-b">B</div>` : ""}</div>`
                     : "";
 
-                const oppCls = ["m-opp", isActive ? "active" : "", isAggressor ? "aggressor" : "", (p.folded || p.isOut || p.isSpectating || p.isSittingOut) ? "dim" : ""].filter(Boolean).join(" ");
+                let mSuCls = "";
+                if (standUpCtx) {
+                    if (p.name === standUpCtx.loserName) {
+                        mSuCls = "su-loser-seat";
+                        statusHtml = `<span class="su-seat-tag is-loser">${escapeHtml(t("standup.tagLoser"))}</span>`;
+                    } else if (standUpCtx.payees.some(x => x.name === p.name)) {
+                        const isPaid = standUpPaidSet.has(p.name);
+                        mSuCls = isPaid ? "su-paid-seat" : "su-payee-seat";
+                        statusHtml = isPaid
+                            ? `<span class="su-seat-tag is-paid">${escapeHtml(t("standup.tagPaid"))}</span>`
+                            : `<span class="su-seat-tag is-payee">${escapeHtml(t("standup.tagPayee", { amt: formatMoney(standUpCtx.penalty) }))}</span>`;
+                    }
+                }
+                const oppCls = ["m-opp", isActive ? "active" : "", isAggressor ? "aggressor" : "", (p.folded || p.isOut || p.isSpectating || p.isSittingOut) ? "dim" : "", mSuCls].filter(Boolean).join(" ");
                 opps.push(`
                     <div class="${oppCls}">
                         ${ptrHtml}
@@ -10994,7 +11958,10 @@
                 ? `<div class="m-gesture-hint">${escapeHtml(t((parseFloat(g.currentBet) || 0) <= (parseFloat(myDataRecord.betThisRound) || 0) ? "gesture.hintCheck" : "gesture.hintFold"))}</div>`
                 : "";
             heroCardsEl.innerHTML = (myImmersiveCardsHtml || "") + gHint;
-            heroCardEl.className = `m-hero-card ${isMyTurn ? "is-turn" : ""}`;
+            const heroSuCls = standUpCtx
+                ? (myDataRecord.name === standUpCtx.loserName ? "su-loser-seat" : (standUpCtx.payees.some(x => x.name === myDataRecord.name) ? (standUpPaidSet.has(myDataRecord.name) ? "su-paid-seat" : "su-payee-seat") : ""))
+                : "";
+            heroCardEl.className = `m-hero-card ${isMyTurn ? "is-turn" : ""} ${heroSuCls}`;
             heroCardEl.innerHTML = `
                 ${(myDataRecord.betThisRound > 0 && isActiveHand) ? `<div class="m-hero-bet">${escapeHtml(t("status.betPrefix"))} ¥${formatMoney(myDataRecord.betThisRound)}</div>` : ""}
                 <div class="m-hero-label">${escapeHtml(labelText)}</div>
@@ -11011,6 +11978,9 @@
             heroRow.classList.remove("hidden");
         } else {
             heroRow.classList.add("hidden");
+        }
+        if (standUpCtx && !standUpCtx.amILoser) {
+            requestAnimationFrame(positionStandupWaitBanner);
         }
     }
 
@@ -11132,6 +12102,7 @@
         initMicroInteractions();
         initSfxControls();
         syncSetupPresets();
+        toggleTwoSeven('set');
         initMobileGestures();
         hydrateChatShortcutThumbs();
         applyI18n();
