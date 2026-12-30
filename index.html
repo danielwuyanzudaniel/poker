@@ -6868,6 +6868,377 @@
             }
         }
 
+        /* CB Poker · Mobile readability / portrait layout
+           A separate presentation layer: keep the existing cards, palette and gameplay. */
+        @media (max-width: 679px) and (orientation: portrait) {
+            #view-game.is-mobile-portrait {
+                --m-side: clamp(10px, 3.5vw, 18px);
+                --m-hero-height: clamp(120px, 22dvh, 215px);
+                --m-muted: #B6C0B8;
+                background: radial-gradient(ellipse at 50% 45%, #193126 0%, #101E17 74%);
+                font-size: 16px;
+                letter-spacing: 0;
+            }
+            #view-game.is-mobile-portrait .game-header {
+                padding: max(7px, env(safe-area-inset-top)) var(--m-side) 5px;
+                gap: 5px;
+                min-height: 50px;
+            }
+            #view-game.is-mobile-portrait .header-group { gap: 4px; }
+            #view-game.is-mobile-portrait .header-center { min-width: 0; }
+            #view-game.is-mobile-portrait .game-header .chip-btn {
+                min-width: 0;
+                height: 42px;
+                background: rgba(242,238,229,.035);
+                box-shadow: none;
+            }
+            #view-game.is-mobile-portrait .game-header .chip-btn:not(.chip-btn-room) {
+                width: 42px;
+                padding: 0;
+                flex: 0 0 42px;
+            }
+            #view-game.is-mobile-portrait #btn-room-copy {
+                height: 42px;
+                padding: 0 9px;
+                font-size: 13px;
+                letter-spacing: .01em;
+            }
+            #view-game.is-mobile-portrait .game-header .hdr-svg,
+            #view-game.is-mobile-portrait #btn-volume-top svg {
+                width: 20px;
+                height: 20px;
+            }
+            #view-game.is-mobile-portrait .tools-q-ico {
+                width: 20px;
+                height: 20px;
+                font-size: 14px;
+            }
+            #view-game.is-mobile-portrait .rules-pill {
+                min-height: 34px;
+                padding: 0 6px;
+                font-size: 12px;
+                letter-spacing: 0;
+            }
+            #view-game.is-mobile-portrait #mobile-arena {
+                padding: 5px var(--m-side) max(18px, calc(env(safe-area-inset-bottom) + 12px));
+                gap: 12px;
+                overflow-y: auto;
+                overflow-x: hidden;
+                overscroll-behavior: contain;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+            #mobile-arena::-webkit-scrollbar { display: none; }
+            .m-opponents {
+                display: grid;
+                grid-template-columns: repeat(var(--m-cols, 5), minmax(0, 1fr));
+                max-width: min(100%, calc(var(--m-cols, 5) * 104px));
+                margin-inline: auto;
+                justify-content: center;
+                justify-items: center;
+                gap: 21px 6px;
+                padding: 19px 1px 4px;
+                overflow: visible;
+            }
+            .m-opponents.is-scrollable { justify-content: center; }
+            .m-opp {
+                width: 100%;
+                max-width: 104px;
+                min-width: 0;
+                gap: 4px;
+                padding: 0 1px;
+            }
+            .m-opp-avatar-wrap, .m-opp-empty {
+                width: clamp(43px, 12vw, 60px);
+                height: clamp(43px, 12vw, 60px);
+            }
+            .m-opp-avatar { font-size: clamp(31px, 8.7vw, 43px); }
+            .m-opp-name {
+                font-size: 14px;
+                font-weight: 600;
+                line-height: 1.2;
+                letter-spacing: 0;
+            }
+            .m-opp-chips {
+                max-width: 100%;
+                color: #F5F1E8;
+                font-size: clamp(15px, 4.2vw, 20px);
+                font-weight: 750;
+                letter-spacing: -.035em;
+                line-height: 1.15;
+                overflow-wrap: anywhere;
+            }
+            .m-opp.dim { opacity: .68; filter: saturate(.45); }
+            .m-opp-ptr {
+                top: -18px;
+                font-size: 13px;
+                line-height: 1;
+            }
+            .m-opp-role .dealer-btn { width: 18px; height: 18px; font-size: 11px; }
+            .m-opp-bet {
+                max-width: 100%;
+                min-height: 25px;
+                height: auto;
+                padding: 3px 6px;
+                margin-top: 2px;
+                font-size: 13px;
+                line-height: 1.15;
+                text-align: center;
+                overflow-wrap: anywhere;
+                box-shadow: 0 2px 0 #7e6432;
+            }
+            .m-opp-status, .m-opp .standing-tag, .m-opp .su-seat-tag {
+                font-size: 12px;
+                max-width: 100%;
+                overflow-wrap: anywhere;
+            }
+            .m-opp-empty.pick { font-size: 13px; }
+            .m-opp-shown { width: 100%; justify-content: center; gap: 2px; }
+            .m-opp-shown .playing-card { width: min(30px, calc((100% - 2px) / 2)); }
+            .m-center { flex: 1 0 auto; gap: 10px; min-height: min-content; }
+            .m-center .live-status-line {
+                margin: 0;
+                font-size: 14px;
+                font-weight: 550;
+                letter-spacing: 0;
+                line-height: 1.25;
+                white-space: normal;
+                overflow-wrap: anywhere;
+                color: var(--m-muted);
+            }
+            .m-center .live-status-line.live-meta { color: var(--brass); font-weight: 650; }
+            .m-board-row { gap: clamp(4px, 1.5vw, 8px); }
+            .m-board-row .playing-card, .m-board-slot {
+                border-radius: clamp(9px, 2.7vw, 14px);
+            }
+            .m-board-row .playing-card .c-corner {
+                top: 6px;
+                left: 6px;
+                font-size: clamp(20px, 5.8vw, 31px);
+                font-weight: 750;
+                line-height: .92;
+            }
+            .m-board-row .playing-card .c-suit-lg {
+                font-size: clamp(29px, 8.9vw, 52px);
+                margin-top: clamp(18px, 5vw, 26px);
+            }
+            .m-pot-bar { padding: 0 2px; min-height: 34px; }
+            .m-pot-right { gap: 7px; }
+            .m-pot-lbl, .m-burn-lbl { font-size: 14px; color: var(--m-muted); }
+            .m-pot-val {
+                font-size: clamp(26px, 7.2vw, 36px);
+                font-weight: 800;
+                letter-spacing: -.02em;
+                line-height: 1.05;
+            }
+            .m-bottom { gap: 10px; }
+            .m-action-row {
+                display: grid;
+                grid-template-columns: minmax(0,.8fr) minmax(0,1.12fr) minmax(0,1.2fr) 46px;
+                gap: 6px;
+            }
+            .m-act-btn {
+                min-height: 52px;
+                padding: 7px 5px;
+                border-radius: 15px;
+                font-size: 16px;
+                font-weight: 700;
+                line-height: 1.15;
+                white-space: normal;
+                overflow-wrap: anywhere;
+                letter-spacing: 0;
+            }
+            .m-btn-fold { background: #25342D; }
+            .m-btn-call { background: #216744; }
+            .m-btn-raise { background: #943D39; }
+            .m-btn-expand {
+                width: 46px;
+                height: auto;
+                min-height: 52px;
+                border-radius: 15px;
+                font-size: 22px;
+            }
+            .m-act-btn:disabled, .m-btn-expand:disabled { opacity: .5; }
+            .m-wait-row {
+                border-radius: 15px;
+                padding: 7px;
+                gap: 6px;
+                display: grid;
+                grid-template-columns: minmax(0,1fr) auto auto;
+                min-height: 54px;
+                background: rgba(242,238,229,.035);
+            }
+            .m-wait-txt {
+                padding-left: 3px;
+                font-size: 14px;
+                font-weight: 550;
+                color: var(--m-muted);
+                line-height: 1.25;
+                white-space: normal;
+                overflow-wrap: anywhere;
+            }
+            .m-pre-pill { height: 44px; padding: 0 8px; font-size: 14px; border-radius: 12px; }
+            .m-raise-sheet { gap: 12px; padding: 12px; }
+            .m-raise-sheet .raise-header { font-size: 16px; }
+            .m-raise-sheet .raise-input-wrap { height: 40px; }
+            .m-raise-sheet .raise-amount-input { font-size: 18px; width: 90px; }
+            .m-raise-sheet .qb-btn { font-size: 14px; min-height: 44px; }
+            .m-raise-sheet .custom-slider { margin-block: 9px; }
+            .m-hero-row { grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr); gap: 9px; }
+            .m-hero-cards {
+                min-width: 0;
+                min-height: 0;
+                height: var(--m-hero-height);
+                justify-content: center;
+                align-items: center;
+            }
+            .m-hero-cards .playing-card {
+                width: min(59%, calc(var(--m-hero-height) * 5 / 7));
+                max-width: none;
+                height: auto;
+                border-radius: clamp(13px, 4vw, 20px);
+                box-shadow: 0 6px 18px rgba(0,0,0,.34);
+            }
+            .m-hero-cards .card-2 { margin-left: -16%; }
+            .m-hero-cards .playing-card .c-corner {
+                top: 9px;
+                left: 10px;
+                font-size: clamp(30px, 9vw, 48px);
+                line-height: .92;
+                font-weight: 750;
+            }
+            .m-hero-cards .playing-card .c-suit-lg {
+                font-size: clamp(41px, 12.5vw, 72px);
+                margin-top: clamp(26px, 7vw, 36px);
+            }
+            .m-hero-card {
+                min-width: 0;
+                min-height: 0;
+                padding: 11px 6px;
+                gap: 5px;
+                border-radius: 19px;
+                background: rgba(13,25,19,.78);
+            }
+            .m-hero-label {
+                max-width: 100%;
+                font-size: 15px;
+                font-weight: 650;
+                color: var(--m-muted);
+                white-space: normal;
+                overflow-wrap: anywhere;
+                text-align: center;
+                line-height: 1.2;
+            }
+            .m-hero-avatar-wrap { margin-top: 0; }
+            .m-hero-avatar { font-size: clamp(40px, 12vw, 60px); }
+            .m-hero-chips {
+                max-width: 100%;
+                font-size: clamp(24px, 6.8vw, 35px);
+                font-weight: 800;
+                letter-spacing: -.035em;
+                color: var(--text);
+                overflow-wrap: anywhere;
+                text-align: center;
+            }
+            .m-hero-bet { font-size: 13px; }
+            .m-gesture-hint {
+                font-size: 11px;
+                line-height: 1.15;
+                white-space: normal;
+                bottom: -11px;
+                text-align: center;
+                padding: 0;
+            }
+            .m-spectator-card { padding: 12px; gap: 9px; }
+            .m-spectator-card .spec-title-wrap { font-size: 17px; }
+            .m-spectator-card .spec-badge, .m-spectator-card .spec-sub { font-size: 14px; }
+            .m-spectator-card .spec-btn { min-height: 44px; font-size: 15px; }
+            #m-context-row .btn { min-height: 44px; font-size: 15px; white-space: normal; }
+            #m-invite-card .invite-pill-label { font-size: 16px; }
+            #m-invite-card .invite-pill-code { font-size: 21px; }
+
+            /* Keep the same reading scale outside the table. */
+            #view-home { justify-content: flex-start; }
+            #view-home .offsuit-shell { margin-block: auto; gap: 18px; }
+            #view-home .offsuit-card-title { font-size: 27px; font-weight: 700; }
+            #view-home .offsuit-card-desc, #view-home .offsuit-tagline { font-size: 16px; color: #B6C0B8; }
+            #view-home .offsuit-card { border-radius: 22px; padding: 20px; }
+            #view-home .offsuit-pill, #view-home .offsuit-foot { font-size: 13px; }
+            #view-home .offsuit-enter-btn { font-size: 16px; }
+            #view-home .offsuit-mode-chip { font-size: 13px; }
+            #view-settings .setting-label { font-size: 16px; }
+            #view-settings .setting-group-title, #view-settings .setting-hint, #view-settings .setup-subtitle { font-size: 14px; }
+            #view-settings .setting-input, #view-settings .setup-submit-btn { font-size: 17px; }
+            #view-settings .preset-pill, #view-settings .seg-btn { font-size: 14px; min-height: 42px; white-space: normal; }
+            .drawer-header { font-size: 18px; }
+            .drawer-body .btn, .drawer-body .drawer-toggle-item { font-size: 15px; min-height: 44px; }
+            .drawer-body .log-item, .drawer-body .chat-msg, .drawer-body .panel-meta { font-size: 15px; }
+            .drawer-body input[type="text"], .drawer-body textarea { font-size: 16px; }
+            .ledger-table { font-size: 15px; }
+            .ledger-table th { font-size: 13px; letter-spacing: 0; }
+            .ledger-table th, .ledger-table td { padding: 9px 4px; }
+            .ledger-live-pot, .ledger-settle-note { font-size: 14px; }
+            .ledger-live-pot strong { font-size: 18px; }
+            .sd-stage-card, .sd-stage-card.is-wide { max-height: 75dvh; }
+            .sd-row-name, .sd-row-payout { font-size: 15px; }
+            .sd-row-hand-name, .sd-stage-foot-row { font-size: 14px; }
+            .sd-stage-foot .btn { min-height: 44px; font-size: 15px; }
+        }
+        @media (max-width: 389px) and (orientation: portrait) {
+            #view-game.is-mobile-portrait .game-header { padding-inline: 8px; gap: 4px; }
+            #view-game.is-mobile-portrait .header-group { gap: 3px; }
+            #view-game.is-mobile-portrait .game-header .chip-btn:not(.chip-btn-room) { width: 38px; flex-basis: 38px; }
+            #view-game.is-mobile-portrait #btn-room-copy { padding-inline: 7px; }
+            .m-act-btn { font-size: 15px; }
+            .m-wait-row { grid-template-columns: minmax(0,1fr) auto auto; }
+            .m-pre-pill { padding-inline: 6px; }
+        }
+        @media (max-width: 359px) and (orientation: portrait) {
+            #view-game.is-mobile-portrait .game-header { flex-wrap: wrap; }
+            #view-game.is-mobile-portrait .header-center { order: 3; flex-basis: 100%; justify-content: flex-start; }
+            #view-game.is-mobile-portrait .rules-pill { min-height: 28px; }
+            .m-wait-row { grid-template-columns: repeat(2, minmax(0,1fr)); }
+            .m-wait-txt { grid-column: 1 / -1; padding: 2px; }
+            .m-action-row { grid-template-columns: minmax(0,.75fr) minmax(0,1fr) minmax(0,1.1fr) 40px; gap: 4px; }
+            .m-btn-expand { width: 40px; }
+            .m-hero-cards .playing-card .c-corner { font-size: 29px; top: 7px; left: 7px; }
+        }
+        /* On short browser viewports use a swipeable opponent strip rather than
+           shrinking important type or hiding the community cards. */
+        @media (max-width: 679px) and (max-height: 730px) and (orientation: portrait) {
+            #view-game.is-mobile-portrait { --m-hero-height: clamp(120px, 23dvh, 168px); }
+            #view-game.is-mobile-portrait #mobile-arena { gap: 8px; padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+            .m-opponents.is-scrollable {
+                display: flex;
+                justify-content: flex-start;
+                max-width: 100%;
+                overflow-x: auto;
+                overflow-y: hidden;
+                scroll-snap-type: x proximity;
+                scrollbar-width: thin;
+                scrollbar-color: rgba(214,182,105,.35) transparent;
+                padding: 18px 2px 5px;
+                gap: 8px;
+            }
+            .m-opponents.is-scrollable::-webkit-scrollbar { display: block; height: 3px; }
+            .m-opponents.is-scrollable::-webkit-scrollbar-thumb { background: rgba(214,182,105,.35); border-radius: 6px; }
+            .m-opponents.is-scrollable .m-opp { flex: 0 0 74px; scroll-snap-align: start; }
+            .m-opponents.is-scrollable .m-opp-avatar-wrap { width: 46px; height: 46px; }
+            .m-center { gap: 7px; }
+            .m-bottom { gap: 8px; }
+            .m-hero-cards .playing-card .c-corner { top: 6px; left: 7px; font-size: clamp(25px, 7.5vw, 32px); }
+            .m-hero-cards .playing-card .c-suit-lg { font-size: clamp(33px, 10vw, 44px); margin-top: 21px; }
+            .m-hero-avatar { font-size: 37px; }
+            .m-hero-card { padding: 8px 5px; }
+        }
+        @media (max-width: 359px) and (max-height: 640px) and (orientation: portrait) {
+            #view-game.is-mobile-portrait { --m-hero-height: clamp(104px, 20dvh, 126px); }
+            #view-game.is-mobile-portrait .game-header { flex-wrap: nowrap; }
+            #view-game.is-mobile-portrait .header-center { order: initial; flex-basis: auto; justify-content: center; }
+            #view-game.is-mobile-portrait .game-header .chip-btn:not(.chip-btn-room) { width: 34px; flex-basis: 34px; }
+            #view-game.is-mobile-portrait #btn-room-copy { padding-inline: 5px; font-size: 12px; }
+            #view-game.is-mobile-portrait .header-group { gap: 3px; }
+        }
     </style>
 </head>
 <body>
@@ -14327,8 +14698,24 @@
                 opps.push(`<button type="button" class="m-opp" data-seat-action="bot" data-seat="${i}"><div class="m-opp-empty">+</div><div class="m-opp-name">${escapeHtml(t("status.addBotShort"))}</div></button>`);
             }
         }
+        const previousOpponentScroll = oppEl.scrollLeft;
+        const oldActiveSeat = oppEl.querySelector(".m-opp.active")?.dataset.seat;
         oppEl.innerHTML = opps.join("");
+        // Five comfortable columns, or balanced rows for six to ten players.
+        const columns = opps.length > 5 ? Math.ceil(opps.length / 2) : Math.max(1, opps.length);
+        oppEl.style.setProperty("--m-cols", String(columns));
         oppEl.classList.toggle("is-scrollable", opps.length > 5);
+        oppEl.scrollLeft = previousOpponentScroll;
+        const activeSeat = oppEl.querySelector(".m-opp.active");
+        if (activeSeat && activeSeat.dataset.seat !== oldActiveSeat &&
+            document.body.classList.contains("is-mobile-portrait") &&
+            oppEl.scrollWidth > oppEl.clientWidth) {
+            const strip = oppEl.getBoundingClientRect();
+            const seat = activeSeat.getBoundingClientRect();
+            if (seat.left < strip.left || seat.right > strip.right) {
+                oppEl.scrollLeft += seat.left - strip.left - (strip.width - seat.width) / 2;
+            }
+        }
 
         // 2. 中央大号公共牌 + 烧牌 + 底池
         const boardCards = g.board || [];
