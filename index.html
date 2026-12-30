@@ -7328,7 +7328,133 @@
         .time-bank-count { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
         #m-time-bank .time-bank-btn { width: 100%; min-height: 44px; font-size: 16px; padding: 8px 14px; border-radius: 14px; }
         #m-time-bank .time-bank-count { font-size: 14px; }
-</style>
+        /* Mobile type system — do not let the desktop sizing or compact-screen
+           rules reduce the most important table information. */
+        #view-game.is-mobile-portrait {
+            --m-type-label: 16px;
+            --m-type-number: clamp(18px, 4.9vw, 23px);
+            --m-type-action: clamp(17px, 4.6vw, 20px);
+            --m-type-secondary: 15px;
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+        #view-game.is-mobile-portrait .m-opp-name {
+            font-size: var(--m-type-label);
+            font-weight: 650;
+            line-height: 1.25;
+            letter-spacing: 0;
+        }
+        #view-game.is-mobile-portrait .m-opp-chips {
+            font-size: var(--m-type-number);
+            font-weight: 750;
+            letter-spacing: -.015em;
+            line-height: 1.12;
+        }
+        #view-game.is-mobile-portrait .m-opp-bet,
+        #view-game.is-mobile-portrait .m-opp-status,
+        #view-game.is-mobile-portrait .m-opp-empty.pick,
+        #view-game.is-mobile-portrait .m-hero-bet {
+            font-size: var(--m-type-secondary);
+        }
+        #view-game.is-mobile-portrait .m-opp-ptr {
+            font-size: 16px;
+            line-height: 1.15;
+            font-weight: 750;
+            top: -22px;
+        }
+        #view-game.is-mobile-portrait .m-opponents { padding-top: 24px; }
+        #view-game.is-mobile-portrait .m-center .live-status-line {
+            font-size: 16px;
+            line-height: 1.3;
+            font-weight: 600;
+            min-width: 0;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+        #view-game.is-mobile-portrait .m-pot-lbl,
+        #view-game.is-mobile-portrait .m-burn-lbl { font-size: 16px; }
+        #view-game.is-mobile-portrait .m-pot-val {
+            font-size: clamp(31px, 8.4vw, 42px);
+            font-weight: 800;
+        }
+        #view-game.is-mobile-portrait .m-hero-label {
+            font-size: clamp(17px, 4.5vw, 20px);
+            line-height: 1.2;
+        }
+        #view-game.is-mobile-portrait .m-hero-chips {
+            font-size: clamp(28px, 8vw, 40px);
+            letter-spacing: -.02em;
+            line-height: 1.1;
+        }
+        #view-game.is-mobile-portrait .m-act-btn {
+            font-size: var(--m-type-action);
+            font-weight: 700;
+            min-height: 54px;
+            line-height: 1.2;
+            min-width: 0;
+            padding-inline: 4px;
+            text-align: center;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+        #view-game.is-mobile-portrait .m-btn-expand { min-height: 54px; }
+        #view-game.is-mobile-portrait .m-wait-row {
+            grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, .8fr);
+            align-items: stretch;
+        }
+        #view-game.is-mobile-portrait .m-wait-txt {
+            align-self: center;
+            font-size: 16px;
+            line-height: 1.3;
+        }
+        #view-game.is-mobile-portrait .m-pre-pill {
+            min-width: 0;
+            height: auto;
+            min-height: 44px;
+            padding: 7px 5px;
+            font-size: 16px;
+            line-height: 1.2;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+        #view-game.is-mobile-portrait .m-raise-sheet .raise-header { font-size: 17px; }
+        #view-game.is-mobile-portrait .m-raise-sheet .raise-amount-input { font-size: 20px; }
+        #view-game.is-mobile-portrait .m-raise-sheet .qb-btn { font-size: 15px; min-width: 0; white-space: normal; }
+        #view-game.is-mobile-portrait #m-time-bank .time-bank-btn { min-height: 46px; font-size: 17px; }
+        #view-game.is-mobile-portrait #m-time-bank .time-bank-count { font-size: 15px; }
+        #view-game.is-mobile-portrait #m-context-row .btn { font-size: 17px; }
+        #view-game.is-mobile-portrait .m-spectator-card .spec-sub,
+        #view-game.is-mobile-portrait .m-spectator-card .spec-btn { font-size: 16px; }
+        #view-game.is-mobile-portrait #btn-room-copy { font-size: 14px; }
+        #view-game.is-mobile-portrait .rules-pill { font-size: 13px; }
+        #view-game.is-mobile-portrait .m-gesture-hint { font-size: 13px; }
+        @media (max-width: 389px) {
+            #view-game.is-mobile-portrait .m-opponents.is-scrollable .m-opp { flex-basis: 80px; }
+            /* Let waiting text take a full row instead of shrinking labels. */
+            #view-game.is-mobile-portrait .m-wait-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            #view-game.is-mobile-portrait .m-wait-txt { grid-column: 1 / -1; padding: 3px 2px 0; }
+        }
+        @media (max-width: 679px) and (orientation: portrait) {
+            html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+            #view-home .offsuit-card-title { font-size: clamp(28px, 7.6vw, 34px); }
+            #view-home .offsuit-card-desc, #view-home .offsuit-tagline,
+            #view-home .offsuit-enter-btn { font-size: 17px; }
+            #view-home .offsuit-pill, #view-home .offsuit-foot,
+            #view-home .offsuit-mode-chip { font-size: 15px; }
+            #view-settings .setting-label, #view-settings .setting-input,
+            #view-settings .setup-submit-btn { font-size: 18px; }
+            #view-settings .setting-group-title, #view-settings .setting-hint,
+            #view-settings .setup-subtitle { font-size: 16px; }
+            #view-settings .preset-pill, #view-settings .seg-btn { font-size: 16px; }
+            .drawer-header { font-size: 20px; }
+            .drawer-body .btn, .drawer-body .drawer-toggle-item,
+            .drawer-body .log-item, .drawer-body .chat-msg,
+            .drawer-body .panel-meta { font-size: 16px; }
+            .drawer-body input[type="text"], .drawer-body textarea { font-size: 17px; }
+            .ledger-table { font-size: 16px; }
+            .ledger-table th { font-size: 14px; }
+        }
+    </style>
 </head>
 <body>
 
