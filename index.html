@@ -3498,6 +3498,141 @@
             flex-shrink: 0;
         }
 
+        /* Master Volume Button, Popover & Chat Drawer Slider */
+        #btn-volume-top {
+            padding: 0 9px;
+            min-width: 34px;
+            gap: 0;
+        }
+        #btn-volume-top.is-muted {
+            color: var(--text-dim);
+            border-color: rgba(236, 231, 219, 0.14);
+        }
+        #btn-volume-top svg,
+        .vol-mute-btn svg {
+            width: 17px;
+            height: 17px;
+            display: block;
+            flex-shrink: 0;
+        }
+        .volume-popover {
+            position: fixed;
+            z-index: 210;
+            width: 232px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(16, 28, 21, 0.96);
+            border: 1px solid rgba(214, 182, 105, 0.42);
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(214, 182, 105, 0.16);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            animation: sdStageIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .volume-popover.hidden { display: none !important; }
+        .vol-pop-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .vol-pop-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .vol-pct {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--brass);
+            font-variant-numeric: tabular-nums;
+            min-width: 36px;
+            text-align: right;
+            white-space: nowrap;
+        }
+        .vol-pct.is-muted { color: var(--text-dim); }
+        .vol-mute-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            border: 1px solid rgba(236, 231, 219, 0.14);
+            background: rgba(236, 231, 219, 0.05);
+            color: var(--brass);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+        }
+        .vol-mute-btn:hover { border-color: rgba(214, 182, 105, 0.48); background: rgba(214, 182, 105, 0.12); }
+        .vol-mute-btn.is-muted { color: var(--text-dim); }
+        .vol-slider-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .vol-range {
+            -webkit-appearance: none;
+            appearance: none;
+            flex: 1;
+            min-width: 0;
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--brass) 0%, var(--brass) var(--vol-fill, 85%), rgba(236, 231, 219, 0.18) var(--vol-fill, 85%), rgba(236, 231, 219, 0.18) 100%);
+            outline: none;
+            cursor: pointer;
+        }
+        .vol-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #f4efe3;
+            border: 2px solid var(--brass);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+        }
+        .vol-range::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #f4efe3;
+            border: 2px solid var(--brass);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+        }
+        .drawer-volume-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 8px 0 10px;
+            border-bottom: 1px solid rgba(236, 231, 219, 0.08);
+            margin-bottom: 8px;
+        }
+        .drawer-volume-row .vol-mute-btn {
+            width: 28px;
+            height: 28px;
+        }
+        .drawer-volume-row .vol-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+        @media (max-width: 680px) {
+            #btn-volume-top {
+                min-width: 30px;
+                padding: 0 6px;
+            }
+            #btn-volume-top svg { width: 15px; height: 15px; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .fx-ripple, .danmaku-inner { animation: none !important; }
         }
@@ -6478,6 +6613,17 @@
     <div id="standup-vignette" class="hidden" aria-hidden="true"></div>
     <div id="standup-wait-banner" class="standup-wait-banner hidden" role="status" aria-live="polite"></div>
     <div id="fx-layer" aria-hidden="true"></div>
+    <div id="volume-popover" class="volume-popover hidden" role="dialog" aria-label="音量">
+        <div class="vol-pop-head">
+            <span class="vol-pop-title" data-i18n="audio.volume">音量</span>
+            <span id="vol-pop-pct" class="vol-pct">85%</span>
+        </div>
+        <div class="vol-slider-row">
+            <button type="button" class="vol-mute-btn" id="vol-pop-mute-btn" onclick="toggleMasterMute()" data-i18n-title="audio.mute" title="静音" aria-label="静音"></button>
+            <input type="range" class="vol-range" id="vol-pop-slider" min="0" max="100" step="5" value="85" oninput="setMasterVolume(this.value)" onchange="previewMasterVolume()" aria-label="音量">
+        </div>
+    </div>
+
     <div id="showdown-stage" class="showdown-stage hidden" role="status" aria-live="polite"></div>
 
     <!-- ========================= 首页 ========================= -->
@@ -6709,6 +6855,9 @@
                 <button class="chip-btn hidden" id="btn-chat-top" onclick="openDrawer('chat-drawer')" data-i18n-title="game.chat" title="聊天">
                     <span class="btn-ico">💬</span><span class="btn-lbl-desktop" data-i18n="game.chat">聊天</span>
                     <span id="chat-unread-dot" class="unread-dot hidden"></span>
+                </button>
+                <button class="chip-btn" id="btn-volume-top" type="button" onclick="toggleVolumePopover(event)" data-i18n-title="audio.volume" title="音量" aria-label="音量" aria-expanded="false" aria-controls="volume-popover">
+                    <span id="btn-volume-icon" aria-hidden="true"></span>
                 </button>
                 <select class="lang-select lang-select-header" data-lang-switch onchange="setLang(this.value)" aria-label="Language"><option value="zh">中文</option><option value="en">EN</option><option value="ja">日本語</option><option value="fr">FR</option></select>
                 <button class="chip-btn hidden" id="btn-fullscreen-top" onclick="toggleFullScreen()" data-i18n-title="game.fullscreen" title="全屏切换">
@@ -7004,6 +7153,12 @@
                         <span class="switch-track"></span>
                     </label>
                 </div>
+            </div>
+            <div class="drawer-volume-row">
+                <button type="button" class="vol-mute-btn" id="vol-drawer-mute-btn" onclick="toggleMasterMute()" data-i18n-title="audio.mute" title="静音" aria-label="静音"></button>
+                <span class="vol-label" data-i18n="audio.volume">音量</span>
+                <input type="range" class="vol-range" id="vol-drawer-slider" min="0" max="100" step="5" value="85" oninput="setMasterVolume(this.value)" onchange="previewMasterVolume()" aria-label="音量">
+                <span id="vol-drawer-pct" class="vol-pct">85%</span>
             </div>
             <div id="chat-list" class="chat-list scrollable"></div>
 
@@ -7626,6 +7781,9 @@
             "chat.sfx": "音效",
             "chat.haptic": "震动",
             "chat.ambient": "环境音",
+            "audio.volume": "音量",
+            "audio.mute": "静音",
+            "audio.unmute": "取消静音",
             "fx.checkKnock": "过牌",
             "fx.peekHint": "轻触翻牌/看牌 · 双击放大",
             "sdStage.title": "摊牌决胜",
@@ -7942,6 +8100,9 @@
             "chat.sfx": "SFX",
             "chat.haptic": "Haptics",
             "chat.ambient": "Ambience",
+            "audio.volume": "Volume",
+            "audio.mute": "Mute",
+            "audio.unmute": "Unmute",
             "fx.checkKnock": "CHECK",
             "fx.peekHint": "Tap to flip/peek · Double-tap to zoom",
             "sdStage.title": "Showdown",
@@ -8258,6 +8419,9 @@
             "chat.sfx": "効果音",
             "chat.haptic": "振動",
             "chat.ambient": "環境音",
+            "audio.volume": "音量",
+            "audio.mute": "ミュート",
+            "audio.unmute": "ミュート解除",
             "fx.checkKnock": "チェック",
             "fx.peekHint": "タップで裏返す/確認・ダブルタップで拡大",
             "sdStage.title": "ショーダウン",
@@ -8574,6 +8738,9 @@
             "chat.sfx": "Sons",
             "chat.haptic": "Vibrations",
             "chat.ambient": "Ambiance",
+            "audio.volume": "Volume",
+            "audio.mute": "Muet",
+            "audio.unmute": "Activer le son",
             "fx.checkKnock": "PAROLE",
             "fx.peekHint": "Touchez pour retourner · Double tap pour zoomer",
             "sdStage.title": "Abattage",
@@ -8873,6 +9040,7 @@
         currentLang = lang;
         try { localStorage.setItem("cb_poker_lang", lang); } catch (e) {}
         applyI18n();
+        if (typeof syncVolumeUI === "function") syncVolumeUI();
     }
 
 
@@ -9722,6 +9890,19 @@
             return v === null ? true : v === "1";
         } catch (e) { return true; }
     })();
+    let masterVolume = (() => {
+        try {
+            const v = localStorage.getItem("cb_poker_volume");
+            if (v === null) return 85;
+            const n = parseInt(v, 10);
+            return Number.isFinite(n) ? Math.max(0, Math.min(100, n)) : 85;
+        } catch (e) { return 85; }
+    })();
+    let isMasterMuted = (() => {
+        try { return localStorage.getItem("cb_poker_muted") === "1"; } catch (e) { return false; }
+    })();
+    let lastNonZeroVolume = masterVolume > 0 ? masterVolume : 85;
+    let sfxMasterGain = null;
     let ambientGainNode = null;
     let ambientSrcNode = null;
     let lastLocalSfxAt = { check: 0, fold: 0, allin: 0, chip: 0, flip: 0, deal: 0, shuffle: 0, turn: 0, showdown: 0 };
@@ -9741,6 +9922,12 @@
         }
         if (sfxCtx.state === "suspended") {
             sfxCtx.resume().catch(() => {});
+        }
+        if (!sfxMasterGain && sfxCtx) {
+            sfxMasterGain = sfxCtx.createGain();
+            const initGain = isMasterMuted ? 0 : (masterVolume / 100);
+            sfxMasterGain.gain.setValueAtTime(initGain, sfxCtx.currentTime);
+            sfxMasterGain.connect(sfxCtx.destination);
         }
         if (!sfxNoiseBuf && sfxCtx) {
             const len = Math.floor(sfxCtx.sampleRate * 0.4);
@@ -9793,7 +9980,7 @@
                 const ag = ctx.createGain();
                 ag.gain.setValueAtTime(0.0001, ctx.currentTime);
 
-                ns.connect(hp).connect(lp).connect(ag).connect(ctx.destination);
+                ns.connect(hp).connect(lp).connect(ag).connect(getAudioOut(ctx));
                 ns.start();
                 ambientSrcNode = ns;
                 ambientGainNode = ag;
@@ -9806,6 +9993,127 @@
         } catch (e) {}
     }
 
+    function getAudioOut(ctx) {
+        return sfxMasterGain || ctx.destination;
+    }
+
+    function speakerSvgForLevel(eff) {
+        const base = '<path d="M11 5L6 9H3v6h3l5 4V5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/>';
+        if (eff <= 0) {
+            return `<svg viewBox="0 0 24 24" fill="none">${base}<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+        }
+        if (eff <= 50) {
+            return `<svg viewBox="0 0 24 24" fill="none">${base}<path d="M15.5 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+        }
+        return `<svg viewBox="0 0 24 24" fill="none">${base}<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+    }
+
+    function applyMasterGain() {
+        if (!sfxMasterGain || !sfxCtx) return;
+        try {
+            const eff = isMasterMuted ? 0 : (masterVolume / 100);
+            const tNow = sfxCtx.currentTime;
+            sfxMasterGain.gain.cancelScheduledValues(tNow);
+            sfxMasterGain.gain.setTargetAtTime(eff, tNow, 0.025);
+        } catch (e) {}
+    }
+
+    function syncVolumeUI() {
+        const eff = isMasterMuted ? 0 : masterVolume;
+        const svg = speakerSvgForLevel(eff);
+        const topBtn = document.getElementById("btn-volume-top");
+        const topIcon = document.getElementById("btn-volume-icon");
+        if (topIcon) topIcon.innerHTML = svg;
+        if (topBtn) topBtn.classList.toggle("is-muted", eff <= 0);
+        const muteTitle = typeof t === "function" ? t(eff <= 0 ? "audio.unmute" : "audio.mute") : (eff <= 0 ? "Unmute" : "Mute");
+        ["vol-pop-mute-btn", "vol-drawer-mute-btn"].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.innerHTML = svg;
+            el.classList.toggle("is-muted", eff <= 0);
+            el.title = muteTitle;
+            el.setAttribute("aria-label", muteTitle);
+        });
+        const label = eff <= 0 ? (typeof t === "function" ? t("audio.mute") : "Mute") : `${eff}%`;
+        ["vol-pop-pct", "vol-drawer-pct"].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = label;
+            el.classList.toggle("is-muted", eff <= 0);
+        });
+        ["vol-pop-slider", "vol-drawer-slider"].forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.value = String(eff);
+            el.style.setProperty("--vol-fill", `${eff}%`);
+        });
+    }
+
+    function setMasterVolume(val) {
+        const n = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+        masterVolume = n;
+        if (n > 0) {
+            isMasterMuted = false;
+            lastNonZeroVolume = n;
+        } else {
+            isMasterMuted = true;
+        }
+        try {
+            localStorage.setItem("cb_poker_volume", String(masterVolume));
+            localStorage.setItem("cb_poker_muted", isMasterMuted ? "1" : "0");
+        } catch (e) {}
+        applyMasterGain();
+        syncVolumeUI();
+    }
+
+    function previewMasterVolume() {
+        if (!isMasterMuted && masterVolume > 0 && sfxEnabled) {
+            playPokerSfx("turn", true);
+        }
+    }
+
+    function toggleMasterMute() {
+        if (isMasterMuted || masterVolume <= 0) {
+            isMasterMuted = false;
+            if (masterVolume <= 0) masterVolume = lastNonZeroVolume > 0 ? lastNonZeroVolume : 85;
+        } else {
+            lastNonZeroVolume = masterVolume;
+            isMasterMuted = true;
+        }
+        try {
+            localStorage.setItem("cb_poker_volume", String(masterVolume));
+            localStorage.setItem("cb_poker_muted", isMasterMuted ? "1" : "0");
+        } catch (e) {}
+        applyMasterGain();
+        syncVolumeUI();
+        if (!isMasterMuted && sfxEnabled) playPokerSfx("turn", true);
+    }
+
+    function closeVolumePopover() {
+        const pop = document.getElementById("volume-popover");
+        const btn = document.getElementById("btn-volume-top");
+        if (pop) pop.classList.add("hidden");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+    }
+
+    function toggleVolumePopover(ev) {
+        if (ev) ev.stopPropagation();
+        const pop = document.getElementById("volume-popover");
+        const btn = document.getElementById("btn-volume-top");
+        if (!pop || !btn) return;
+        const willOpen = pop.classList.contains("hidden");
+        if (!willOpen) { closeVolumePopover(); return; }
+        syncVolumeUI();
+        pop.classList.remove("hidden");
+        btn.setAttribute("aria-expanded", "true");
+        const br = btn.getBoundingClientRect();
+        const pw = pop.offsetWidth || 232;
+        const left = Math.max(10, Math.min(window.innerWidth - pw - 10, br.right - pw));
+        const top = Math.min(window.innerHeight - 130, br.bottom + 8);
+        pop.style.left = `${left}px`;
+        pop.style.top = `${top}px`;
+    }
+
     function initSfxControls() {
         const elSfx = document.getElementById("toggle-sfx");
         const elHap = document.getElementById("toggle-haptic");
@@ -9813,6 +10121,7 @@
         if (elSfx) elSfx.checked = sfxEnabled;
         if (elHap) elHap.checked = hapticEnabled;
         if (elAmb) elAmb.checked = ambientEnabled;
+        syncVolumeUI();
         const unlock = () => {
             if (sfxEnabled || ambientEnabled) getSfxContext();
             if (ambientEnabled) syncAmbientLoop();
@@ -9855,7 +10164,7 @@
         g.gain.setValueAtTime(0.0001, t0);
         g.gain.linearRampToValueAtTime(vol, t0 + 0.004);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.072);
-        osc.connect(g).connect(ctx.destination);
+        osc.connect(g).connect(getAudioOut(ctx));
         osc.start(t0);
         osc.stop(t0 + 0.08);
 
@@ -9870,7 +10179,7 @@
             ng.gain.setValueAtTime(0.0001, t0);
             ng.gain.linearRampToValueAtTime(vol * 0.55, t0 + 0.003);
             ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.032);
-            ns.connect(bp).connect(ng).connect(ctx.destination);
+            ns.connect(bp).connect(ng).connect(getAudioOut(ctx));
             ns.start(t0);
             ns.stop(t0 + 0.04);
         }
@@ -9888,7 +10197,7 @@
             ng.gain.setValueAtTime(0.0001, t0);
             ng.gain.linearRampToValueAtTime(vol, t0 + 0.002);
             ng.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.028);
-            ns.connect(bp).connect(ng).connect(ctx.destination);
+            ns.connect(bp).connect(ng).connect(getAudioOut(ctx));
             ns.start(t0);
             ns.stop(t0 + 0.035);
         }
@@ -9900,7 +10209,7 @@
         pg.gain.setValueAtTime(0.0001, t0);
         pg.gain.linearRampToValueAtTime(vol * 0.25, t0 + 0.002);
         pg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.025);
-        ping.connect(pg).connect(ctx.destination);
+        ping.connect(pg).connect(getAudioOut(ctx));
         ping.start(t0);
         ping.stop(t0 + 0.03);
     }
@@ -9937,7 +10246,7 @@
                     g.gain.setValueAtTime(0.0001, t0);
                     g.gain.linearRampToValueAtTime(0.24, t0 + 0.018);
                     g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
-                    ns.connect(bp).connect(g).connect(ctx.destination);
+                    ns.connect(bp).connect(g).connect(getAudioOut(ctx));
                     ns.start(t0);
                     ns.stop(t0 + 0.19);
                 }
@@ -9961,7 +10270,7 @@
                 sg.gain.setValueAtTime(0.0001, t0 + 0.14);
                 sg.gain.linearRampToValueAtTime(0.24, t0 + 0.158);
                 sg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.48);
-                sub.connect(sg).connect(ctx.destination);
+                sub.connect(sg).connect(getAudioOut(ctx));
                 sub.start(t0 + 0.14);
                 sub.stop(t0 + 0.50);
 
@@ -9974,7 +10283,7 @@
                 cg.gain.setValueAtTime(0.0001, t0 + 0.14);
                 cg.gain.linearRampToValueAtTime(0.10, t0 + 0.21);
                 cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.90);
-                lp.connect(cg).connect(ctx.destination);
+                lp.connect(cg).connect(getAudioOut(ctx));
                 [110, 164.81, 220].forEach(hz => {
                     const o = ctx.createOscillator();
                     o.type = "sawtooth";
@@ -9993,7 +10302,7 @@
                 ag.gain.setValueAtTime(0.0001, t0);
                 ag.gain.linearRampToValueAtTime(0.18, t0 + 0.03);
                 ag.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.62);
-                lp.connect(ag).connect(ctx.destination);
+                lp.connect(ag).connect(getAudioOut(ctx));
                 [196, 130.81].forEach((hz, idx) => {
                     const o = ctx.createOscillator();
                     o.type = "triangle";
@@ -10017,7 +10326,7 @@
                     g.gain.setValueAtTime(0.0001, ts);
                     g.gain.linearRampToValueAtTime(i === 0 ? 0.14 : 0.12, ts + 0.008);
                     g.gain.exponentialRampToValueAtTime(0.0001, ts + 0.22);
-                    o.connect(g).connect(ctx.destination);
+                    o.connect(g).connect(getAudioOut(ctx));
                     o.start(ts);
                     o.stop(ts + 0.24);
                 });
@@ -10036,7 +10345,7 @@
                     g.gain.setValueAtTime(0.0001, t0);
                     g.gain.linearRampToValueAtTime(0.16, t0 + 0.009);
                     g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.082);
-                    ns.connect(bp).connect(g).connect(ctx.destination);
+                    ns.connect(bp).connect(g).connect(getAudioOut(ctx));
                     ns.start(t0);
                     ns.stop(t0 + 0.09);
                 }
@@ -10054,7 +10363,7 @@
                     g.gain.setValueAtTime(0.0001, t0);
                     g.gain.linearRampToValueAtTime(0.19, t0 + 0.011);
                     g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.095);
-                    ns.connect(bp).connect(g).connect(ctx.destination);
+                    ns.connect(bp).connect(g).connect(getAudioOut(ctx));
                     ns.start(t0);
                     ns.stop(t0 + 0.11);
                 }
@@ -10066,7 +10375,7 @@
                 sg.gain.setValueAtTime(0.0001, t0 + 0.018);
                 sg.gain.linearRampToValueAtTime(0.09, t0 + 0.024);
                 sg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.07);
-                snap.connect(sg).connect(ctx.destination);
+                snap.connect(sg).connect(getAudioOut(ctx));
                 snap.start(t0 + 0.018);
                 snap.stop(t0 + 0.075);
             } else if (kind === "shuffle") {
@@ -10084,7 +10393,7 @@
                         g.gain.setValueAtTime(0.0001, ts);
                         g.gain.linearRampToValueAtTime(0.11 + (i % 3) * 0.02, ts + 0.004);
                         g.gain.exponentialRampToValueAtTime(0.0001, ts + 0.026);
-                        ns.connect(bp).connect(g).connect(ctx.destination);
+                        ns.connect(bp).connect(g).connect(getAudioOut(ctx));
                         ns.start(ts);
                         ns.stop(ts + 0.03);
                     }
@@ -10109,7 +10418,7 @@
                     g.gain.setValueAtTime(0.0001, ts);
                     g.gain.linearRampToValueAtTime(i === 0 ? 0.095 : 0.075, ts + 0.015);
                     g.gain.exponentialRampToValueAtTime(0.0001, ts + 0.32);
-                    o.connect(g).connect(ctx.destination);
+                    o.connect(g).connect(getAudioOut(ctx));
                     o.start(ts);
                     o.stop(ts + 0.35);
                 });
@@ -10124,7 +10433,7 @@
                 cg.gain.setValueAtTime(0.0001, t0 + 0.05);
                 cg.gain.linearRampToValueAtTime(0.085, t0 + 0.12);
                 cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.0);
-                lp.connect(cg).connect(ctx.destination);
+                lp.connect(cg).connect(getAudioOut(ctx));
                 [220, 277.18, 329.63, 440].forEach(hz => {
                     const o = ctx.createOscillator();
                     o.type = "triangle";
@@ -10169,9 +10478,9 @@
             flt.type = "lowpass";
             flt.frequency.setValueAtTime(lp, t0);
             flt.Q.setValueAtTime(q, t0);
-            osc.connect(flt).connect(g).connect(ctx.destination);
+            osc.connect(flt).connect(g).connect(getAudioOut(ctx));
         } else {
-            osc.connect(g).connect(ctx.destination);
+            osc.connect(g).connect(getAudioOut(ctx));
         }
         osc.start(t0);
         osc.stop(t0 + dur + 0.03);
@@ -10190,7 +10499,7 @@
         g.gain.setValueAtTime(0.0001, t0);
         g.gain.linearRampToValueAtTime(Math.max(0.0002, vol), t0 + Math.min(attack, dur * 0.4));
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-        ns.connect(bp).connect(g).connect(ctx.destination);
+        ns.connect(bp).connect(g).connect(getAudioOut(ctx));
         ns.start(t0);
         ns.stop(t0 + dur + 0.03);
     }
@@ -10790,6 +11099,7 @@
         target.classList.add("open");
         document.getElementById("drawer-backdrop").classList.remove("hidden");
         if (drawerId === "chat-drawer") {
+            if (typeof syncVolumeUI === "function") syncVolumeUI();
             document.getElementById("chat-unread-dot").classList.add("hidden");
             const cl = document.getElementById("chat-list");
             if (cl) cl.scrollTop = cl.scrollHeight;
@@ -13537,6 +13847,7 @@
             closeEmojiPopover();
             closeAllDrawers();
             closeStandupPopover();
+            closeVolumePopover();
         }
     });
 
@@ -13577,6 +13888,12 @@
     window.addEventListener("load", () => {
         initMicroInteractions();
         initSfxControls();
+        document.addEventListener("pointerdown", (e) => {
+            const pop = document.getElementById("volume-popover");
+            if (pop && !pop.classList.contains("hidden") && !e.target.closest("#volume-popover") && !e.target.closest("#btn-volume-top")) {
+                closeVolumePopover();
+            }
+        }, { passive: true });
         syncSetupPresets();
         toggleTwoSeven('set');
         initMobileGestures();
