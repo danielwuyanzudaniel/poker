@@ -7108,7 +7108,7 @@
         <div class="drawer-body scrollable meme-drawer-body">
             <div class="meme-section-head">
                 <span data-i18n="meme.sectionStickers">梗图弹幕 · 9</span>
-                <span class="meme-section-hint" data-i18n="meme.tapHint">点击飘屏 · ♪ 配乐</span>
+                <span class="meme-section-hint" data-i18n="meme.tapHint">点击飘屏 · ♪ 萌宠音</span>
             </div>
             <div id="meme-drawer-grid" class="meme-picker-grid"></div>
             <div class="meme-section-head" style="margin-top:4px;">
@@ -7720,7 +7720,7 @@
             "meme.drawerTitle": "弹幕表情包",
             "meme.sectionStickers": "梗图弹幕 · 9",
             "meme.sectionEmojis": "常用表情 · 12",
-            "meme.tapHint": "点击飘屏 · ♪ 配乐",
+            "meme.tapHint": "点击飘屏 · ♪ 萌宠音",
             "meme.tabStickers": "表情包",
             "meme.tabEmojis": "小表情",
             "chat.emojiBtn": "表情与梗图",
@@ -8039,7 +8039,7 @@
             "meme.drawerTitle": "Stickers & Memes",
             "meme.sectionStickers": "Meme Stickers · 9",
             "meme.sectionEmojis": "Quick Emojis · 12",
-            "meme.tapHint": "Tap to launch · ♪ SFX",
+            "meme.tapHint": "Tap · ♪ Animal SFX",
             "meme.tabStickers": "Memes",
             "meme.tabEmojis": "Emojis",
             "chat.emojiBtn": "Emoji & Memes",
@@ -8358,7 +8358,7 @@
             "meme.drawerTitle": "ミーム弾幕",
             "meme.sectionStickers": "ミーム・9枚",
             "meme.sectionEmojis": "絵文字・12個",
-            "meme.tapHint": "タップ送信 · ♪ 音",
+            "meme.tapHint": "タップ · ♪ 動物音",
             "meme.tabStickers": "ミーム",
             "meme.tabEmojis": "絵文字",
             "chat.emojiBtn": "絵文字・ミーム",
@@ -8677,7 +8677,7 @@
             "meme.drawerTitle": "Stickers & Mèmes",
             "meme.sectionStickers": "Stickers mèmes · 9",
             "meme.sectionEmojis": "Émojis · 12",
-            "meme.tapHint": "Touchez · ♪ Son",
+            "meme.tapHint": "Touchez · ♪ Cri",
             "meme.tabStickers": "Mèmes",
             "meme.tabEmojis": "Émojis",
             "chat.emojiBtn": "Émojis & Mèmes",
@@ -10446,7 +10446,7 @@
         } catch (e) {}
     }
 
-    // 表情包 (9款) 与 快捷小表情 (12款) 专属 Web Audio 配乐引擎（零外部文件，跟随 #toggle-sfx 开关）
+    // 表情包 (9款) 与 快捷小表情 (12款) 情感化动物配音引擎（Formant 合成，零外部文件，统一走 sfxMasterGain）
     const lastLocalMemeSfxAt = {};
     const lastLocalEmojiSfxAt = {};
     let lastEmojiSfxGlobalAt = 0;
@@ -10455,14 +10455,10 @@
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = type;
-        const safeF0 = Math.max(24, f0);
-        osc.frequency.setValueAtTime(safeF0, t0);
-        if (f1 !== null) {
-            osc.frequency.exponentialRampToValueAtTime(Math.max(24, f1), t0 + Math.max(0.012, dur * 0.92));
-        }
-        let vib = null;
+        osc.frequency.setValueAtTime(Math.max(24, f0), t0);
+        if (f1 !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(24, f1), t0 + Math.max(0.012, dur * 0.92));
         if (vibHz > 0 && vibDepth > 0) {
-            vib = ctx.createOscillator();
+            const vib = ctx.createOscillator();
             const vg = ctx.createGain();
             vib.frequency.setValueAtTime(vibHz, t0);
             vg.gain.setValueAtTime(vibDepth, t0);
@@ -10504,6 +10500,99 @@
         ns.stop(t0 + dur + 0.03);
     }
 
+    // Multi-point expressive animal voice synthesizer (vocal-tract formant + pitch contour + flutter/tremor + breath)
+    function playAnimalVoice(ctx, t0, {
+        type = "sawtooth",
+        curve = [[0, 440], [1, 380]],
+        dur = 0.24,
+        vol = 0.11,
+        attack = 0.02,
+        fmt0 = 1200,
+        fmt1 = null,
+        q = 3.2,
+        filterType = "bandpass",
+        vibHz = 0,
+        vibDepth = 0,
+        amHz = 0,
+        amDepth = 0,
+        breathVol = 0,
+        breathF0 = null
+    } = {}) {
+        const osc = ctx.createOscillator();
+        osc.type = type;
+        const firstHz = Math.max(24, curve[0][1]);
+        osc.frequency.setValueAtTime(firstHz, t0);
+        for (let i = 1; i < curve.length; i++) {
+            const [frac, hz] = curve[i];
+            osc.frequency.exponentialRampToValueAtTime(Math.max(24, hz), t0 + Math.max(0.01, frac * dur));
+        }
+        if (vibHz > 0 && vibDepth > 0) {
+            const vib = ctx.createOscillator();
+            const vg = ctx.createGain();
+            vib.frequency.setValueAtTime(vibHz, t0);
+            vg.gain.setValueAtTime(vibDepth, t0);
+            vib.connect(vg).connect(osc.frequency);
+            vib.start(t0);
+            vib.stop(t0 + dur + 0.04);
+        }
+        const flt = ctx.createBiquadFilter();
+        flt.type = filterType;
+        flt.frequency.setValueAtTime(Math.max(60, fmt0), t0);
+        if (fmt1 !== null) flt.frequency.exponentialRampToValueAtTime(Math.max(60, fmt1), t0 + Math.max(0.015, dur * 0.94));
+        flt.Q.setValueAtTime(q, t0);
+
+        const env = ctx.createGain();
+        env.gain.setValueAtTime(0.0001, t0);
+        env.gain.linearRampToValueAtTime(Math.max(0.0002, vol), t0 + Math.min(attack, dur * 0.35));
+        env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+        if (amHz > 0 && amDepth > 0) {
+            const amGain = ctx.createGain();
+            amGain.gain.setValueAtTime(1 - amDepth * 0.5, t0);
+            const lfo = ctx.createOscillator();
+            const lfoG = ctx.createGain();
+            lfo.frequency.setValueAtTime(amHz, t0);
+            lfoG.gain.setValueAtTime(amDepth * 0.5, t0);
+            lfo.connect(lfoG).connect(amGain.gain);
+            osc.connect(flt).connect(amGain).connect(env).connect(getAudioOut(ctx));
+            lfo.start(t0);
+            lfo.stop(t0 + dur + 0.04);
+        } else {
+            osc.connect(flt).connect(env).connect(getAudioOut(ctx));
+        }
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.04);
+
+        if (breathVol > 0 && sfxNoiseBuf) {
+            playNoiseBurst(ctx, t0, {
+                f0: breathF0 || fmt0,
+                f1: fmt1 || (breathF0 ? breathF0 * 0.75 : fmt0 * 0.8),
+                q: Math.max(1.2, q * 0.6),
+                dur: dur * 0.95,
+                vol: breathVol,
+                attack: Math.min(attack * 1.1, dur * 0.35)
+            });
+        }
+    }
+
+    function playCatPurr(ctx, t0, dur = 0.55, vol = 0.085) {
+        playAnimalVoice(ctx, t0, {
+            type: "sawtooth",
+            curve: [[0, 29], [0.5, 26], [1, 24]],
+            dur,
+            vol,
+            attack: 0.06,
+            fmt0: 140,
+            fmt1: 115,
+            q: 2.0,
+            filterType: "lowpass",
+            amHz: 25,
+            amDepth: 0.85,
+            breathVol: vol * 0.38,
+            breathF0: 360
+        });
+    }
+
     function findFirstQuickEmoji(msg) {
         const s = String(msg || "");
         if (!s || typeof QUICK_EMOJIS === "undefined") return null;
@@ -10526,7 +10615,6 @@
         if (fromLocal) {
             lastLocalMemeSfxAt[normKey] = nowMs;
         } else if (nowMs - (lastLocalMemeSfxAt[normKey] || 0) < 2200) {
-            // Skip duplicate sting when server echoes back our own meme
             return;
         }
         const ctx = getSfxContext();
@@ -10534,71 +10622,142 @@
         const t0 = ctx.currentTime + 0.01;
         try {
             if (normKey === "我要验牌") {
-                // Suspicious detective chromatic pizzicato + dramatic tritone sting
-                [[0.00, 146.83], [0.13, 155.56], [0.26, 174.61], [0.39, 185.00]].forEach(([dt, hz]) => {
-                    playTone(ctx, t0 + dt, { type: "triangle", f0: hz, dur: 0.11, vol: 0.12, attack: 0.008, lp: 920 });
+                // 橘猫侦探：疑神疑鬼的上扬猫叫 "Mrr-oww?... mew?"
+                playAnimalVoice(ctx, t0, {
+                    type: "sawtooth",
+                    curve: [[0, 320], [0.22, 410], [0.68, 690], [1, 610]],
+                    dur: 0.44, vol: 0.16, attack: 0.04, fmt0: 980, fmt1: 1920, q: 4.2, vibHz: 8, vibDepth: 14, breathVol: 0.04
                 });
-                playTone(ctx, t0 + 0.56, { type: "sawtooth", f0: 130.81, dur: 0.62, vol: 0.075, attack: 0.02, lp: 540 });
-                playTone(ctx, t0 + 0.56, { type: "sawtooth", f0: 185.00, dur: 0.62, vol: 0.068, attack: 0.02, lp: 540 });
+                playAnimalVoice(ctx, t0 + 0.50, {
+                    type: "triangle",
+                    curve: [[0, 560], [0.55, 760], [1, 820]],
+                    dur: 0.24, vol: 0.12, attack: 0.03, fmt0: 1400, fmt1: 2150, q: 3.5, breathVol: 0.025
+                });
             } else if (normKey === "牌没问题") {
-                // Crisp rubber stamp double thump + bright verified chime (G5 -> B5 -> D6)
-                playKnock(ctx, t0, 0.24);
-                playKnock(ctx, t0 + 0.12, 0.20);
-                [[0.18, 783.99], [0.26, 987.77], [0.35, 1174.66]].forEach(([dt, hz]) => {
-                    playTone(ctx, t0 + dt, { type: "sine", f0: hz, dur: 0.34, vol: 0.09, attack: 0.008 });
+                // 墨镜白猫：踏实淡定的呼噜 + 得意满足的 "Mrr-mrew~"
+                playCatPurr(ctx, t0, 0.52, 0.095);
+                playAnimalVoice(ctx, t0 + 0.20, {
+                    type: "triangle",
+                    curve: [[0, 520], [0.35, 430], [0.7, 570], [1, 480]],
+                    dur: 0.36, vol: 0.135, attack: 0.035, fmt0: 1180, fmt1: 1620, q: 3.0, vibHz: 11, vibDepth: 10
                 });
+                playKnock(ctx, t0 + 0.04, 0.16);
             } else if (normKey === "HERO FOLD") {
-                // Muck card slide + mournful descending muted-brass sigh
-                playNoiseBurst(ctx, t0, { f0: 2100, f1: 520, q: 1.5, dur: 0.17, vol: 0.16 });
-                [[0.08, 329.63, 0.17], [0.23, 311.13, 0.17], [0.38, 293.66, 0.19], [0.54, 246.94, 0.56]].forEach(([dt, hz, d]) => {
-                    playTone(ctx, t0 + dt, { type: "sawtooth", f0: hz, f1: dt > 0.5 ? hz * 0.94 : null, dur: d, vol: 0.07, attack: 0.025, lp: 620 });
+                // 哭泣柴犬骑士：委屈抽泣的狗狗呜咽 "Aww-woo-oooh... sniff!"
+                playAnimalVoice(ctx, t0, {
+                    type: "triangle",
+                    curve: [[0, 520], [0.18, 760], [0.48, 630], [0.78, 430], [1, 290]],
+                    dur: 0.72, vol: 0.155, attack: 0.05, fmt0: 1320, fmt1: 680, q: 2.6, vibHz: 7.5, vibDepth: 24, breathVol: 0.04
                 });
+                playNoiseBurst(ctx, t0 + 0.78, { f0: 2300, f1: 1600, q: 2.6, dur: 0.075, vol: 0.085, attack: 0.01 });
+                playNoiseBurst(ctx, t0 + 0.90, { f0: 2500, f1: 1400, q: 2.8, dur: 0.085, vol: 0.075, attack: 0.01 });
             } else if (normKey === "偷鸡") {
-                // Sneaky tip-toe staccato bass plucks + cheeky wink ping
-                [[0.00, 220.00], [0.11, 261.63], [0.22, 220.00], [0.33, 311.13], [0.43, 293.66]].forEach(([dt, hz]) => {
-                    playTone(ctx, t0 + dt, { type: "triangle", f0: hz, dur: 0.085, vol: 0.12, attack: 0.005 });
+                // 偷鸡贼公鸡：鬼鬼祟祟、压低嗓门偷笑式的轻咯咯 "bawk... bok-bok-heh~"
+                playAnimalVoice(ctx, t0, {
+                    type: "sawtooth",
+                    curve: [[0, 290], [0.45, 360], [1, 250]],
+                    dur: 0.11, vol: 0.105, attack: 0.012, fmt0: 960, fmt1: 720, q: 4.0, amHz: 18, amDepth: 0.45
                 });
-                playTone(ctx, t0 + 0.58, { type: "sine", f0: 1046.5, f1: 1396.9, dur: 0.14, vol: 0.08, attack: 0.006 });
+                playAnimalVoice(ctx, t0 + 0.19, {
+                    type: "sawtooth",
+                    curve: [[0, 320], [0.5, 410], [1, 280]],
+                    dur: 0.09, vol: 0.095, attack: 0.01, fmt0: 1080, fmt1: 820, q: 4.2
+                });
+                playAnimalVoice(ctx, t0 + 0.31, {
+                    type: "sawtooth",
+                    curve: [[0, 340], [0.5, 440], [1, 295]],
+                    dur: 0.09, vol: 0.10, attack: 0.01, fmt0: 1120, fmt1: 860, q: 4.2
+                });
+                playAnimalVoice(ctx, t0 + 0.45, {
+                    type: "triangle",
+                    curve: [[0, 330], [0.45, 535], [1, 390]],
+                    dur: 0.17, vol: 0.105, attack: 0.015, fmt0: 1260, fmt1: 980, q: 3.4, amHz: 24, amDepth: 0.5, breathVol: 0.03
+                });
             } else if (normKey === "抓鸡") {
-                // Detective whip snap + triumphant "Aha!" brass jump + bell sparkle
-                playNoiseBurst(ctx, t0, { f0: 3600, f1: 720, q: 1.6, dur: 0.08, vol: 0.18, attack: 0.004 });
-                playTone(ctx, t0 + 0.08, { type: "sawtooth", f0: 392.00, dur: 0.12, vol: 0.075, attack: 0.01, lp: 1050 });
-                playTone(ctx, t0 + 0.20, { type: "sawtooth", f0: 587.33, dur: 0.14, vol: 0.085, attack: 0.01, lp: 1200 });
-                playTone(ctx, t0 + 0.34, { type: "triangle", f0: 783.99, dur: 0.42, vol: 0.11, attack: 0.01 });
-                playTone(ctx, t0 + 0.38, { type: "sine", f0: 1567.98, dur: 0.28, vol: 0.06, attack: 0.008 });
+                // 老鹰抓鸡：先一声凶猛鹰唳扑下来，紧接着被抓公鸡撕心裂肺惊恐狂叫！
+                playAnimalVoice(ctx, t0, {
+                    type: "sawtooth",
+                    curve: [[0, 2150], [0.22, 2680], [0.65, 2050], [1, 1480]],
+                    dur: 0.27, vol: 0.125, attack: 0.015, fmt0: 2950, fmt1: 1820, q: 4.6, vibHz: 14, vibDepth: 42, breathVol: 0.05, breathF0: 3200
+                });
+                // 被抓后惊慌颤抖、音调高亢凌乱的狂咯咯 "BAWK-BAWK-BAWKKK-aaawk!!"
+                [
+                    [0.24, 0.10, 740, 1180, 620, 0.155],
+                    [0.35, 0.095, 810, 1290, 660, 0.165],
+                    [0.46, 0.09, 760, 1210, 610, 0.155],
+                    [0.56, 0.09, 860, 1340, 690, 0.165],
+                    [0.67, 0.28, 920, 1380, 480, 0.165]
+                ].forEach(([dt, d, a, pk, b, vl], idx) => {
+                    playAnimalVoice(ctx, t0 + dt, {
+                        type: "sawtooth",
+                        curve: [[0, a], [0.35, pk], [1, b]],
+                        dur: d, vol: vl, attack: 0.008,
+                        fmt0: 2100 + (idx % 2) * 320, fmt1: 1550, q: 4.8,
+                        vibHz: 32, vibDepth: 78, amHz: 28, amDepth: 0.45,
+                        breathVol: idx === 4 ? 0.06 : 0.03
+                    });
+                });
             } else if (normKey === "游击队") {
-                // Soft snare triplet + jaunty retro bugle call
-                [0.00, 0.06, 0.12].forEach(dt => playNoiseBurst(ctx, t0 + dt, { f0: 2100, q: 2.2, dur: 0.045, vol: 0.11, attack: 0.003 }));
-                [[0.18, 523.25, 0.11], [0.30, 659.25, 0.11], [0.42, 783.99, 0.16], [0.60, 659.25, 0.10], [0.71, 783.99, 0.11], [0.83, 1046.5, 0.34]].forEach(([dt, hz, d]) => {
-                    playTone(ctx, t0 + dt, { type: "sawtooth", f0: hz, dur: d, vol: 0.065, attack: 0.012, lp: 1350 });
+                // 草丛狐狸游击队：机灵短促、边笑边跑的狐狸叫 "Yip! Yip! kek-kek-kek!"
+                playAnimalVoice(ctx, t0, {
+                    type: "sawtooth",
+                    curve: [[0, 680], [0.4, 1240], [1, 620]],
+                    dur: 0.13, vol: 0.135, attack: 0.01, fmt0: 1950, fmt1: 1320, q: 3.6, breathVol: 0.03
+                });
+                playAnimalVoice(ctx, t0 + 0.17, {
+                    type: "sawtooth",
+                    curve: [[0, 740], [0.38, 1320], [1, 680]],
+                    dur: 0.12, vol: 0.12, attack: 0.01, fmt0: 2050, fmt1: 1400, q: 3.6
+                });
+                [0.34, 0.44, 0.54].forEach((dt, i) => {
+                    playAnimalVoice(ctx, t0 + dt, {
+                        type: "triangle",
+                        curve: [[0, 880 - i * 60], [0.5, 1140 - i * 90], [1, 690 - i * 60]],
+                        dur: 0.075, vol: 0.095 - i * 0.018, attack: 0.006, fmt0: 1750, q: 3.2
+                    });
                 });
             } else if (normKey === "我的很大，你忍一下") {
-                // Cinematic timpani boom + ominous low brass octave swell
-                playTone(ctx, t0, { type: "sine", f0: 112, f1: 42, dur: 0.58, vol: 0.24, attack: 0.012 });
-                [87.31, 130.81, 174.61].forEach(hz => {
-                    playTone(ctx, t0 + 0.04, { type: "sawtooth", f0: hz, dur: 0.92, vol: 0.055, attack: 0.09, lp: 460 });
+                // 肌肉大猫/雄狮：胸腔低吼逐渐炸成霸气狮吼 "GRRR-ROAAARRR!!"
+                playAnimalVoice(ctx, t0, {
+                    type: "sawtooth",
+                    curve: [[0, 105], [0.22, 165], [0.48, 212], [0.78, 138], [1, 76]],
+                    dur: 0.92, vol: 0.21, attack: 0.08, fmt0: 540, fmt1: 270, q: 2.0, filterType: "lowpass",
+                    amHz: 28, amDepth: 0.65, vibHz: 6, vibDepth: 9, breathVol: 0.11, breathF0: 680
                 });
-                playChipClack(ctx, t0 + 0.02, 2600, 0.14);
+                playTone(ctx, t0, { type: "sine", f0: 84, f1: 42, dur: 0.72, vol: 0.16, attack: 0.04 });
+                playChipClack(ctx, t0 + 0.04, 2600, 0.12);
             } else if (normKey === "Nice Hand") {
-                // Velvet club applause puffs + warm Cmaj9 electric-piano arpeggio
-                [0.00, 0.09, 0.19, 0.31].forEach((dt, i) => {
-                    playNoiseBurst(ctx, t0 + dt, { f0: 1450 + (i % 2) * 320, q: 1.1, dur: 0.075, vol: 0.10 - i * 0.012, attack: 0.006 });
+                // 开心鼓掌柴犬：欢快兴奋的三连汪汪 + 摇尾巴轻喘 "Arf! Arf! Yap-yip!"
+                [
+                    [0.00, 0.12, 390, 560, 300, 0.155],
+                    [0.18, 0.12, 430, 620, 330, 0.155],
+                    [0.37, 0.10, 560, 810, 460, 0.13]
+                ].forEach(([dt, d, a, pk, b, vl]) => {
+                    playAnimalVoice(ctx, t0 + dt, {
+                        type: "sawtooth",
+                        curve: [[0, a], [0.35, pk], [1, b]],
+                        dur: d, vol: vl, attack: 0.009, fmt0: 1450, fmt1: 980, q: 2.9, breathVol: 0.035
+                    });
                 });
-                [[0.02, 261.63], [0.09, 329.63], [0.16, 392.00], [0.23, 493.88], [0.31, 587.33]].forEach(([dt, hz]) => {
-                    playTone(ctx, t0 + dt, { type: "sine", f0: hz, dur: 0.58, vol: 0.075, attack: 0.015 });
-                });
+                [0.53, 0.63].forEach(dt => playNoiseBurst(ctx, t0 + dt, { f0: 1900, f1: 1200, q: 1.6, dur: 0.06, vol: 0.075, attack: 0.01 }));
             } else if (normKey === "HERO CALL") {
-                // Tense heartbeat double thump + chip slam + heroic rising fifth brass sting
-                playTone(ctx, t0, { type: "sine", f0: 76, f1: 44, dur: 0.16, vol: 0.22, attack: 0.008 });
-                playTone(ctx, t0 + 0.19, { type: "sine", f0: 66, f1: 40, dur: 0.19, vol: 0.24, attack: 0.008 });
-                playChipClack(ctx, t0 + 0.38, 3250, 0.19);
-                playChipClack(ctx, t0 + 0.42, 3850, 0.15);
-                [146.83, 220.00, 293.66].forEach(hz => {
-                    playTone(ctx, t0 + 0.40, { type: "sawtooth", f0: hz, dur: 0.68, vol: 0.06, attack: 0.03, lp: 920 });
+                // 红披风熊猫英雄：蓄力深呼吸 + 怒吼冲锋 + 金币砸桌 "HRRR-RRAH!!"
+                playNoiseBurst(ctx, t0, { f0: 780, f1: 420, q: 1.4, dur: 0.14, vol: 0.09, attack: 0.03 });
+                playAnimalVoice(ctx, t0 + 0.16, {
+                    type: "sawtooth",
+                    curve: [[0, 128], [0.28, 285], [0.65, 245], [1, 126]],
+                    dur: 0.58, vol: 0.195, attack: 0.04, fmt0: 760, fmt1: 390, q: 2.4, filterType: "lowpass",
+                    amHz: 21, amDepth: 0.58, breathVol: 0.09, breathF0: 820
                 });
+                playChipClack(ctx, t0 + 0.34, 3250, 0.19);
+                playChipClack(ctx, t0 + 0.38, 3850, 0.14);
             } else {
-                // Gentle club chime fallback
-                playTone(ctx, t0, { type: "sine", f0: 523.25, dur: 0.22, vol: 0.08 });
+                // Default gentle kitty mew
+                playAnimalVoice(ctx, t0, {
+                    type: "triangle",
+                    curve: [[0, 520], [0.5, 680], [1, 490]],
+                    dur: 0.24, vol: 0.11, attack: 0.03, fmt0: 1400, q: 3.0
+                });
             }
         } catch (e) {}
     }
@@ -10619,62 +10778,90 @@
         const v = Math.max(0.25, Math.min(1.0, volScale));
         try {
             switch (emoji) {
-                case "🍆": // Cheeky spring boing
-                    playTone(ctx, t0, { type: "sine", f0: 190, f1: 430, dur: 0.34, vol: 0.15 * v, vibHz: 18, vibDepth: 28 });
+                case "🍆": // 得意大公鸡打鸣 "哦-哦-哦-喔~!"
+                    playAnimalVoice(ctx, t0, { type: "sawtooth", curve: [[0, 440], [0.3, 620], [1, 560]], dur: 0.10, vol: 0.12 * v, attack: 0.01, fmt0: 1650, q: 3.8 });
+                    playAnimalVoice(ctx, t0 + 0.12, { type: "sawtooth", curve: [[0, 560], [0.4, 860], [1, 790]], dur: 0.12, vol: 0.125 * v, attack: 0.01, fmt0: 1850, q: 3.8 });
+                    playAnimalVoice(ctx, t0 + 0.26, { type: "sawtooth", curve: [[0, 740], [0.25, 1080], [0.75, 960], [1, 610]], dur: 0.34, vol: 0.135 * v, attack: 0.015, fmt0: 2150, fmt1: 1380, q: 4.0, vibHz: 18, vibDepth: 28 });
                     break;
-                case "🍑": // Playful double pop-bop
-                    playTone(ctx, t0, { type: "triangle", f0: 360, f1: 165, dur: 0.09, vol: 0.15 * v, attack: 0.004 });
-                    playTone(ctx, t0 + 0.11, { type: "triangle", f0: 440, f1: 190, dur: 0.11, vol: 0.14 * v, attack: 0.004 });
-                    break;
-                case "💦": // Bubbly water droplets
-                    [[0.00, 620, 1180], [0.065, 760, 1380], [0.13, 560, 1020], [0.195, 880, 1620]].forEach(([dt, a, b]) => {
-                        playTone(ctx, t0 + dt, { type: "sine", f0: a, f1: b, dur: 0.062, vol: 0.095 * v, attack: 0.005 });
+                case "🍑": // 俏皮小猪哼哼 "oink-oink!"
+                    [0.00, 0.16].forEach((dt, i) => {
+                        playAnimalVoice(ctx, t0 + dt, {
+                            type: "sawtooth",
+                            curve: [[0, 210 + i * 25], [0.55, 340 + i * 45], [1, 240]],
+                            dur: 0.12, vol: 0.14 * v, attack: 0.015, fmt0: 680, fmt1: 1120, q: 3.5, amHz: 32, amDepth: 0.6, breathVol: 0.045 * v
+                        });
                     });
                     break;
-                case "👅": // Comedic quick trill wobble
-                    playTone(ctx, t0, { type: "triangle", f0: 340, f1: 580, dur: 0.15, vol: 0.11 * v, vibHz: 26, vibDepth: 75 });
-                    playTone(ctx, t0 + 0.14, { type: "triangle", f0: 560, f1: 310, dur: 0.14, vol: 0.09 * v, vibHz: 22, vibDepth: 65 });
-                    break;
-                case "🍌": // Classic cartoon slip whistle
-                    playTone(ctx, t0, { type: "sine", f0: 420, f1: 1480, dur: 0.16, vol: 0.11 * v });
-                    playTone(ctx, t0 + 0.15, { type: "sine", f0: 1440, f1: 310, dur: 0.22, vol: 0.11 * v });
-                    break;
-                case "🤡": // Classic clown honk-honk
-                    [0.00, 0.16].forEach((dt, idx) => {
-                        const base = idx === 0 ? 410 : 495;
-                        playTone(ctx, t0 + dt, { type: "sawtooth", f0: base, f1: base * 1.04, dur: 0.11, vol: 0.10 * v, attack: 0.008, lp: 1250, q: 4.0 });
-                        playNoiseBurst(ctx, t0 + dt, { f0: 980 + idx * 180, q: 5.0, dur: 0.10, vol: 0.06 * v });
+                case "💦": // 欢快鸭子嘎嘎 "quack! quack-quack!"
+                    [[0.00, 0.13, 320, 410, 250], [0.16, 0.095, 350, 450, 270], [0.28, 0.10, 330, 430, 255]].forEach(([dt, d, a, pk, b]) => {
+                        playAnimalVoice(ctx, t0 + dt, {
+                            type: "sawtooth", curve: [[0, a], [0.35, pk], [1, b]],
+                            dur: d, vol: 0.135 * v, attack: 0.008, fmt0: 1420, fmt1: 920, q: 5.0
+                        });
                     });
                     break;
-                case "💩": // Funny descending trombone / womp-blorp
-                    playTone(ctx, t0, { type: "sawtooth", f0: 196, f1: 142, dur: 0.19, vol: 0.095 * v, lp: 520, vibHz: 11, vibDepth: 12 });
-                    playTone(ctx, t0 + 0.19, { type: "sawtooth", f0: 148, f1: 92, dur: 0.34, vol: 0.10 * v, lp: 420, vibHz: 9, vibDepth: 16 });
+                case "👅": // 吐舌头小狗喘气舔舔 "heh-heh-heh-heh!"
+                    [0.00, 0.09, 0.18, 0.27].forEach((dt, i) => {
+                        playNoiseBurst(ctx, t0 + dt, { f0: 1600 + (i % 2) * 320, f1: 1050, q: 1.8, dur: 0.068, vol: 0.10 * v, attack: 0.01 });
+                    });
+                    playAnimalVoice(ctx, t0 + 0.36, { type: "triangle", curve: [[0, 620], [0.5, 860], [1, 690]], dur: 0.09, vol: 0.09 * v, fmt0: 1850, q: 3.0 });
                     break;
-                case "🥵": // Sizzling steam hiss + rising heat hum
-                    playNoiseBurst(ctx, t0, { f0: 2800, f1: 4200, q: 2.0, dur: 0.36, vol: 0.10 * v, attack: 0.025 });
-                    playTone(ctx, t0 + 0.02, { type: "sine", f0: 260, f1: 490, dur: 0.32, vol: 0.08 * v, attack: 0.03 });
-                    break;
-                case "🥴": // Dizzy vibrato swirl
-                    playTone(ctx, t0, { type: "sine", f0: 360, f1: 270, dur: 0.24, vol: 0.10 * v, vibHz: 8.5, vibDepth: 42 });
-                    playTone(ctx, t0 + 0.22, { type: "sine", f0: 280, f1: 390, dur: 0.26, vol: 0.09 * v, vibHz: 7.5, vibDepth: 48 });
-                    break;
-                case "😎": // Cool finger-snap + smooth Em9 jazz chord
-                    playNoiseBurst(ctx, t0, { f0: 2600, q: 3.4, dur: 0.035, vol: 0.14 * v, attack: 0.002 });
-                    [164.81, 246.94, 293.66, 369.99, 493.88].forEach((hz, i) => {
-                        playTone(ctx, t0 + 0.04 + i * 0.012, { type: "sine", f0: hz, dur: 0.56, vol: 0.055 * v, attack: 0.012 });
+                case "🍌": // 调皮小猴子叫 "ooh-ooh-AAH-AAH!"
+                    [[0.00, 480, 680, 520, 0.11], [0.13, 520, 740, 540, 0.11], [0.27, 740, 1320, 880, 0.12], [0.41, 790, 1380, 820, 0.14]].forEach(([dt, a, pk, b, d]) => {
+                        playAnimalVoice(ctx, t0 + dt, {
+                            type: "sawtooth", curve: [[0, a], [0.45, pk], [1, b]],
+                            dur: d, vol: 0.115 * v, attack: 0.012, fmt0: 1680, fmt1: 2350, q: 4.0
+                        });
                     });
                     break;
-                case "😂": // Rapid bouncy chuckle pops
-                    [640, 595, 560, 520, 480].forEach((hz, i) => {
-                        playTone(ctx, t0 + i * 0.068, { type: "triangle", f0: hz, f1: hz * 0.72, dur: 0.055, vol: 0.10 * v, attack: 0.005 });
+                case "🤡": // 滑稽小毛驴 "HEE-haw! HEE-haw!"
+                    [0.00, 0.30].forEach(dt => {
+                        playAnimalVoice(ctx, t0 + dt, { type: "sawtooth", curve: [[0, 460], [0.45, 790], [1, 640]], dur: 0.14, vol: 0.11 * v, attack: 0.01, fmt0: 1450, fmt1: 2050, q: 4.5, breathVol: 0.04 * v });
+                        playAnimalVoice(ctx, t0 + dt + 0.14, { type: "sawtooth", curve: [[0, 340], [0.5, 220], [1, 170]], dur: 0.13, vol: 0.12 * v, attack: 0.01, fmt0: 880, fmt1: 620, q: 4.0, breathVol: 0.035 * v });
                     });
                     break;
-                case "🤬": // Comic dual censor bleep
-                    playTone(ctx, t0, { type: "square", f0: 980, dur: 0.13, vol: 0.045 * v, attack: 0.004, lp: 1900 });
-                    playTone(ctx, t0 + 0.16, { type: "square", f0: 1020, dur: 0.15, vol: 0.045 * v, attack: 0.004, lp: 1900 });
+                case "💩": // 憨憨大青蛙咕呱 "ribbit-BRRRT!"
+                    playAnimalVoice(ctx, t0, {
+                        type: "sawtooth", curve: [[0, 145], [0.4, 215], [1, 118]],
+                        dur: 0.24, vol: 0.15 * v, attack: 0.015, fmt0: 540, fmt1: 310, q: 4.2, amHz: 34, amDepth: 0.78
+                    });
+                    playAnimalVoice(ctx, t0 + 0.25, {
+                        type: "sawtooth", curve: [[0, 165], [0.5, 110], [1, 78]],
+                        dur: 0.26, vol: 0.14 * v, attack: 0.015, fmt0: 420, fmt1: 230, q: 4.5, amHz: 26, amDepth: 0.75
+                    });
+                    break;
+                case "🥵": // 热吐舌头的哈士奇大喘气 + 呜咽
+                    [0.00, 0.10, 0.20].forEach(dt => playNoiseBurst(ctx, t0 + dt, { f0: 2100, f1: 1200, q: 1.5, dur: 0.075, vol: 0.11 * v, attack: 0.01 }));
+                    playAnimalVoice(ctx, t0 + 0.31, { type: "triangle", curve: [[0, 480], [0.45, 760], [1, 410]], dur: 0.26, vol: 0.12 * v, attack: 0.03, fmt0: 1450, fmt1: 920, q: 2.8, vibHz: 8, vibDepth: 22 });
+                    break;
+                case "🥴": // 迷糊猫头鹰叫 "hoo-OOoo-hoo?"
+                    playAnimalVoice(ctx, t0, { type: "sine", curve: [[0, 390], [0.5, 430], [1, 355]], dur: 0.20, vol: 0.135 * v, attack: 0.035, vibHz: 6.5, vibDepth: 16 });
+                    playAnimalVoice(ctx, t0 + 0.24, { type: "sine", curve: [[0, 420], [0.45, 310], [1, 470]], dur: 0.30, vol: 0.13 * v, attack: 0.04, vibHz: 7.5, vibDepth: 24 });
+                    break;
+                case "😎": // 耍帅酷猫呼噜 + 慵懒 "mrow~"
+                    playCatPurr(ctx, t0, 0.42, 0.085 * v);
+                    playAnimalVoice(ctx, t0 + 0.14, { type: "triangle", curve: [[0, 460], [0.35, 390], [0.75, 510], [1, 440]], dur: 0.30, vol: 0.12 * v, attack: 0.04, fmt0: 1080, fmt1: 1480, q: 3.0 });
+                    break;
+                case "😂": // 狂笑鬣狗/笑翠鸟 "ha-HA-HA-ha-ha!"
+                    [
+                        [0.00, 620, 860, 560], [0.095, 720, 1020, 640], [0.19, 680, 960, 600],
+                        [0.285, 610, 860, 520], [0.38, 540, 740, 450]
+                    ].forEach(([dt, a, pk, b]) => {
+                        playAnimalVoice(ctx, t0 + dt, {
+                            type: "sawtooth", curve: [[0, a], [0.35, pk], [1, b]],
+                            dur: 0.078, vol: 0.115 * v, attack: 0.008, fmt0: 1780, fmt1: 1220, q: 3.4, breathVol: 0.025 * v
+                        });
+                    });
+                    break;
+                case "🤬": // 炸毛野猫哈气 + 怒吼 "HISS!! + YOWL!"
+                    playNoiseBurst(ctx, t0, { f0: 4200, f1: 2400, q: 1.4, dur: 0.22, vol: 0.145 * v, attack: 0.01 });
+                    playAnimalVoice(ctx, t0 + 0.16, {
+                        type: "sawtooth", curve: [[0, 640], [0.3, 1040], [0.75, 890], [1, 420]],
+                        dur: 0.30, vol: 0.125 * v, attack: 0.015, fmt0: 2150, fmt1: 1180, q: 4.5, vibHz: 24, vibDepth: 48
+                    });
                     break;
                 default:
-                    playTone(ctx, t0, { type: "sine", f0: 660, dur: 0.12, vol: 0.07 * v });
+                    playAnimalVoice(ctx, t0, { type: "triangle", curve: [[0, 560], [1, 680]], dur: 0.16, vol: 0.10 * v, fmt0: 1400, q: 3.0 });
             }
         } catch (e) {}
     }
