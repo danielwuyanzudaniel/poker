@@ -6959,7 +6959,7 @@
         <div class="drawer-body scrollable meme-drawer-body">
             <div class="meme-section-head">
                 <span data-i18n="meme.sectionStickers">梗图弹幕 · 9</span>
-                <span class="meme-section-hint" data-i18n="meme.tapHint">点击即刻飘屏</span>
+                <span class="meme-section-hint" data-i18n="meme.tapHint">点击飘屏 · ♪ 配乐</span>
             </div>
             <div id="meme-drawer-grid" class="meme-picker-grid"></div>
             <div class="meme-section-head" style="margin-top:4px;">
@@ -7565,7 +7565,7 @@
             "meme.drawerTitle": "弹幕表情包",
             "meme.sectionStickers": "梗图弹幕 · 9",
             "meme.sectionEmojis": "常用表情 · 12",
-            "meme.tapHint": "点击即刻飘屏",
+            "meme.tapHint": "点击飘屏 · ♪ 配乐",
             "meme.tabStickers": "表情包",
             "meme.tabEmojis": "小表情",
             "chat.emojiBtn": "表情与梗图",
@@ -7881,7 +7881,7 @@
             "meme.drawerTitle": "Stickers & Memes",
             "meme.sectionStickers": "Meme Stickers · 9",
             "meme.sectionEmojis": "Quick Emojis · 12",
-            "meme.tapHint": "Tap to launch",
+            "meme.tapHint": "Tap to launch · ♪ SFX",
             "meme.tabStickers": "Memes",
             "meme.tabEmojis": "Emojis",
             "chat.emojiBtn": "Emoji & Memes",
@@ -8197,7 +8197,7 @@
             "meme.drawerTitle": "ミーム弾幕",
             "meme.sectionStickers": "ミーム・9枚",
             "meme.sectionEmojis": "絵文字・12個",
-            "meme.tapHint": "タップで送信",
+            "meme.tapHint": "タップ送信 · ♪ 音",
             "meme.tabStickers": "ミーム",
             "meme.tabEmojis": "絵文字",
             "chat.emojiBtn": "絵文字・ミーム",
@@ -8513,7 +8513,7 @@
             "meme.drawerTitle": "Stickers & Mèmes",
             "meme.sectionStickers": "Stickers mèmes · 9",
             "meme.sectionEmojis": "Émojis · 12",
-            "meme.tapHint": "Touchez pour envoyer",
+            "meme.tapHint": "Touchez · ♪ Son",
             "meme.tabStickers": "Mèmes",
             "meme.tabEmojis": "Émojis",
             "chat.emojiBtn": "Émojis & Mèmes",
@@ -10137,6 +10137,239 @@
         } catch (e) {}
     }
 
+    // 表情包 (9款) 与 快捷小表情 (12款) 专属 Web Audio 配乐引擎（零外部文件，跟随 #toggle-sfx 开关）
+    const lastLocalMemeSfxAt = {};
+    const lastLocalEmojiSfxAt = {};
+    let lastEmojiSfxGlobalAt = 0;
+
+    function playTone(ctx, t0, { type = "sine", f0 = 440, f1 = null, dur = 0.16, vol = 0.1, attack = 0.01, lp = null, q = 1, vibHz = 0, vibDepth = 0 } = {}) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        const safeF0 = Math.max(24, f0);
+        osc.frequency.setValueAtTime(safeF0, t0);
+        if (f1 !== null) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(24, f1), t0 + Math.max(0.012, dur * 0.92));
+        }
+        let vib = null;
+        if (vibHz > 0 && vibDepth > 0) {
+            vib = ctx.createOscillator();
+            const vg = ctx.createGain();
+            vib.frequency.setValueAtTime(vibHz, t0);
+            vg.gain.setValueAtTime(vibDepth, t0);
+            vib.connect(vg).connect(osc.frequency);
+            vib.start(t0);
+            vib.stop(t0 + dur + 0.04);
+        }
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(Math.max(0.0002, vol), t0 + Math.min(attack, dur * 0.4));
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        if (lp) {
+            const flt = ctx.createBiquadFilter();
+            flt.type = "lowpass";
+            flt.frequency.setValueAtTime(lp, t0);
+            flt.Q.setValueAtTime(q, t0);
+            osc.connect(flt).connect(g).connect(ctx.destination);
+        } else {
+            osc.connect(g).connect(ctx.destination);
+        }
+        osc.start(t0);
+        osc.stop(t0 + dur + 0.03);
+    }
+
+    function playNoiseBurst(ctx, t0, { f0 = 1800, f1 = null, q = 1.8, dur = 0.09, vol = 0.12, attack = 0.008 } = {}) {
+        if (!sfxNoiseBuf) return;
+        const ns = ctx.createBufferSource();
+        ns.buffer = sfxNoiseBuf;
+        const bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.setValueAtTime(Math.max(80, f0), t0);
+        if (f1 !== null) bp.frequency.exponentialRampToValueAtTime(Math.max(80, f1), t0 + Math.max(0.015, dur * 0.9));
+        bp.Q.setValueAtTime(q, t0);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(Math.max(0.0002, vol), t0 + Math.min(attack, dur * 0.4));
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        ns.connect(bp).connect(g).connect(ctx.destination);
+        ns.start(t0);
+        ns.stop(t0 + dur + 0.03);
+    }
+
+    function findFirstQuickEmoji(msg) {
+        const s = String(msg || "");
+        if (!s || typeof QUICK_EMOJIS === "undefined") return null;
+        let bestIdx = Infinity;
+        let found = null;
+        for (const em of QUICK_EMOJIS) {
+            const idx = s.indexOf(em);
+            if (idx !== -1 && idx < bestIdx) {
+                bestIdx = idx;
+                found = em;
+            }
+        }
+        return found;
+    }
+
+    function playMemeSfx(key, fromLocal = false) {
+        if (!sfxEnabled || !key) return;
+        const normKey = String(key).trim();
+        const nowMs = Date.now();
+        if (fromLocal) {
+            lastLocalMemeSfxAt[normKey] = nowMs;
+        } else if (nowMs - (lastLocalMemeSfxAt[normKey] || 0) < 2200) {
+            // Skip duplicate sting when server echoes back our own meme
+            return;
+        }
+        const ctx = getSfxContext();
+        if (!ctx) return;
+        const t0 = ctx.currentTime + 0.01;
+        try {
+            if (normKey === "我要验牌") {
+                // Suspicious detective chromatic pizzicato + dramatic tritone sting
+                [[0.00, 146.83], [0.13, 155.56], [0.26, 174.61], [0.39, 185.00]].forEach(([dt, hz]) => {
+                    playTone(ctx, t0 + dt, { type: "triangle", f0: hz, dur: 0.11, vol: 0.12, attack: 0.008, lp: 920 });
+                });
+                playTone(ctx, t0 + 0.56, { type: "sawtooth", f0: 130.81, dur: 0.62, vol: 0.075, attack: 0.02, lp: 540 });
+                playTone(ctx, t0 + 0.56, { type: "sawtooth", f0: 185.00, dur: 0.62, vol: 0.068, attack: 0.02, lp: 540 });
+            } else if (normKey === "牌没问题") {
+                // Crisp rubber stamp double thump + bright verified chime (G5 -> B5 -> D6)
+                playKnock(ctx, t0, 0.24);
+                playKnock(ctx, t0 + 0.12, 0.20);
+                [[0.18, 783.99], [0.26, 987.77], [0.35, 1174.66]].forEach(([dt, hz]) => {
+                    playTone(ctx, t0 + dt, { type: "sine", f0: hz, dur: 0.34, vol: 0.09, attack: 0.008 });
+                });
+            } else if (normKey === "HERO FOLD") {
+                // Muck card slide + mournful descending muted-brass sigh
+                playNoiseBurst(ctx, t0, { f0: 2100, f1: 520, q: 1.5, dur: 0.17, vol: 0.16 });
+                [[0.08, 329.63, 0.17], [0.23, 311.13, 0.17], [0.38, 293.66, 0.19], [0.54, 246.94, 0.56]].forEach(([dt, hz, d]) => {
+                    playTone(ctx, t0 + dt, { type: "sawtooth", f0: hz, f1: dt > 0.5 ? hz * 0.94 : null, dur: d, vol: 0.07, attack: 0.025, lp: 620 });
+                });
+            } else if (normKey === "偷鸡") {
+                // Sneaky tip-toe staccato bass plucks + cheeky wink ping
+                [[0.00, 220.00], [0.11, 261.63], [0.22, 220.00], [0.33, 311.13], [0.43, 293.66]].forEach(([dt, hz]) => {
+                    playTone(ctx, t0 + dt, { type: "triangle", f0: hz, dur: 0.085, vol: 0.12, attack: 0.005 });
+                });
+                playTone(ctx, t0 + 0.58, { type: "sine", f0: 1046.5, f1: 1396.9, dur: 0.14, vol: 0.08, attack: 0.006 });
+            } else if (normKey === "抓鸡") {
+                // Detective whip snap + triumphant "Aha!" brass jump + bell sparkle
+                playNoiseBurst(ctx, t0, { f0: 3600, f1: 720, q: 1.6, dur: 0.08, vol: 0.18, attack: 0.004 });
+                playTone(ctx, t0 + 0.08, { type: "sawtooth", f0: 392.00, dur: 0.12, vol: 0.075, attack: 0.01, lp: 1050 });
+                playTone(ctx, t0 + 0.20, { type: "sawtooth", f0: 587.33, dur: 0.14, vol: 0.085, attack: 0.01, lp: 1200 });
+                playTone(ctx, t0 + 0.34, { type: "triangle", f0: 783.99, dur: 0.42, vol: 0.11, attack: 0.01 });
+                playTone(ctx, t0 + 0.38, { type: "sine", f0: 1567.98, dur: 0.28, vol: 0.06, attack: 0.008 });
+            } else if (normKey === "游击队") {
+                // Soft snare triplet + jaunty retro bugle call
+                [0.00, 0.06, 0.12].forEach(dt => playNoiseBurst(ctx, t0 + dt, { f0: 2100, q: 2.2, dur: 0.045, vol: 0.11, attack: 0.003 }));
+                [[0.18, 523.25, 0.11], [0.30, 659.25, 0.11], [0.42, 783.99, 0.16], [0.60, 659.25, 0.10], [0.71, 783.99, 0.11], [0.83, 1046.5, 0.34]].forEach(([dt, hz, d]) => {
+                    playTone(ctx, t0 + dt, { type: "sawtooth", f0: hz, dur: d, vol: 0.065, attack: 0.012, lp: 1350 });
+                });
+            } else if (normKey === "我的很大，你忍一下") {
+                // Cinematic timpani boom + ominous low brass octave swell
+                playTone(ctx, t0, { type: "sine", f0: 112, f1: 42, dur: 0.58, vol: 0.24, attack: 0.012 });
+                [87.31, 130.81, 174.61].forEach(hz => {
+                    playTone(ctx, t0 + 0.04, { type: "sawtooth", f0: hz, dur: 0.92, vol: 0.055, attack: 0.09, lp: 460 });
+                });
+                playChipClack(ctx, t0 + 0.02, 2600, 0.14);
+            } else if (normKey === "Nice Hand") {
+                // Velvet club applause puffs + warm Cmaj9 electric-piano arpeggio
+                [0.00, 0.09, 0.19, 0.31].forEach((dt, i) => {
+                    playNoiseBurst(ctx, t0 + dt, { f0: 1450 + (i % 2) * 320, q: 1.1, dur: 0.075, vol: 0.10 - i * 0.012, attack: 0.006 });
+                });
+                [[0.02, 261.63], [0.09, 329.63], [0.16, 392.00], [0.23, 493.88], [0.31, 587.33]].forEach(([dt, hz]) => {
+                    playTone(ctx, t0 + dt, { type: "sine", f0: hz, dur: 0.58, vol: 0.075, attack: 0.015 });
+                });
+            } else if (normKey === "HERO CALL") {
+                // Tense heartbeat double thump + chip slam + heroic rising fifth brass sting
+                playTone(ctx, t0, { type: "sine", f0: 76, f1: 44, dur: 0.16, vol: 0.22, attack: 0.008 });
+                playTone(ctx, t0 + 0.19, { type: "sine", f0: 66, f1: 40, dur: 0.19, vol: 0.24, attack: 0.008 });
+                playChipClack(ctx, t0 + 0.38, 3250, 0.19);
+                playChipClack(ctx, t0 + 0.42, 3850, 0.15);
+                [146.83, 220.00, 293.66].forEach(hz => {
+                    playTone(ctx, t0 + 0.40, { type: "sawtooth", f0: hz, dur: 0.68, vol: 0.06, attack: 0.03, lp: 920 });
+                });
+            } else {
+                // Gentle club chime fallback
+                playTone(ctx, t0, { type: "sine", f0: 523.25, dur: 0.22, vol: 0.08 });
+            }
+        } catch (e) {}
+    }
+
+    function playEmojiSfx(emoji, fromLocal = false, volScale = 1) {
+        if (!sfxEnabled || !emoji) return;
+        const nowMs = Date.now();
+        if (fromLocal) {
+            lastLocalEmojiSfxAt[emoji] = nowMs;
+        } else {
+            if (nowMs - (lastLocalEmojiSfxAt[emoji] || 0) < 1500) return;
+            if (nowMs - lastEmojiSfxGlobalAt < 480) return;
+        }
+        lastEmojiSfxGlobalAt = nowMs;
+        const ctx = getSfxContext();
+        if (!ctx) return;
+        const t0 = ctx.currentTime + 0.01;
+        const v = Math.max(0.25, Math.min(1.0, volScale));
+        try {
+            switch (emoji) {
+                case "🍆": // Cheeky spring boing
+                    playTone(ctx, t0, { type: "sine", f0: 190, f1: 430, dur: 0.34, vol: 0.15 * v, vibHz: 18, vibDepth: 28 });
+                    break;
+                case "🍑": // Playful double pop-bop
+                    playTone(ctx, t0, { type: "triangle", f0: 360, f1: 165, dur: 0.09, vol: 0.15 * v, attack: 0.004 });
+                    playTone(ctx, t0 + 0.11, { type: "triangle", f0: 440, f1: 190, dur: 0.11, vol: 0.14 * v, attack: 0.004 });
+                    break;
+                case "💦": // Bubbly water droplets
+                    [[0.00, 620, 1180], [0.065, 760, 1380], [0.13, 560, 1020], [0.195, 880, 1620]].forEach(([dt, a, b]) => {
+                        playTone(ctx, t0 + dt, { type: "sine", f0: a, f1: b, dur: 0.062, vol: 0.095 * v, attack: 0.005 });
+                    });
+                    break;
+                case "👅": // Comedic quick trill wobble
+                    playTone(ctx, t0, { type: "triangle", f0: 340, f1: 580, dur: 0.15, vol: 0.11 * v, vibHz: 26, vibDepth: 75 });
+                    playTone(ctx, t0 + 0.14, { type: "triangle", f0: 560, f1: 310, dur: 0.14, vol: 0.09 * v, vibHz: 22, vibDepth: 65 });
+                    break;
+                case "🍌": // Classic cartoon slip whistle
+                    playTone(ctx, t0, { type: "sine", f0: 420, f1: 1480, dur: 0.16, vol: 0.11 * v });
+                    playTone(ctx, t0 + 0.15, { type: "sine", f0: 1440, f1: 310, dur: 0.22, vol: 0.11 * v });
+                    break;
+                case "🤡": // Classic clown honk-honk
+                    [0.00, 0.16].forEach((dt, idx) => {
+                        const base = idx === 0 ? 410 : 495;
+                        playTone(ctx, t0 + dt, { type: "sawtooth", f0: base, f1: base * 1.04, dur: 0.11, vol: 0.10 * v, attack: 0.008, lp: 1250, q: 4.0 });
+                        playNoiseBurst(ctx, t0 + dt, { f0: 980 + idx * 180, q: 5.0, dur: 0.10, vol: 0.06 * v });
+                    });
+                    break;
+                case "💩": // Funny descending trombone / womp-blorp
+                    playTone(ctx, t0, { type: "sawtooth", f0: 196, f1: 142, dur: 0.19, vol: 0.095 * v, lp: 520, vibHz: 11, vibDepth: 12 });
+                    playTone(ctx, t0 + 0.19, { type: "sawtooth", f0: 148, f1: 92, dur: 0.34, vol: 0.10 * v, lp: 420, vibHz: 9, vibDepth: 16 });
+                    break;
+                case "🥵": // Sizzling steam hiss + rising heat hum
+                    playNoiseBurst(ctx, t0, { f0: 2800, f1: 4200, q: 2.0, dur: 0.36, vol: 0.10 * v, attack: 0.025 });
+                    playTone(ctx, t0 + 0.02, { type: "sine", f0: 260, f1: 490, dur: 0.32, vol: 0.08 * v, attack: 0.03 });
+                    break;
+                case "🥴": // Dizzy vibrato swirl
+                    playTone(ctx, t0, { type: "sine", f0: 360, f1: 270, dur: 0.24, vol: 0.10 * v, vibHz: 8.5, vibDepth: 42 });
+                    playTone(ctx, t0 + 0.22, { type: "sine", f0: 280, f1: 390, dur: 0.26, vol: 0.09 * v, vibHz: 7.5, vibDepth: 48 });
+                    break;
+                case "😎": // Cool finger-snap + smooth Em9 jazz chord
+                    playNoiseBurst(ctx, t0, { f0: 2600, q: 3.4, dur: 0.035, vol: 0.14 * v, attack: 0.002 });
+                    [164.81, 246.94, 293.66, 369.99, 493.88].forEach((hz, i) => {
+                        playTone(ctx, t0 + 0.04 + i * 0.012, { type: "sine", f0: hz, dur: 0.56, vol: 0.055 * v, attack: 0.012 });
+                    });
+                    break;
+                case "😂": // Rapid bouncy chuckle pops
+                    [640, 595, 560, 520, 480].forEach((hz, i) => {
+                        playTone(ctx, t0 + i * 0.068, { type: "triangle", f0: hz, f1: hz * 0.72, dur: 0.055, vol: 0.10 * v, attack: 0.005 });
+                    });
+                    break;
+                case "🤬": // Comic dual censor bleep
+                    playTone(ctx, t0, { type: "square", f0: 980, dur: 0.13, vol: 0.045 * v, attack: 0.004, lp: 1900 });
+                    playTone(ctx, t0 + 0.16, { type: "square", f0: 1020, dur: 0.15, vol: 0.045 * v, attack: 0.004, lp: 1900 });
+                    break;
+                default:
+                    playTone(ctx, t0, { type: "sine", f0: 660, dur: 0.12, vol: 0.07 * v });
+            }
+        } catch (e) {}
+    }
+
     function triggerHaptic(pattern) {
         if (!hapticEnabled) return;
         try {
@@ -10664,15 +10897,18 @@
     }
 
     function sendMemeFromPicker(key) {
+        if (myName) playMemeSfx(key, true);
         sendQuickChat(key);
         closeEmojiPopover();
     }
 
     function sendEmojiDanmaku(emoji) {
+        if (myName) playEmojiSfx(emoji, true, 1.0);
         sendQuickChat(emoji);
     }
 
     function appendEmojiAndStay(emoji) {
+        playEmojiSfx(emoji, true, 0.55);
         appendEmoji(emoji);
     }
 
@@ -10783,16 +11019,22 @@
 
     function playChatEffect(msg, sender = "") {
         const meme = getMemeMeta(msg);
-        if (!meme) return;
+        if (!meme) {
+            const em = findFirstQuickEmoji(msg);
+            if (em) playEmojiSfx(em, false, 1.0);
+            return;
+        }
+        const key = String(msg || "").trim();
         if (memeFxQueue.length >= 3) memeFxQueue.shift();
-        memeFxQueue.push({ meme, sender: String(sender || "").trim() });
+        memeFxQueue.push({ meme, key, sender: String(sender || "").trim() });
         pumpMemeFxQueue();
     }
 
     function pumpMemeFxQueue() {
         if (memeFxActive || memeFxQueue.length === 0) return;
         memeFxActive = true;
-        const { meme, sender } = memeFxQueue.shift();
+        const { meme, key, sender } = memeFxQueue.shift();
+        if (key) playMemeSfx(key, false);
         const durMs = memeFxQueue.length > 0 ? 2050 : 2750;
 
         const slot = document.createElement("div");
