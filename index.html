@@ -5983,6 +5983,490 @@
             .sd-tip-more { font-size: 10.5px; padding: 2px 7px; }
         }
 
+
+        /* =====================================================================
+           15. 摊牌仪式舞台、全动作物理动效 & 音效/震动/环境音独立三开关
+           ===================================================================== */
+        #fx-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 152;
+            overflow: hidden;
+        }
+
+        /* 2x2 clean toggle grid inside #chat-drawer */
+        .danmaku-switch-row.is-grid-2x2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px 12px;
+            padding-bottom: 8px;
+        }
+        .danmaku-switch-row.is-grid-2x2 .drawer-toggle-item {
+            justify-content: space-between;
+            width: 100%;
+            min-width: 0;
+            font-size: 11.5px;
+        }
+
+        /* Riffle shuffle deck at center */
+        .fx-shuffle-wrap {
+            position: fixed;
+            width: 116px;
+            height: 76px;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+        .fx-shuffle-half {
+            position: absolute;
+            top: 8px;
+            width: 44px;
+            height: 62px;
+            border-radius: 6px;
+            border: 2px solid #f7f3e8;
+            background:
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 7px),
+                repeating-linear-gradient(-45deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 7px),
+                linear-gradient(155deg, #b83028 0%, #8e1e18 100%);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.48);
+        }
+        .fx-shuffle-half.is-left {
+            left: 8px;
+            animation: riffleLeft 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .fx-shuffle-half.is-right {
+            right: 8px;
+            animation: riffleRight 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        @keyframes riffleLeft {
+            0% { transform: translate(-18px, 6px) rotate(-14deg); opacity: 0; }
+            22% { transform: translate(-24px, -4px) rotate(-18deg); opacity: 1; }
+            48% { transform: translate(18px, -8px) rotate(-4deg); }
+            72% { transform: translate(22px, 0) rotate(0deg); opacity: 1; }
+            100% { transform: translate(28px, 0) rotate(0deg) scale(0.92); opacity: 0; }
+        }
+        @keyframes riffleRight {
+            0% { transform: translate(18px, 6px) rotate(14deg); opacity: 0; }
+            22% { transform: translate(24px, -4px) rotate(18deg); opacity: 1; }
+            48% { transform: translate(-18px, -12px) rotate(4deg); }
+            72% { transform: translate(-22px, 0) rotate(0deg); opacity: 1; }
+            100% { transform: translate(-28px, 0) rotate(0deg) scale(0.92); opacity: 0; }
+        }
+
+        /* Flying deal & fold cards (GPU transform only) */
+        .fx-fly-card {
+            position: fixed;
+            width: 34px;
+            height: 48px;
+            margin-left: -17px;
+            margin-top: -24px;
+            border-radius: 5px;
+            border: 1.5px solid #f7f3e8;
+            background:
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 6px),
+                repeating-linear-gradient(-45deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 6px),
+                linear-gradient(155deg, #b83028 0%, #8e1e18 100%);
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.44);
+            will-change: transform, opacity;
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+        }
+        .fx-fly-card.is-fold {
+            transition: transform 0.32s cubic-bezier(0.32, 0.72, 0.2, 1), opacity 0.30s ease;
+        }
+
+        /* Gold tactile flying chip stacks */
+        .fx-chip-stack {
+            position: fixed;
+            width: 18px;
+            height: 18px;
+            margin-left: -9px;
+            margin-top: -9px;
+            will-change: transform, opacity;
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+        }
+        .fx-chip-disc {
+            position: absolute;
+            left: 0;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #fff7d6 0%, #dfc068 48%, #8f6b24 100%);
+            border: 1.5px dashed rgba(255, 248, 220, 0.9);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(105, 76, 18, 0.85);
+        }
+
+        /* Check double felt-knock ripple */
+        .fx-check-ripple {
+            position: fixed;
+            width: 56px;
+            height: 56px;
+            margin-left: -28px;
+            margin-top: -28px;
+            border-radius: 50%;
+            border: 2px solid rgba(214, 182, 105, 0.82);
+            animation: knockRipple 0.42s ease-out forwards;
+        }
+        .fx-check-ripple.is-second {
+            animation-delay: 0.11s;
+            opacity: 0;
+        }
+        @keyframes knockRipple {
+            0% { transform: scale(0.45); opacity: 0.9; }
+            100% { transform: scale(1.65); opacity: 0; }
+        }
+        .fx-check-tag {
+            position: fixed;
+            transform: translate(-50%, -100%);
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(16, 28, 21, 0.92);
+            border: 1px solid rgba(214, 182, 105, 0.48);
+            color: var(--brass);
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+            animation: knockTagFloat 0.65s ease-out forwards;
+        }
+        @keyframes knockTagFloat {
+            0% { opacity: 0; transform: translate(-50%, -60%) scale(0.9); }
+            22% { opacity: 1; transform: translate(-50%, -115%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -165%) scale(0.96); }
+        }
+
+        /* 3D card flip reveal for Flop / Turn / River & Hero Peek */
+        @keyframes cardFlipReveal {
+            0% {
+                opacity: 0.35;
+                transform: perspective(560px) rotateY(96deg) translateY(-10px) scale(0.92);
+            }
+            55% {
+                opacity: 1;
+                transform: perspective(560px) rotateY(-8deg) translateY(0) scale(1.03);
+            }
+            100% {
+                opacity: 1;
+                transform: perspective(560px) rotateY(0deg) translateY(0) scale(1);
+            }
+        }
+        .playing-card.is-peek-back {
+            background:
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 7px),
+                repeating-linear-gradient(-45deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 7px),
+                linear-gradient(155deg, #b83028 0%, #8e1e18 100%) !important;
+            border: 2.5px solid #faf6ed !important;
+            transform: perspective(600px) rotateY(180deg);
+        }
+        .playing-card.is-peek-back > * { opacity: 0 !important; }
+        #hero-hand-wrap, .m-hero-cards { perspective: 700px; }
+        #hero-hand-wrap .playing-card, .m-hero-cards .playing-card {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+        }
+        #hero-hand-wrap.is-peeking .playing-card {
+            transform: translateY(-6px) scale(1.02);
+        }
+
+        /* Showdown Winner Seat Halo & Softened Non-winners */
+        .player-card.is-winner-seat {
+            border-color: var(--brass) !important;
+            box-shadow: 0 0 0 2px rgba(214, 182, 105, 0.65), 0 0 28px rgba(214, 182, 105, 0.42) !important;
+            animation: winnerHalo 1.8s ease-in-out infinite;
+        }
+        @keyframes winnerHalo {
+            0%, 100% { box-shadow: 0 0 0 2px rgba(214, 182, 105, 0.48), 0 0 18px rgba(214, 182, 105, 0.28); }
+            50% { box-shadow: 0 0 0 3px rgba(214, 182, 105, 0.85), 0 0 34px rgba(214, 182, 105, 0.54); }
+        }
+        .player-card.is-sd-loser { opacity: 0.72; }
+        .m-opp.is-winner-seat .m-opp-avatar-wrap {
+            border-radius: 50%;
+            box-shadow: 0 0 0 2.5px var(--brass), 0 0 18px rgba(214, 182, 105, 0.52);
+        }
+        .m-hero-card.is-winner-seat {
+            border-color: var(--brass) !important;
+            box-shadow: 0 0 0 2px rgba(214, 182, 105, 0.65), 0 0 24px rgba(214, 182, 105, 0.4) !important;
+        }
+
+        /* Ceremonial Showdown Stage Card */
+        .showdown-stage {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 70px 16px 210px;
+            pointer-events: none;
+            z-index: 158;
+        }
+        .showdown-stage.is-collapsed {
+            align-items: flex-start;
+            justify-content: flex-end;
+            padding: 66px 20px 16px;
+        }
+        .sd-stage-card {
+            pointer-events: auto;
+            width: min(548px, calc(100vw - 24px));
+            max-height: min(62dvh, 460px);
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            padding: 14px 18px 12px;
+            border-radius: 22px;
+            background: linear-gradient(180deg, rgba(22, 39, 29, 0.96) 0%, rgba(13, 24, 18, 0.96) 100%);
+            border: 1.5px solid rgba(214, 182, 105, 0.58);
+            box-shadow: 0 24px 62px rgba(0, 0, 0, 0.66), inset 0 1px 0 rgba(214, 182, 105, 0.28);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            animation: sdStageIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            overflow: hidden;
+        }
+        @keyframes sdStageIn {
+            from { opacity: 0; transform: translateY(14px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .sd-stage-pill {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(17, 30, 22, 0.94);
+            border: 1px solid rgba(214, 182, 105, 0.52);
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+            font-size: 12.5px;
+            color: var(--text);
+            cursor: pointer;
+        }
+        .sd-stage-pill strong { color: var(--brass); }
+        .sd-stage-pill .sd-pill-win { color: #6ee7b7; font-weight: 700; font-variant-numeric: tabular-nums; }
+        .sd-stage-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .sd-stage-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+        .sd-stage-badge {
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: rgba(214, 182, 105, 0.16);
+            border: 1px solid rgba(214, 182, 105, 0.45);
+            color: var(--brass);
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .sd-stage-pot {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .sd-stage-toggle {
+            height: 26px;
+            padding: 0 10px;
+            border-radius: 999px;
+            background: rgba(236, 231, 219, 0.06);
+            border: 1px solid rgba(236, 231, 219, 0.14);
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .sd-stage-toggle:hover { color: var(--text); border-color: rgba(214, 182, 105, 0.45); }
+
+        .sd-stage-board {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 12px;
+            background: rgba(9, 17, 12, 0.62);
+            border: 1px solid rgba(236, 231, 219, 0.08);
+        }
+        .sd-mini-card {
+            width: 34px;
+            height: 47px;
+            border-radius: 6px;
+            background: #f4efe3;
+            border: 1.5px solid rgba(20, 29, 23, 0.18);
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 3px 2px 4px;
+            font-weight: 800;
+            line-height: 1;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+            flex-shrink: 0;
+            font-family: var(--font-ui);
+        }
+        .sd-mini-card .gr { font-size: 12px; letter-spacing: -0.04em; }
+        .sd-mini-card .gs { font-size: 15px; line-height: 0.9; }
+        .sd-mini-card.s-s { color: var(--suit-spade); }
+        .sd-mini-card.s-h { color: var(--suit-heart); }
+        .sd-mini-card.s-d { color: var(--suit-diamond); }
+        .sd-mini-card.s-c { color: var(--suit-club); }
+        .sd-mini-card.is-win-card {
+            border-color: var(--brass);
+            box-shadow: 0 0 0 2px rgba(214, 182, 105, 0.48), 0 4px 12px rgba(0, 0, 0, 0.38);
+            transform: translateY(-2px);
+        }
+        .sd-mini-card.is-loser-best {
+            border-color: rgba(236, 231, 219, 0.52);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.34);
+        }
+        .sd-mini-card.is-dim-card { opacity: 0.42; }
+        .sd-mini-card.is-back {
+            background:
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 6px),
+                repeating-linear-gradient(-45deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 6px),
+                linear-gradient(155deg, #b83028 0%, #8e1e18 100%);
+            border-color: #faf6ed;
+        }
+
+        .sd-stage-rows {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+            min-height: 0;
+            padding-right: 2px;
+        }
+        .sd-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto auto;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 11px;
+            border-radius: 14px;
+            background: #0e1a13;
+            border: 1px solid rgba(236, 231, 219, 0.08);
+        }
+        .sd-row.is-winner {
+            background: linear-gradient(90deg, rgba(214, 182, 105, 0.14) 0%, rgba(18, 36, 26, 0.92) 100%);
+            border-color: rgba(214, 182, 105, 0.56);
+            box-shadow: 0 0 0 1px rgba(214, 182, 105, 0.18) inset;
+        }
+        .sd-row-player {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+        .sd-row-avatar { font-size: 26px; line-height: 1; flex-shrink: 0; }
+        .sd-row-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+        .sd-row-name-line {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 0;
+        }
+        .sd-row-name {
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sd-win-tag {
+            font-size: 9.5px;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: var(--brass);
+            color: var(--brass-ink);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        .sd-row-hand-name {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sd-row.is-winner .sd-row-hand-name { color: #f3dfb0; }
+        .sd-row-cards {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .sd-row-payout {
+            min-width: 66px;
+            text-align: right;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--text-dim);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .sd-row.is-winner .sd-row-payout { color: #6ee7b7; }
+        .sd-uncontested-note {
+            text-align: center;
+            font-size: 12.5px;
+            color: var(--text-muted);
+            padding: 4px 0;
+        }
+        .sd-stage-foot {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 6px;
+            border-top: 1px solid rgba(236, 231, 219, 0.08);
+        }
+        .sd-stage-foot-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        .sd-stage-bankrupt {
+            text-align: center;
+            font-size: 12px;
+            color: var(--brass);
+            background: rgba(214, 182, 105, 0.12);
+            border: 1px solid rgba(214, 182, 105, 0.28);
+            padding: 6px 10px;
+            border-radius: 9px;
+        }
+        @media (max-width: 680px) {
+            .showdown-stage { padding: 12px; }
+            .sd-stage-card { padding: 14px 13px 13px; max-height: 60dvh; border-radius: 18px; gap: 10px; }
+            .sd-mini-card { width: 30px; height: 42px; }
+            .sd-mini-card .gr { font-size: 11px; }
+            .sd-mini-card .gs { font-size: 13px; }
+            .sd-row { padding: 8px 9px; gap: 7px; }
+            .sd-row-avatar { font-size: 22px; }
+            .sd-row-name { font-size: 13px; }
+            .sd-row-payout { min-width: 54px; font-size: 13px; }
+            .showdown-stage.is-collapsed { justify-content: center; padding: 52px 12px 12px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .fx-shuffle-half, .fx-fly-card, .fx-chip-stack, .fx-check-ripple, .sd-stage-card {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+
     </style>
 </head>
 <body>
@@ -5993,6 +6477,8 @@
     <div id="allin-overlay" class="hidden"></div>
     <div id="standup-vignette" class="hidden" aria-hidden="true"></div>
     <div id="standup-wait-banner" class="standup-wait-banner hidden" role="status" aria-live="polite"></div>
+    <div id="fx-layer" aria-hidden="true"></div>
+    <div id="showdown-stage" class="showdown-stage hidden" role="status" aria-live="polite"></div>
 
     <!-- ========================= 首页 ========================= -->
     <main id="view-home" class="view-screen">
@@ -6374,7 +6860,7 @@
         <!-- 底部固定操作区 -->
         <footer class="game-footer">
             <div class="footer-inner">
-                <div id="hero-hand-wrap" onclick="this.classList.toggle('zoomed')" title="点击放大/还原手牌">
+                <div id="hero-hand-wrap" onclick="toggleHeroCardPeek(event)" ondblclick="this.classList.toggle('zoomed')" data-i18n-title="fx.peekHint" title="轻触翻牌/看牌 · 双击放大">
                     <div id="my-immersive-cards"></div>
                 </div>
 
@@ -6489,18 +6975,32 @@
             <button class="icon-close" onclick="closeAllDrawers()" aria-label="关闭">&times;</button>
         </div>
         <div class="drawer-body" style="overflow:hidden; position:relative;">
-            <div class="danmaku-switch-row">
+            <div class="danmaku-switch-row is-grid-2x2">
                 <div class="drawer-toggle-item">
                     <span data-i18n="chat.danmaku">飘屏弹幕</span>
-                    <label class="switch" style="transform:scale(0.82); transform-origin:center;">
+                    <label class="switch" style="transform:scale(0.78); transform-origin:right center;">
                         <input type="checkbox" id="toggle-danmaku" checked>
                         <span class="switch-track"></span>
                     </label>
                 </div>
                 <div class="drawer-toggle-item">
                     <span data-i18n="chat.sfx">音效</span>
-                    <label class="switch" style="transform:scale(0.82); transform-origin:center;">
+                    <label class="switch" style="transform:scale(0.78); transform-origin:right center;">
                         <input type="checkbox" id="toggle-sfx" checked onchange="setSfxEnabled(this.checked)">
+                        <span class="switch-track"></span>
+                    </label>
+                </div>
+                <div class="drawer-toggle-item">
+                    <span data-i18n="chat.haptic">震动</span>
+                    <label class="switch" style="transform:scale(0.78); transform-origin:right center;">
+                        <input type="checkbox" id="toggle-haptic" checked onchange="setHapticEnabled(this.checked)">
+                        <span class="switch-track"></span>
+                    </label>
+                </div>
+                <div class="drawer-toggle-item">
+                    <span data-i18n="chat.ambient">环境音</span>
+                    <label class="switch" style="transform:scale(0.78); transform-origin:right center;">
+                        <input type="checkbox" id="toggle-ambient" checked onchange="setAmbientEnabled(this.checked)">
                         <span class="switch-track"></span>
                     </label>
                 </div>
@@ -7124,6 +7624,17 @@
             "chat.title": "牌桌闲聊",
             "chat.danmaku": "飘屏弹幕",
             "chat.sfx": "音效",
+            "chat.haptic": "震动",
+            "chat.ambient": "环境音",
+            "fx.checkKnock": "过牌",
+            "fx.peekHint": "轻触翻牌/看牌 · 双击放大",
+            "sdStage.title": "摊牌决胜",
+            "sdStage.uncontested": "对手弃牌 · 直接收池",
+            "sdStage.pot": "底池 ¥{amt}",
+            "sdStage.foldedOthers": "其余玩家已弃牌，底池直接归胜者所有。",
+            "sdStage.hide": "收起看桌",
+            "sdStage.show": "展开摊牌",
+            "sdStage.winnerBadge": "胜出",
             "chat.placeholder": "输入消息...",
             "chat.send": "发送",
             "menu.hostTitle": "房主菜单",
@@ -7429,6 +7940,17 @@
             "chat.title": "Table Chat",
             "chat.danmaku": "Danmaku",
             "chat.sfx": "SFX",
+            "chat.haptic": "Haptics",
+            "chat.ambient": "Ambience",
+            "fx.checkKnock": "CHECK",
+            "fx.peekHint": "Tap to flip/peek · Double-tap to zoom",
+            "sdStage.title": "Showdown",
+            "sdStage.uncontested": "Pot Won · All Folded",
+            "sdStage.pot": "Pot ¥{amt}",
+            "sdStage.foldedOthers": "Everyone else folded — pot awarded directly.",
+            "sdStage.hide": "Hide",
+            "sdStage.show": "Showdown",
+            "sdStage.winnerBadge": "WIN",
             "chat.placeholder": "Type a message...",
             "chat.send": "Send",
             "menu.hostTitle": "Host Menu",
@@ -7734,6 +8256,17 @@
             "chat.title": "テーブルチャット",
             "chat.danmaku": "弾幕表示",
             "chat.sfx": "効果音",
+            "chat.haptic": "振動",
+            "chat.ambient": "環境音",
+            "fx.checkKnock": "チェック",
+            "fx.peekHint": "タップで裏返す/確認・ダブルタップで拡大",
+            "sdStage.title": "ショーダウン",
+            "sdStage.uncontested": "全員フォールド・獲得",
+            "sdStage.pot": "ポット ¥{amt}",
+            "sdStage.foldedOthers": "他の全員がフォールドしました。",
+            "sdStage.hide": "閉じる",
+            "sdStage.show": "結果表示",
+            "sdStage.winnerBadge": "勝利",
             "chat.placeholder": "メッセージを入力...",
             "chat.send": "送信",
             "menu.hostTitle": "ホストメニュー",
@@ -8039,6 +8572,17 @@
             "chat.title": "Chat de table",
             "chat.danmaku": "Bandeaux",
             "chat.sfx": "Sons",
+            "chat.haptic": "Vibrations",
+            "chat.ambient": "Ambiance",
+            "fx.checkKnock": "PAROLE",
+            "fx.peekHint": "Touchez pour retourner · Double tap pour zoomer",
+            "sdStage.title": "Abattage",
+            "sdStage.uncontested": "Tous couchés · Pot remporté",
+            "sdStage.pot": "Pot ¥{amt}",
+            "sdStage.foldedOthers": "Tous les adversaires se sont couchés.",
+            "sdStage.hide": "Masquer",
+            "sdStage.show": "Résultat",
+            "sdStage.winnerBadge": "GAGNANT",
             "chat.placeholder": "Écrire un message...",
             "chat.send": "Envoyer",
             "menu.hostTitle": "Menu hôte",
@@ -9166,9 +9710,28 @@
             return v === null ? true : v === "1";
         } catch (e) { return true; }
     })();
-    let lastLocalSfxAt = { check: 0, fold: 0, allin: 0 };
+    let hapticEnabled = (() => {
+        try {
+            const v = localStorage.getItem("cb_poker_haptic");
+            return v === null ? true : v === "1";
+        } catch (e) { return true; }
+    })();
+    let ambientEnabled = (() => {
+        try {
+            const v = localStorage.getItem("cb_poker_ambient");
+            return v === null ? true : v === "1";
+        } catch (e) { return true; }
+    })();
+    let ambientGainNode = null;
+    let ambientSrcNode = null;
+    let lastLocalSfxAt = { check: 0, fold: 0, allin: 0, chip: 0, flip: 0, deal: 0, shuffle: 0, turn: 0, showdown: 0 };
     let prevFoldedSet = new Set();
+    let prevBetsMap = new Map();
+    let prevTurnKey = "";
     let localCheckTime = 0;
+    let lastShowdownFxKey = "";
+    let showdownCollapsed = false;
+    let heroCardsPeekHidden = false;
 
     function getSfxContext() {
         const AudioCtor = window.AudioContext || window.webkitAudioContext;
@@ -9188,11 +9751,71 @@
         return sfxCtx;
     }
 
+    function syncAmbientLoop() {
+        if (!ambientEnabled) {
+            if (ambientGainNode && sfxCtx) {
+                try {
+                    const t = sfxCtx.currentTime;
+                    ambientGainNode.gain.cancelScheduledValues(t);
+                    ambientGainNode.gain.setTargetAtTime(0.0001, t, 0.18);
+                } catch (e) {}
+            }
+            return;
+        }
+        const ctx = getSfxContext();
+        if (!ctx) return;
+        try {
+            if (!ambientSrcNode) {
+                // Ultra-subtle private club room tone: filtered brown noise (leather/felt warmth, no harsh hiss)
+                const len = Math.floor(ctx.sampleRate * 3.0);
+                const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+                const ch = buf.getChannelData(0);
+                let lastOut = 0;
+                for (let i = 0; i < len; i++) {
+                    const white = Math.random() * 2 - 1;
+                    ch[i] = (lastOut + 0.02 * white) / 1.02;
+                    lastOut = ch[i];
+                    ch[i] *= 2.4;
+                }
+                const ns = ctx.createBufferSource();
+                ns.buffer = buf;
+                ns.loop = true;
+
+                const lp = ctx.createBiquadFilter();
+                lp.type = "lowpass";
+                lp.frequency.setValueAtTime(195, ctx.currentTime);
+                lp.Q.setValueAtTime(0.7, ctx.currentTime);
+
+                const hp = ctx.createBiquadFilter();
+                hp.type = "highpass";
+                hp.frequency.setValueAtTime(42, ctx.currentTime);
+
+                const ag = ctx.createGain();
+                ag.gain.setValueAtTime(0.0001, ctx.currentTime);
+
+                ns.connect(hp).connect(lp).connect(ag).connect(ctx.destination);
+                ns.start();
+                ambientSrcNode = ns;
+                ambientGainNode = ag;
+            }
+            if (ambientGainNode) {
+                const t = ctx.currentTime;
+                ambientGainNode.gain.cancelScheduledValues(t);
+                ambientGainNode.gain.setTargetAtTime(0.028, t, 0.28);
+            }
+        } catch (e) {}
+    }
+
     function initSfxControls() {
-        const el = document.getElementById("toggle-sfx");
-        if (el) el.checked = sfxEnabled;
+        const elSfx = document.getElementById("toggle-sfx");
+        const elHap = document.getElementById("toggle-haptic");
+        const elAmb = document.getElementById("toggle-ambient");
+        if (elSfx) elSfx.checked = sfxEnabled;
+        if (elHap) elHap.checked = hapticEnabled;
+        if (elAmb) elAmb.checked = ambientEnabled;
         const unlock = () => {
-            if (sfxEnabled) getSfxContext();
+            if (sfxEnabled || ambientEnabled) getSfxContext();
+            if (ambientEnabled) syncAmbientLoop();
         };
         document.addEventListener("pointerdown", unlock, { once: true, passive: true });
         document.addEventListener("keydown", unlock, { once: true, passive: true });
@@ -9203,7 +9826,23 @@
         try { localStorage.setItem("cb_poker_sfx", sfxEnabled ? "1" : "0"); } catch (e) {}
         const el = document.getElementById("toggle-sfx");
         if (el) el.checked = sfxEnabled;
-        if (sfxEnabled) playPokerSfx("check", true);
+        if (sfxEnabled) playPokerSfx("turn", true);
+    }
+
+    function setHapticEnabled(on) {
+        hapticEnabled = !!on;
+        try { localStorage.setItem("cb_poker_haptic", hapticEnabled ? "1" : "0"); } catch (e) {}
+        const el = document.getElementById("toggle-haptic");
+        if (el) el.checked = hapticEnabled;
+        if (hapticEnabled) triggerHaptic(20);
+    }
+
+    function setAmbientEnabled(on) {
+        ambientEnabled = !!on;
+        try { localStorage.setItem("cb_poker_ambient", ambientEnabled ? "1" : "0"); } catch (e) {}
+        const el = document.getElementById("toggle-ambient");
+        if (el) el.checked = ambientEnabled;
+        syncAmbientLoop();
     }
 
     function playKnock(ctx, t0, vol) {
@@ -9382,11 +10021,124 @@
                     o.start(ts);
                     o.stop(ts + 0.24);
                 });
+            } else if (kind === "deal") {
+                // Crisp short paper-slide friction across felt
+                if (sfxNoiseBuf) {
+                    const jitter = 0.92 + Math.random() * 0.16;
+                    const ns = ctx.createBufferSource();
+                    ns.buffer = sfxNoiseBuf;
+                    const bp = ctx.createBiquadFilter();
+                    bp.type = "bandpass";
+                    bp.frequency.setValueAtTime(3200 * jitter, t0);
+                    bp.frequency.exponentialRampToValueAtTime(1100 * jitter, t0 + 0.068);
+                    bp.Q.setValueAtTime(1.8, t0);
+                    const g = ctx.createGain();
+                    g.gain.setValueAtTime(0.0001, t0);
+                    g.gain.linearRampToValueAtTime(0.16, t0 + 0.009);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.082);
+                    ns.connect(bp).connect(g).connect(ctx.destination);
+                    ns.start(t0);
+                    ns.stop(t0 + 0.09);
+                }
+            } else if (kind === "flip") {
+                // Natural single card turn snap-flick
+                if (sfxNoiseBuf) {
+                    const ns = ctx.createBufferSource();
+                    ns.buffer = sfxNoiseBuf;
+                    const bp = ctx.createBiquadFilter();
+                    bp.type = "bandpass";
+                    bp.frequency.setValueAtTime(2700, t0);
+                    bp.frequency.exponentialRampToValueAtTime(920, t0 + 0.085);
+                    bp.Q.setValueAtTime(2.2, t0);
+                    const g = ctx.createGain();
+                    g.gain.setValueAtTime(0.0001, t0);
+                    g.gain.linearRampToValueAtTime(0.19, t0 + 0.011);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.095);
+                    ns.connect(bp).connect(g).connect(ctx.destination);
+                    ns.start(t0);
+                    ns.stop(t0 + 0.11);
+                }
+                const snap = ctx.createOscillator();
+                const sg = ctx.createGain();
+                snap.type = "triangle";
+                snap.frequency.setValueAtTime(310, t0 + 0.018);
+                snap.frequency.exponentialRampToValueAtTime(125, t0 + 0.06);
+                sg.gain.setValueAtTime(0.0001, t0 + 0.018);
+                sg.gain.linearRampToValueAtTime(0.09, t0 + 0.024);
+                sg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.07);
+                snap.connect(sg).connect(ctx.destination);
+                snap.start(t0 + 0.018);
+                snap.stop(t0 + 0.075);
+            } else if (kind === "shuffle") {
+                // Realistic riffle shuffle burst (11 staggered card snaps + gentle bridge pat)
+                for (let i = 0; i < 11; i++) {
+                    const ts = t0 + i * 0.026 + (i % 2) * 0.006;
+                    if (sfxNoiseBuf) {
+                        const ns = ctx.createBufferSource();
+                        ns.buffer = sfxNoiseBuf;
+                        const bp = ctx.createBiquadFilter();
+                        bp.type = "bandpass";
+                        bp.frequency.setValueAtTime(2400 + (i % 4) * 420, ts);
+                        bp.Q.setValueAtTime(3.2, ts);
+                        const g = ctx.createGain();
+                        g.gain.setValueAtTime(0.0001, ts);
+                        g.gain.linearRampToValueAtTime(0.11 + (i % 3) * 0.02, ts + 0.004);
+                        g.gain.exponentialRampToValueAtTime(0.0001, ts + 0.026);
+                        ns.connect(bp).connect(g).connect(ctx.destination);
+                        ns.start(ts);
+                        ns.stop(ts + 0.03);
+                    }
+                }
+                playKnock(ctx, t0 + 0.34, 0.11);
+            } else if (kind === "chip") {
+                // Weighty ceramic chip clack(s), count scales with stack size (stepRatio used as count >= 1)
+                const clicks = Math.max(1, Math.min(4, Math.round(stepRatio || 2)));
+                for (let i = 0; i < clicks; i++) {
+                    const ts = t0 + i * 0.044;
+                    playChipClack(ctx, ts, 2750 + i * 380, 0.20 - i * 0.025);
+                    playKnock(ctx, ts + 0.004, 0.065);
+                }
+            } else if (kind === "turn") {
+                // Soft calm matte-club reminder chime (C5 -> E5)
+                [523.25, 659.25].forEach((hz, i) => {
+                    const o = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    o.type = "sine";
+                    const ts = t0 + i * 0.075;
+                    o.frequency.setValueAtTime(hz, ts);
+                    g.gain.setValueAtTime(0.0001, ts);
+                    g.gain.linearRampToValueAtTime(i === 0 ? 0.095 : 0.075, ts + 0.015);
+                    g.gain.exponentialRampToValueAtTime(0.0001, ts + 0.32);
+                    o.connect(g).connect(ctx.destination);
+                    o.start(ts);
+                    o.stop(ts + 0.35);
+                });
+            } else if (kind === "showdown") {
+                // Ceremonial chip settle cascade + warm muted-brass resolve chord
+                [0.00, 0.045, 0.095, 0.15].forEach((dt, idx) => playChipClack(ctx, t0 + dt, 2900 + idx * 340, 0.17));
+                const lp = ctx.createBiquadFilter();
+                lp.type = "lowpass";
+                lp.frequency.setValueAtTime(860, t0 + 0.05);
+                lp.frequency.exponentialRampToValueAtTime(340, t0 + 0.95);
+                const cg = ctx.createGain();
+                cg.gain.setValueAtTime(0.0001, t0 + 0.05);
+                cg.gain.linearRampToValueAtTime(0.085, t0 + 0.12);
+                cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.0);
+                lp.connect(cg).connect(ctx.destination);
+                [220, 277.18, 329.63, 440].forEach(hz => {
+                    const o = ctx.createOscillator();
+                    o.type = "triangle";
+                    o.frequency.setValueAtTime(hz, t0 + 0.05);
+                    o.connect(lp);
+                    o.start(t0 + 0.05);
+                    o.stop(t0 + 1.02);
+                });
             }
         } catch (e) {}
     }
 
     function triggerHaptic(pattern) {
+        if (!hapticEnabled) return;
         try {
             if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
             if (navigator && typeof navigator.vibrate === "function") {
@@ -9442,21 +10194,25 @@
         heroCards.addEventListener("touchstart", (e) => {
             if (!document.body.classList.contains("is-mobile-portrait")) return;
             if (!e.touches || e.touches.length !== 1) return;
+            const hasFaceCards = !!heroCards.querySelector(".playing-card:not(.back)");
             const ctx = getMobileHeroTurnContext();
-            if (!ctx) return;
+            if (!ctx && !hasFaceCards) return;
             heroCards.classList.remove("is-snapping", "is-tossing");
             swipe = {
                 x0: e.touches[0].clientX,
                 y0: e.touches[0].clientY,
                 dy: 0,
                 dx: 0,
+                t0: Date.now(),
+                canFold: !!ctx,
+                canPeek: hasFaceCards,
                 armed: false,
                 dragging: false
             };
         }, { passive: true });
 
         heroCards.addEventListener("touchmove", (e) => {
-            if (!swipe || !document.body.classList.contains("is-mobile-portrait")) return;
+            if (!swipe || !swipe.canFold || !document.body.classList.contains("is-mobile-portrait")) return;
             if (!e.touches || e.touches.length !== 1) return;
             const t0 = e.touches[0];
             const dx = t0.clientX - swipe.x0;
@@ -9485,13 +10241,18 @@
             }
         }, { passive: false });
 
-        const finishSwipe = () => {
+        const finishSwipe = (ev) => {
             if (!swipe) return;
             const s = swipe;
             swipe = null;
             const pill = document.getElementById("m-swipe-pill");
             if (pill) pill.classList.remove("show", "ready");
-            const isValidFold = s.dragging && s.dy <= -FOLD_THRESHOLD && Math.abs(s.dy) > Math.abs(s.dx) * 1.2;
+            const isShortTap = ev && ev.type === "touchend" && !s.dragging && Math.hypot(s.dx, s.dy) < 10 && (Date.now() - s.t0) < 350;
+            if (isShortTap && s.canPeek) {
+                toggleHeroCardPeek(ev);
+                return;
+            }
+            const isValidFold = s.canFold && s.dragging && s.dy <= -FOLD_THRESHOLD && Math.abs(s.dy) > Math.abs(s.dx) * 1.2;
             const ctx = isValidFold ? getMobileHeroTurnContext() : null;
             if (isValidFold && ctx) {
                 triggerHaptic([38, 30, 58]);
@@ -10063,12 +10824,403 @@
         }, durMs + 60);
     }
 
+
+    // -------------------------------------------------------------------------
+    // 物理动作反馈（洗牌/发牌/翻牌/看牌/筹码滑动/弃牌飞走/敲桌波纹/摊牌仪式舞台）
+    // -------------------------------------------------------------------------
+    function prefersReducedMotion() {
+        return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
+
+    function getPotCenterPoint() {
+        const potEl = document.body.classList.contains("is-mobile-portrait")
+            ? document.getElementById("m-pot-val")
+            : document.getElementById("ui-pot");
+        if (potEl) {
+            const r = potEl.getBoundingClientRect();
+            if (r.width > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        }
+        return { x: window.innerWidth / 2, y: window.innerHeight * 0.42 };
+    }
+
+    function getSeatCenterPoint(seatIndex, isHero = false) {
+        if (document.body.classList.contains("is-mobile-portrait")) {
+            if (isHero) {
+                const el = document.getElementById("m-hero-card");
+                if (el) {
+                    const r = el.getBoundingClientRect();
+                    if (r.width > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+                }
+            } else {
+                const el = document.querySelector(`#m-opponents .m-opp[data-seat="${seatIndex}"]`);
+                if (el) {
+                    const r = el.getBoundingClientRect();
+                    if (r.width > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+                }
+            }
+        } else {
+            const el = document.querySelector(`#players-layer .player-seat[data-seat-index="${seatIndex}"] .player-card`);
+            if (el) {
+                const r = el.getBoundingClientRect();
+                if (r.width > 0) return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+            }
+        }
+        return getPotCenterPoint();
+    }
+
+    function computeChipStackCount(amount, bigBlind) {
+        const bb = Number(bigBlind) > 0 ? Number(bigBlind) : 0.5;
+        const ratio = Number(amount) / bb;
+        if (ratio >= 20) return 8;
+        if (ratio >= 8) return 6;
+        if (ratio >= 3) return 4;
+        return 2;
+    }
+
+    function playChipGlide(fromPt, toPt, chipCount = 3, delayMs = 0) {
+        const layer = document.getElementById("fx-layer");
+        if (!layer || prefersReducedMotion()) return;
+        const stacks = chipCount >= 7 ? 2 : 1;
+        for (let s = 0; s < stacks; s++) {
+            const perStack = stacks === 2 ? Math.ceil(chipCount / 2) : chipCount;
+            const el = document.createElement("div");
+            el.className = "fx-chip-stack";
+            el.style.left = `${fromPt.x + (s - (stacks - 1) / 2) * 14}px`;
+            el.style.top = `${fromPt.y}px`;
+            let inner = "";
+            for (let i = 0; i < perStack; i++) {
+                inner += `<span class="fx-chip-disc" style="top:${-i * 3.2}px;"></span>`;
+            }
+            el.innerHTML = inner;
+            layer.appendChild(el);
+            const dx = toPt.x - fromPt.x;
+            const dy = toPt.y - fromPt.y;
+            const dMs = delayMs + s * 45;
+            setTimeout(() => {
+                requestAnimationFrame(() => {
+                    el.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(0.95)`;
+                });
+            }, dMs);
+            setTimeout(() => {
+                el.style.opacity = "0";
+            }, dMs + 280);
+            setTimeout(() => el.remove(), dMs + 560);
+        }
+    }
+
+    function playShuffleAnimation() {
+        const layer = document.getElementById("fx-layer");
+        playPokerSfx("shuffle", true);
+        if (!layer || prefersReducedMotion()) return;
+        const pt = getPotCenterPoint();
+        const wrap = document.createElement("div");
+        wrap.className = "fx-shuffle-wrap";
+        wrap.style.left = `${pt.x}px`;
+        wrap.style.top = `${pt.y}px`;
+        wrap.innerHTML = `<div class="fx-shuffle-half is-left"></div><div class="fx-shuffle-half is-right"></div>`;
+        layer.appendChild(wrap);
+        setTimeout(() => wrap.remove(), 600);
+    }
+
+    function playDealCardsFlight(playersArray, dealerIndex) {
+        const layer = document.getElementById("fx-layer");
+        const activeSeated = (playersArray || []).filter(p => p && p.seatIndex !== -1 && !p.isOut && !p.isSpectating && !p.isKicked);
+        if (activeSeated.length === 0) return;
+        activeSeated.sort((a, b) => {
+            const da = (a.seatIndex - dealerIndex + MAX_SEATS) % MAX_SEATS;
+            const db = (b.seatIndex - dealerIndex + MAX_SEATS) % MAX_SEATS;
+            return da - db;
+        });
+        const origin = getPotCenterPoint();
+        activeSeated.slice(0, 10).forEach((p, idx) => {
+            const isHero = p.name === myName;
+            const delay = idx * 65;
+            setTimeout(() => playPokerSfx("deal", true), delay);
+            if (!layer || prefersReducedMotion()) return;
+            const target = getSeatCenterPoint(p.seatIndex, isHero);
+            const card = document.createElement("div");
+            card.className = "fx-fly-card";
+            card.style.left = `${origin.x}px`;
+            card.style.top = `${origin.y}px`;
+            layer.appendChild(card);
+            const dx = target.x - origin.x;
+            const dy = target.y - origin.y;
+            const rot = (idx % 2 === 0 ? 1 : -1) * 14;
+            setTimeout(() => {
+                requestAnimationFrame(() => {
+                    card.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${rot}deg) scale(0.92)`;
+                });
+            }, delay);
+            setTimeout(() => { card.style.opacity = "0"; }, delay + 230);
+            setTimeout(() => card.remove(), delay + 520);
+        });
+    }
+
+    function playFoldCardSlide(seatIndex, isHero = false) {
+        const layer = document.getElementById("fx-layer");
+        if (!layer || prefersReducedMotion()) return;
+        const fromPt = getSeatCenterPoint(seatIndex, isHero);
+        const toPt = getPotCenterPoint();
+        [0, 1].forEach(i => {
+            const card = document.createElement("div");
+            card.className = "fx-fly-card is-fold";
+            card.style.left = `${fromPt.x + (i * 8 - 4)}px`;
+            card.style.top = `${fromPt.y}px`;
+            layer.appendChild(card);
+            const dx = toPt.x - fromPt.x;
+            const dy = toPt.y - fromPt.y;
+            setTimeout(() => {
+                requestAnimationFrame(() => {
+                    card.style.transform = `translate3d(${dx}px, ${dy}px, 0) rotate(${i === 0 ? -18 : 22}deg) scale(0.76)`;
+                    card.style.opacity = "0";
+                });
+            }, i * 35);
+            setTimeout(() => card.remove(), 420);
+        });
+    }
+
+    function playCheckRipple(seatIndex, isHero = false) {
+        const layer = document.getElementById("fx-layer");
+        if (!layer || prefersReducedMotion()) return;
+        const pt = getSeatCenterPoint(seatIndex, isHero);
+        const r1 = document.createElement("div");
+        r1.className = "fx-check-ripple";
+        r1.style.left = `${pt.x}px`;
+        r1.style.top = `${pt.y}px`;
+        const r2 = document.createElement("div");
+        r2.className = "fx-check-ripple is-second";
+        r2.style.left = `${pt.x}px`;
+        r2.style.top = `${pt.y}px`;
+        const tag = document.createElement("div");
+        tag.className = "fx-check-tag";
+        tag.style.left = `${pt.x}px`;
+        tag.style.top = `${pt.y - 16}px`;
+        tag.textContent = t("fx.checkKnock");
+        layer.appendChild(r1);
+        layer.appendChild(r2);
+        layer.appendChild(tag);
+        setTimeout(() => { r1.remove(); r2.remove(); tag.remove(); }, 720);
+    }
+
+    function playPotToWinnersGlide(winners) {
+        if (!winners || winners.length === 0) return;
+        const origin = getPotCenterPoint();
+        winners.forEach((w, idx) => {
+            const target = getSeatCenterPoint(w.seatIndex, w.name === myName);
+            playChipGlide(origin, target, 6, idx * 90);
+        });
+    }
+
+    function toggleHeroCardPeek(ev) {
+        if (ev && ev.target && ev.target.closest("button")) return;
+        const cards = Array.from(document.querySelectorAll("#my-immersive-cards .playing-card:not(.back), #m-hero-cards .playing-card:not(.back)"));
+        if (cards.length === 0) return;
+        if (latestGameState && latestGameState.game && latestGameState.game.status === "SHOWDOWN") return;
+        heroCardsPeekHidden = !heroCardsPeekHidden;
+        cards.forEach(el => {
+            el.classList.toggle("is-peek-back", heroCardsPeekHidden);
+        });
+        const hw = document.getElementById("hero-hand-wrap");
+        if (hw) hw.classList.toggle("is-peeking", heroCardsPeekHidden);
+        playPokerSfx("flip", true);
+        triggerHaptic(12);
+    }
+
+    // Best 5-card subset finder for Showdown highlighting (uses existing eval5Packed)
+    function findBest5Result(cardStrs, shortDeck) {
+        const codes = [];
+        const validStrs = [];
+        (cardStrs || []).forEach(s => {
+            const code = encodeCalcCard(s);
+            if (code !== null) { codes.push(code); validStrs.push(s); }
+        });
+        if (codes.length < 5) return null;
+        let bestScore = -1;
+        let bestSet = new Set();
+        const n = codes.length;
+        for (let a = 0; a < n - 4; a++) {
+            const ca = decodeCalcCard(codes[a]);
+            for (let b = a + 1; b < n - 3; b++) {
+                const cb = decodeCalcCard(codes[b]);
+                for (let c = b + 1; c < n - 2; c++) {
+                    const cc = decodeCalcCard(codes[c]);
+                    for (let d = c + 1; d < n - 1; d++) {
+                        const cd = decodeCalcCard(codes[d]);
+                        for (let e = d + 1; e < n; e++) {
+                            const ce = decodeCalcCard(codes[e]);
+                            const sc = eval5Packed(ca.r, ca.s, cb.r, cb.s, cc.r, cc.s, cd.r, cd.s, ce.r, ce.s, shortDeck);
+                            if (sc > bestScore) {
+                                bestScore = sc;
+                                bestSet = new Set([validStrs[a], validStrs[b], validStrs[c], validStrs[d], validStrs[e]]);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        const dispCat = scoreToDisplayCat(bestScore, shortDeck);
+        const isRoyal = bestScore === ((8 << 20) | (12 << 16));
+        const labelKey = catToLabelKey(dispCat, isRoyal);
+        return { score: bestScore, dispCat, isRoyal, label: t(labelKey), winCards: bestSet };
+    }
+
+    function sdMiniCardHtml(cardStr, winSet, isWinnerRow = true) {
+        const info = parseCard(cardStr);
+        if (info.hidden) return `<span class="sd-mini-card is-back"></span>`;
+        const sCls = info.suit === '♠' ? 's-s' : (info.suit === '♥' ? 's-h' : (info.suit === '♦' ? 's-d' : 's-c'));
+        const isBest = winSet ? winSet.has(cardStr) : false;
+        const isDim = winSet && winSet.size > 0 && !isBest;
+        const hiCls = isBest ? (isWinnerRow ? "is-win-card" : "is-loser-best") : (isDim ? "is-dim-card" : "");
+        return `<span class="sd-mini-card ${sCls} ${hiCls}"><span class="gr">${escapeHtml(info.rank)}</span><span class="gs">${escapeHtml(info.suit)}</span></span>`;
+    }
+
+    function toggleShowdownCollapsed() {
+        showdownCollapsed = !showdownCollapsed;
+        if (latestGameState && latestGameState.game && latestGameState.game.status === "SHOWDOWN") {
+            const playersArray = latestGameState.players || [];
+            const isHost = latestGameState.game.hostName === myName;
+            renderShowdownStage(latestGameState.game, playersArray, isHost);
+        }
+    }
+
+    function renderShowdownStage(g, playersArray, isHost) {
+        const stage = document.getElementById("showdown-stage");
+        if (!stage) return;
+        if (!g || g.status !== "SHOWDOWN") {
+            stage.classList.add("hidden");
+            stage.classList.remove("is-collapsed");
+            showdownCollapsed = false;
+            return;
+        }
+        stage.classList.remove("hidden");
+
+        const isUncontested = !!g.uncontestedWinner;
+        const shortDeck = !!g.enableShortDeck;
+        const boardCards = Array.isArray(g.board) ? g.board : [];
+        const winners = playersArray.filter(p => p && !p.isKicked && ((p.winAmount || 0) > 0 || p.isWinner || (isUncontested && p.name === g.uncontestedWinner)));
+        const potTotal = winners.reduce((s, p) => s + (Number(p.winAmount) || 0), 0) || Number(g.pot) || 0;
+
+        // Gather visible showdown participants (revealed or winners or hero non-folded)
+        const shownList = playersArray.filter(p => {
+            if (!p || p.isKicked || p.seatIndex === -1) return false;
+            const isWin = winners.includes(p);
+            const hasVisibleHole = Array.isArray(p.hand) && p.hand.length > 0 && (p.hasShownCards || (p.name === myName && !localMucked)) && p.hand.some(c => c !== "??");
+            return isWin || hasVisibleHole;
+        });
+
+        const evaluated = shownList.map(p => {
+            const isWin = winners.includes(p);
+            const hasRealHand = Array.isArray(p.hand) && p.hand.length >= 2 && p.hand.every(c => c && c !== "??") && (p.hasShownCards || (p.name === myName && !localMucked));
+            const evalRes = (hasRealHand && boardCards.length >= 3)
+                ? findBest5Result(p.hand.concat(boardCards), shortDeck)
+                : null;
+            return { p, isWin, hasRealHand, evalRes };
+        });
+        evaluated.sort((a, b) => {
+            if (a.isWin !== b.isWin) return a.isWin ? -1 : 1;
+            const sa = a.evalRes ? a.evalRes.score : -1;
+            const sb = b.evalRes ? b.evalRes.score : -1;
+            return sb - sa;
+        });
+
+        const primaryWinner = winners[0] || (evaluated[0] && evaluated[0].p) || null;
+        const primaryWinName = primaryWinner ? splitPlayerIdentity(primaryWinner.name).name : "—";
+        const primaryWinAmt = primaryWinner && primaryWinner.winAmount > 0 ? `+¥${formatMoney(primaryWinner.winAmount)}` : "";
+
+        if (showdownCollapsed) {
+            stage.classList.add("is-collapsed");
+            stage.innerHTML = `<button type="button" class="sd-stage-pill" onclick="toggleShowdownCollapsed()">
+                <strong>${escapeHtml(primaryWinName)}</strong>
+                ${primaryWinAmt ? `<span class="sd-pill-win">${escapeHtml(primaryWinAmt)}</span>` : ""}
+                <span style="color:var(--text-muted);">${escapeHtml(t("sdStage.show"))}</span>
+            </button>`;
+            return;
+        }
+        stage.classList.remove("is-collapsed");
+
+        const topWinSet = (evaluated[0] && evaluated[0].isWin && evaluated[0].evalRes) ? evaluated[0].evalRes.winCards : null;
+        const boardHtml = boardCards.length > 0
+            ? `<div class="sd-stage-board">${boardCards.map(c => sdMiniCardHtml(c, topWinSet, true)).join("")}</div>`
+            : "";
+
+        let rowsHtml = "";
+        if (isUncontested && evaluated.every(e => !e.hasRealHand)) {
+            rowsHtml = winners.map(w => {
+                const id = splitPlayerIdentity(w.name);
+                const payout = w.winAmount > 0 ? `+¥${formatMoney(w.winAmount)}` : (potTotal > 0 ? `+¥${formatMoney(potTotal)}` : "");
+                return `<div class="sd-row is-winner">
+                    <div class="sd-row-player">
+                        <span class="sd-row-avatar">${id.avatar}</span>
+                        <div class="sd-row-meta">
+                            <div class="sd-row-name-line">
+                                <span class="sd-row-name" style="color:${escapeHtml(id.color)}">${escapeHtml(id.name)}</span>
+                                <span class="sd-win-tag">${escapeHtml(t("sdStage.winnerBadge"))}</span>
+                            </div>
+                            <span class="sd-row-hand-name">${escapeHtml(t("sdStage.foldedOthers"))}</span>
+                        </div>
+                    </div>
+                    <div class="sd-row-cards"></div>
+                    <div class="sd-row-payout">${escapeHtml(payout)}</div>
+                </div>`;
+            }).join("");
+        } else if (evaluated.length > 0) {
+            rowsHtml = evaluated.map(({ p, isWin, hasRealHand, evalRes }) => {
+                const id = splitPlayerIdentity(p.name);
+                const cardsHtml = hasRealHand
+                    ? p.hand.map(c => sdMiniCardHtml(c, evalRes ? evalRes.winCards : null, isWin)).join("")
+                    : `<span class="sd-mini-card is-back"></span><span class="sd-mini-card is-back"></span>`;
+                const handLbl = evalRes ? evalRes.label : (isUncontested && isWin ? t("sdStage.foldedOthers") : "");
+                const payout = p.winAmount > 0 ? `+¥${formatMoney(p.winAmount)}` : (isWin && potTotal > 0 && winners.length === 1 ? `+¥${formatMoney(potTotal)}` : "—");
+                return `<div class="sd-row ${isWin ? "is-winner" : ""}">
+                    <div class="sd-row-player">
+                        <span class="sd-row-avatar">${id.avatar}</span>
+                        <div class="sd-row-meta">
+                            <div class="sd-row-name-line">
+                                <span class="sd-row-name" style="color:${escapeHtml(id.color)}">${escapeHtml(id.name)}</span>
+                                ${isWin ? `<span class="sd-win-tag">${escapeHtml(t("sdStage.winnerBadge"))}</span>` : ""}
+                            </div>
+                            ${handLbl ? `<span class="sd-row-hand-name">${escapeHtml(handLbl)}</span>` : ""}
+                        </div>
+                    </div>
+                    <div class="sd-row-cards">${cardsHtml}</div>
+                    <div class="sd-row-payout">${escapeHtml(payout)}</div>
+                </div>`;
+            }).join("");
+        } else {
+            rowsHtml = `<div class="sd-uncontested-note">${replaceBotNamesInText(g.winMessage || "")}</div>`;
+        }
+
+        const hasBankrupt = playersArray.some(p => !p.isKicked && p.seatIndex !== -1 && (p.chips === 0 || p.isOut) && !p.isSpectating && !p.isSittingOut);
+        const footHtml = hasBankrupt
+            ? `<div class="sd-stage-bankrupt">${escapeHtml(t("banner.bankrupt"))}</div>`
+            : `<div class="sd-stage-foot-row">
+                <span>${escapeHtml(t("banner.nextHand"))} <strong class="auto-start-cd tabular" style="color:var(--brass); font-size:14.5px;">10</strong>s</span>
+                ${isHost
+                    ? `<button type="button" class="btn btn-primary btn-sm" style="min-height:28px; padding:0 12px; font-size:12px;" onclick="isNextHandSent=true; send({type:'NEXT_HAND', name:myName})">${escapeHtml(t("banner.startNow"))}</button>`
+                    : `<span>${escapeHtml(t("banner.waitStart"))}</span>`}
+            </div>`;
+
+        stage.innerHTML = `<div class="sd-stage-card">
+            <div class="sd-stage-head">
+                <div class="sd-stage-title-wrap">
+                    <span class="sd-stage-badge">${escapeHtml(t(isUncontested ? "sdStage.uncontested" : "sdStage.title"))}</span>
+                    ${potTotal > 0 ? `<span class="sd-stage-pot">${escapeHtml(t("sdStage.pot", { amt: formatMoney(potTotal) }))}</span>` : ""}
+                </div>
+                <button type="button" class="sd-stage-toggle" onclick="toggleShowdownCollapsed()">${escapeHtml(t("sdStage.hide"))}</button>
+            </div>
+            ${boardHtml}
+            <div class="sd-stage-rows scrollable">${rowsHtml}</div>
+            <div class="sd-stage-foot">${footHtml}</div>
+        </div>`;
+    }
+
     function playGameStartAnimation() {
+        playShuffleAnimation();
         const fx = document.createElement("div");
         fx.className = "chat-fx-container";
         fx.innerHTML = `<div class="effect-banner anim-slide">GAME START</div>`;
         document.body.appendChild(fx);
-        setTimeout(() => fx.remove(), 2200);
+        setTimeout(() => fx.remove(), 1700);
     }
 
     function playBurnThreeAnimation() {
@@ -11005,6 +12157,11 @@
             localStandUpEffect = g.standUpEffect || 0;
             localTwoSevenTime = g.twoSevenEffect || 0;
             prevFoldedSet = new Set(playersArray.filter(p => p && p.folded).map(p => p.id || p.name));
+            prevBetsMap = new Map(playersArray.filter(p => p).map(p => [p.id || p.name, parseFloat(p.betThisRound) || 0]));
+            prevTurnKey = `${g.handCount || 0}|${g.turnIndex}`;
+            prevBoardLength = (g.board || []).length;
+            prevBurnLength = (g.burnCards || []).length;
+            if (g.status === "SHOWDOWN") lastShowdownFxKey = `${g.handCount || 0}|SHOWDOWN`;
             hasSyncedOnce = true;
         }
 
@@ -11068,6 +12225,9 @@
             currentPreAction = null;
             warningPlayedThisHand = false;
             prevFoldedSet = new Set();
+            prevBetsMap = new Map();
+            heroCardsPeekHidden = false;
+            showdownCollapsed = false;
             renderPreUI();
             prevBoardLength = 0;
             prevBurnLength = 0;
@@ -11089,19 +12249,53 @@
         if (g.lastActionEffect === "CHECK" && g.lastActionTime !== localCheckTime) {
             localCheckTime = g.lastActionTime;
             playPokerSfx("check");
+            const cp = g.lastActionPlayer ? playersArray.find(x => x && x.name === g.lastActionPlayer) : null;
+            if (cp) playCheckRipple(cp.seatIndex, cp.name === myName);
         }
-        // Detect remote/bot folds cleanly by folded flag transition
+        // Detect remote/bot folds (flip & slide 2 cards to muck) + chip flights on bet increases
         {
+            const isPlayStreet = g.status !== "WAITING" && g.status !== "LOBBY" && g.status !== "DRAWING" && g.status !== "PICK_SEAT" && g.status !== "SHOWDOWN";
             const nowFolded = new Set(playersArray.filter(p => p && p.folded).map(p => p.id || p.name));
-            if (g.status !== "WAITING" && g.status !== "LOBBY" && g.status !== "DRAWING" && g.status !== "PICK_SEAT") {
-                const someoneFolded = playersArray.some(p => {
-                    if (!p || !p.folded || p.isOut) return false;
-                    const key = p.id || p.name;
-                    return !prevFoldedSet.has(key);
-                });
-                if (someoneFolded) playPokerSfx("fold");
+            if (isPlayStreet) {
+                const newlyFolded = playersArray.filter(p => p && p.folded && !p.isOut && !prevFoldedSet.has(p.id || p.name));
+                if (newlyFolded.length > 0) {
+                    playPokerSfx("fold");
+                    newlyFolded.forEach(fp => playFoldCardSlide(fp.seatIndex, fp.name === myName));
+                }
             }
             prevFoldedSet = nowFolded;
+
+            const nextBets = new Map();
+            let chipPlayedThisTick = false;
+            playersArray.forEach(p => {
+                if (!p) return;
+                const key = p.id || p.name;
+                const curBet = parseFloat(p.betThisRound) || 0;
+                const prevBet = prevBetsMap.has(key) ? prevBetsMap.get(key) : 0;
+                nextBets.set(key, curBet);
+                if (isPlayStreet && curBet > prevBet + 0.001) {
+                    const delta = curBet - prevBet;
+                    const count = computeChipStackCount(delta, g.bigBlind || 0.5);
+                    playChipGlide(getSeatCenterPoint(p.seatIndex, p.name === myName), getPotCenterPoint(), count);
+                    if (!chipPlayedThisTick) {
+                        playPokerSfx("chip", false, Math.min(4, Math.ceil(count / 2)));
+                        chipPlayedThisTick = true;
+                    }
+                }
+            });
+            prevBetsMap = nextBets;
+
+            // Gentle chime when turn transitions to hero
+            const curTurnKey = `${g.handCount || 0}|${g.turnIndex}`;
+            if (curTurnKey !== prevTurnKey) {
+                prevTurnKey = curTurnKey;
+                const pureMe = rawSplitIdentity(myName).name;
+                const meP = pureMe ? playersArray.find(x => x && rawSplitIdentity(x.name).name === pureMe) : null;
+                if (isPlayStreet && g.status !== "STANDUP_PAY" && meP && meP.seatIndex === g.turnIndex && !meP.folded && meP.chips > 0) {
+                    playPokerSfx("turn", true);
+                    triggerHaptic(18);
+                }
+            }
         }
         if (g.lastActionEffect === "BURN_THREE" && g.lastActionTime !== localBurnTime) {
             localBurnTime = g.lastActionTime;
@@ -11123,6 +12317,18 @@
                 const latestLog = String(logsArr[logsArr.length - 1] || "");
                 if (/过牌|過牌|\bcheck(ed|s)?\b|チェック|parole/i.test(latestLog)) {
                     playPokerSfx("check");
+                    if (g.lastActionEffect !== "CHECK") {
+                        const cleanedLog = replaceBotNamesInText(latestLog);
+                        const matchP = playersArray
+                            .filter(x => x && x.seatIndex !== -1 && !x.isKicked)
+                            .sort((a, b) => splitPlayerIdentity(b.name).name.length - splitPlayerIdentity(a.name).name.length)
+                            .find(x => {
+                                const dn = splitPlayerIdentity(x.name).name;
+                                const rn = rawSplitIdentity(x.name).name;
+                                return (dn && cleanedLog.includes(dn)) || (rn && latestLog.includes(rn));
+                            });
+                        if (matchP) playCheckRipple(matchP.seatIndex, matchP.name === myName);
+                    }
                 }
             }
             const box = document.getElementById("log-content");
@@ -11183,14 +12389,21 @@
             : "";
 
         const boardCards = g.board || [];
+        const newBoardCount = Math.max(0, boardCards.length - prevBoardLength);
+        if (newBoardCount > 0 && hasSyncedOnce && g.status !== "WAITING" && g.status !== "LOBBY") {
+            for (let k = 0; k < newBoardCount; k++) {
+                setTimeout(() => playPokerSfx("flip", true), 80 + k * 145);
+            }
+        }
         document.getElementById("ui-board").innerHTML = boardCards.map((c, i) => {
             let anim = "";
             if (i >= prevBoardLength) {
-                const delay = g.status === "FLOP" ? 0.15 + (i - prevBoardLength) * 0.2 : 0.15;
-                anim = `animation: dealBoardCard 0.35s ease-out backwards; animation-delay:${delay}s;`;
+                const delay = (i - prevBoardLength) * 0.145;
+                anim = `animation: cardFlipReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay:${delay}s;`;
             }
             return renderCardHtml(c, "", anim, false, false);
         }).join("");
+        const prevBoardLenForMobile = prevBoardLength;
         prevBoardLength = boardCards.length;
         prevBurnLength = burnCards.length;
 
@@ -11272,37 +12485,41 @@
         updateShortDeckTipBar(g);
         const standUpCtx = renderStandUpUI(g, playersArray);
 
+        if (myDataRecord && (myDataRecord.folded || myDataRecord.isSpectating || myDataRecord.isOut)) {
+            heroCardsPeekHidden = false;
+        }
         if (g.status === "SHOWDOWN") {
+            heroCardsPeekHidden = false;
             const hasBankrupt = playersArray.some(p => !p.isKicked && p.seatIndex !== -1 && (p.chips === 0 || p.isOut) && !p.isSpectating && !p.isSittingOut);
             if (hasBankrupt) {
                 if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
-                banner.innerHTML = `<div style="font-size:14px; line-height:1.5; margin-bottom:8px;">${replaceBotNamesInText(g.winMessage || "")}</div>
-                    <div style="font-size:12px; color:var(--brass); background:var(--brass-soft); padding:6px 10px; border-radius:8px;">${escapeHtml(t("banner.bankrupt"))}</div>`;
-            } else {
-                if (!countdownInterval && !isNextHandSent) {
-                    let timeLeft = 10;
-                    countdownInterval = setInterval(() => {
-                        timeLeft--;
-                        document.querySelectorAll(".auto-start-cd").forEach(el => { el.innerText = Math.max(0, timeLeft); });
-                        if (timeLeft <= 0) {
-                            clearInterval(countdownInterval);
-                            countdownInterval = null;
-                            if (isHost && !isNextHandSent) {
-                                isNextHandSent = true;
-                                send({ type: "NEXT_HAND", name: myName });
-                            }
+            } else if (!countdownInterval && !isNextHandSent) {
+                let timeLeft = 10;
+                countdownInterval = setInterval(() => {
+                    timeLeft--;
+                    document.querySelectorAll(".auto-start-cd").forEach(el => { el.innerText = Math.max(0, timeLeft); });
+                    if (timeLeft <= 0) {
+                        clearInterval(countdownInterval);
+                        countdownInterval = null;
+                        if (isHost && !isNextHandSent) {
+                            isNextHandSent = true;
+                            send({ type: "NEXT_HAND", name: myName });
                         }
-                    }, 1000);
-                }
-                banner.innerHTML = `<div style="font-size:14px; line-height:1.5; margin-bottom:8px;">${replaceBotNamesInText(g.winMessage || "")}</div>
-                    <div style="display:flex; align-items:center; justify-content:center; gap:10px; font-size:12px; color:var(--text-muted);">
-                        <span>${escapeHtml(t("banner.nextHand"))} <strong class="auto-start-cd tabular" style="color:var(--brass); font-size:15px;">10</strong>s</span>
-                        ${isHost
-                            ? `<button type="button" class="btn btn-primary btn-sm" style="min-height:28px; padding:0 10px; font-size:12px;" onclick="isNextHandSent=true; send({type:'NEXT_HAND', name:myName})">${escapeHtml(t("banner.startNow"))}</button>`
-                            : `<span>${escapeHtml(t("banner.waitStart"))}</span>`}
-                    </div>`;
+                    }
+                }, 1000);
             }
-            banner.classList.remove("hidden");
+            // Hide legacy plain text banner; use unified ceremonial #showdown-stage
+            banner.classList.add("hidden");
+            renderShowdownStage(g, playersArray, isHost);
+
+            const sdKey = `${g.handCount || 0}|SHOWDOWN`;
+            if (sdKey !== lastShowdownFxKey) {
+                lastShowdownFxKey = sdKey;
+                const sdWinners = playersArray.filter(p => p && !p.isKicked && ((p.winAmount || 0) > 0 || p.isWinner || (g.uncontestedWinner && p.name === g.uncontestedWinner)));
+                playPokerSfx("showdown", true);
+                if (document.body.classList.contains("is-mobile-portrait")) triggerHaptic([28, 36, 48]);
+                setTimeout(() => playPotToWinnersGlide(sdWinners), 180);
+            }
 
             const isUncontested = !!g.uncontestedWinner;
             uncontestedBtn.classList.toggle("hidden", !(isUncontested && amISeated && myDataRecord.name === g.uncontestedWinner && !myDataRecord.hasShownCards && !localMucked));
@@ -11312,6 +12529,7 @@
             localMucked = false;
             if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
             banner.classList.add("hidden");
+            renderShowdownStage(null, [], false);
             showCardsBtn.classList.add("hidden");
             uncontestedBtn.classList.add("hidden");
             dealerActionBtn.classList.add("hidden");
@@ -11483,8 +12701,10 @@
                         if (isInitialDeal) {
                             const dealIdx = playingSeatsOrder.indexOf(p.seatIndex);
                             if (dealIdx !== -1) {
-                                const delay = idx === 0 ? dealIdx * 0.12 : (playingSeatsOrder.length + dealIdx) * 0.12;
-                                animStyle = `animation: dealHoleCard 0.35s ease-out backwards; animation-delay:${delay}s;`;
+                                const delay = idx === 0 ? dealIdx * 0.10 : (playingSeatsOrder.length + dealIdx) * 0.10;
+                                animStyle = isMySeat
+                                    ? `animation: cardFlipReveal 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay:${(delay + 0.14).toFixed(2)}s;`
+                                    : `animation: dealHoleCard 0.32s ease-out backwards; animation-delay:${delay.toFixed(2)}s;`;
                             }
                         }
                         const foldStyle = isMyFoldedCards && !p.hasShownCards ? "filter:grayscale(1) brightness(0.6); opacity:0.65;" : "";
@@ -11535,6 +12755,8 @@
                             : `<div class="su-seat-tag is-payee">${escapeHtml(t("standup.tagPayee", { amt: formatMoney(standUpCtx.penalty) }))}</div>`;
                     }
                 }
+                const isSdWinner = g.status === "SHOWDOWN" && ((p.winAmount || 0) > 0 || p.isWinner || (g.uncontestedWinner && p.name === g.uncontestedWinner));
+                const isSdLoser = g.status === "SHOWDOWN" && !isSdWinner && !p.folded && !isOut && !isSpectating;
                 const cardClasses = [
                     "player-card",
                     isMySeat ? "my-seat" : "",
@@ -11542,7 +12764,9 @@
                     isAggressor ? "aggressor-highlight" : "",
                     isOut || isSpectating || p.isSittingOut ? "out-state" : "",
                     p.folded && !isOut ? "folded-state" : "",
-                    suSeatCls
+                    suSeatCls,
+                    isSdWinner ? "is-winner-seat" : "",
+                    isSdLoser ? "is-sd-loser" : ""
                 ].filter(Boolean).join(" ");
 
                 seatsHtml += `
@@ -11584,14 +12808,19 @@
         }
 
         document.getElementById("players-layer").innerHTML = seatsHtml;
-        document.getElementById("my-immersive-cards").innerHTML = myImmersiveCardsHtml;
+        const micEl = document.getElementById("my-immersive-cards");
+        if (micEl) { micEl.innerHTML = myImmersiveCardsHtml; if (heroCardsPeekHidden) micEl.querySelectorAll(".playing-card").forEach(el => el.classList.add("is-peek-back")); }
         const heroWrap = document.getElementById("hero-hand-wrap");
         if (heroWrap) {
             heroWrap.classList.toggle("is-empty", !myImmersiveCardsHtml);
+            heroWrap.classList.toggle("is-peeking", heroCardsPeekHidden && !!myImmersiveCardsHtml);
             if (!myImmersiveCardsHtml) heroWrap.classList.remove("zoomed");
         }
 
-        if (isInitialDeal) initialDealPlayed = true;
+        if (isInitialDeal) {
+            initialDealPlayed = true;
+            setTimeout(() => playDealCardsFlight(playersArray, g.dealerIndex), 160);
+        }
         if (g.status === "SHOWDOWN") winTextPlayed = true;
 
         // 底部操作台切换
@@ -11655,13 +12884,16 @@
                     slider.value = roundToQuarter(targetVal);
                     if (document.activeElement !== inputAmount) updateSliderFromSlider();
 
-                    document.getElementById("btn-action-fold").onclick = () => { playPokerSfx("fold", true); send({ type: "ACTION", name: myName, action: "FOLD" }); };
-                    document.getElementById("btn-action-call").onclick = () => { if (callAmount <= 0) playPokerSfx("check", true); send({ type: "ACTION", name: myName, action: "CALL" }); };
+                    document.getElementById("btn-action-fold").onclick = () => { playPokerSfx("fold", true); playFoldCardSlide(myDataRecord.seatIndex, true); send({ type: "ACTION", name: myName, action: "FOLD" }); };
+                    document.getElementById("btn-action-call").onclick = () => { if (callAmount <= 0) { playPokerSfx("check", true); playCheckRipple(myDataRecord.seatIndex, true); triggerHaptic([16, 30, 16]); } else { const cc = computeChipStackCount(callAmount, g.bigBlind || 0.5); playPokerSfx("chip", true, Math.min(4, Math.ceil(cc / 2))); playChipGlide(getSeatCenterPoint(myDataRecord.seatIndex, true), getPotCenterPoint(), cc); } send({ type: "ACTION", name: myName, action: "CALL" }); };
                     document.getElementById("btn-action-raise").onclick = () => {
                         syncInputToSlider();
                         const raiseTo = parseFloat(slider.value);
                         const extraAmount = Math.round((raiseTo - currentBet) * 100) / 100;
+                        const rCount = computeChipStackCount(raiseTo - myBet, g.bigBlind || 0.5);
+                        playChipGlide(getSeatCenterPoint(myDataRecord.seatIndex, true), getPotCenterPoint(), rCount);
                         if (maxRaiseTo > 0 && raiseTo >= maxRaiseTo) playPokerSfx("allin", true);
+                        else playPokerSfx("chip", true, Math.min(4, Math.ceil(rCount / 2)));
                         send({ type: "ACTION", name: myName, action: "RAISE", amount: extraAmount });
                     };
                     document.getElementById("btn-action-fold").disabled = false;
@@ -11689,7 +12921,8 @@
             isMyTurn,
             isStandupPaused,
             myImmersiveCardsHtml,
-            standUpCtx
+            standUpCtx,
+            prevBoardLenForMobile
         });
 
         // 底部面板高度可能随状态变化（如弹出操作台），异步重新贴合牌桌大小
@@ -11716,7 +12949,7 @@
         if (!oppEl || !boardEl) return;
 
         const g = state.game;
-        const { playersArray, myDataRecord, amISeated, isHost, amIDealer, isMyTurn, isStandupPaused, myImmersiveCardsHtml, standUpCtx } = ctx;
+        const { playersArray, myDataRecord, amISeated, isHost, amIDealer, isMyTurn, isStandupPaused, myImmersiveCardsHtml, standUpCtx, prevBoardLenForMobile } = ctx;
         const isActiveHand = g.status !== "WAITING" && g.status !== "LOBBY" && g.status !== "DRAWING" && g.status !== "PICK_SEAT";
 
         // 1. 顶部对手横向极简排
@@ -11775,9 +13008,10 @@
                             : `<span class="su-seat-tag is-payee">${escapeHtml(t("standup.tagPayee", { amt: formatMoney(standUpCtx.penalty) }))}</span>`;
                     }
                 }
-                const oppCls = ["m-opp", isActive ? "active" : "", isAggressor ? "aggressor" : "", (p.folded || p.isOut || p.isSpectating || p.isSittingOut) ? "dim" : "", mSuCls].filter(Boolean).join(" ");
+                const mIsSdWin = g.status === "SHOWDOWN" && ((p.winAmount || 0) > 0 || p.isWinner || (g.uncontestedWinner && p.name === g.uncontestedWinner));
+                const oppCls = ["m-opp", isActive ? "active" : "", isAggressor ? "aggressor" : "", (p.folded || p.isOut || p.isSpectating || p.isSittingOut) ? "dim" : "", mSuCls, mIsSdWin ? "is-winner-seat" : ""].filter(Boolean).join(" ");
                 opps.push(`
-                    <div class="${oppCls}">
+                    <div class="${oppCls}" data-seat="${i}">
                         ${ptrHtml}
                         <div class="m-opp-avatar-wrap">
                             <span class="m-opp-avatar">${id.avatar}</span>
@@ -11803,7 +13037,8 @@
         let boardHtml = "";
         for (let i = 0; i < 5; i++) {
             if (i < boardCards.length) {
-                boardHtml += renderCardHtml(boardCards[i], "", "", false, false);
+                const mAnim = i >= (prevBoardLenForMobile || 0) ? `animation: cardFlipReveal 0.36s cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay:${(i - (prevBoardLenForMobile || 0)) * 0.145}s;` : "";
+                boardHtml += renderCardHtml(boardCards[i], "", mAnim, false, false);
             } else {
                 boardHtml += isActiveHand
                     ? renderCardHtml("??", "", "", true, false)
@@ -11850,13 +13085,7 @@
             drawEl.classList.add("hidden");
         }
 
-        if (g.status === "SHOWDOWN") {
-            const desktopBanner = document.getElementById("winner-banner");
-            winnerEl.innerHTML = desktopBanner ? desktopBanner.innerHTML : (g.winMessage || "");
-            winnerEl.classList.remove("hidden");
-        } else {
-            winnerEl.classList.add("hidden");
-        }
+        winnerEl.classList.add("hidden");
 
         // 3. 底部行动栏 / 等待栏 / 上下文栏
         actionRow.classList.add("hidden");
@@ -11912,13 +13141,16 @@
                 paintRaiseLabel(parseFloat(slider.value) || 0);
                 syncDesktopToMobileRaise();
 
-                mFold.onclick = () => { playPokerSfx("fold", true); closeMobileRaiseSheet(); send({ type: "ACTION", name: myName, action: "FOLD" }); };
-                mCall.onclick = () => { if (callAmount <= 0) playPokerSfx("check", true); closeMobileRaiseSheet(); send({ type: "ACTION", name: myName, action: "CALL" }); };
+                mFold.onclick = () => { playPokerSfx("fold", true); playFoldCardSlide(myDataRecord.seatIndex, true); triggerHaptic(22); closeMobileRaiseSheet(); send({ type: "ACTION", name: myName, action: "FOLD" }); };
+                mCall.onclick = () => { if (callAmount <= 0) { playPokerSfx("check", true); playCheckRipple(myDataRecord.seatIndex, true); triggerHaptic([16, 30, 16]); } else { const cc = computeChipStackCount(callAmount, g.bigBlind || 0.5); playPokerSfx("chip", true, Math.min(4, Math.ceil(cc / 2))); playChipGlide(getSeatCenterPoint(myDataRecord.seatIndex, true), getPotCenterPoint(), cc); triggerHaptic(18); } closeMobileRaiseSheet(); send({ type: "ACTION", name: myName, action: "CALL" }); };
                 mRaise.onclick = () => {
                     syncInputToSlider();
                     const raiseTo = parseFloat(slider.value);
                     const extraAmount = Math.round((raiseTo - currentBet) * 100) / 100;
+                    const rCount = computeChipStackCount(raiseTo - myBet, g.bigBlind || 0.5);
+                    playChipGlide(getSeatCenterPoint(myDataRecord.seatIndex, true), getPotCenterPoint(), rCount);
                     if (maxRaiseTo > 0 && raiseTo >= maxRaiseTo) playPokerSfx("allin", true);
+                    else { playPokerSfx("chip", true, Math.min(4, Math.ceil(rCount / 2))); triggerHaptic(24); }
                     closeMobileRaiseSheet();
                     send({ type: "ACTION", name: myName, action: "RAISE", amount: extraAmount });
                 };
@@ -11958,10 +13190,12 @@
                 ? `<div class="m-gesture-hint">${escapeHtml(t((parseFloat(g.currentBet) || 0) <= (parseFloat(myDataRecord.betThisRound) || 0) ? "gesture.hintCheck" : "gesture.hintFold"))}</div>`
                 : "";
             heroCardsEl.innerHTML = (myImmersiveCardsHtml || "") + gHint;
+            if (heroCardsPeekHidden) heroCardsEl.querySelectorAll(".playing-card").forEach(el => el.classList.add("is-peek-back"));
             const heroSuCls = standUpCtx
                 ? (myDataRecord.name === standUpCtx.loserName ? "su-loser-seat" : (standUpCtx.payees.some(x => x.name === myDataRecord.name) ? (standUpPaidSet.has(myDataRecord.name) ? "su-paid-seat" : "su-payee-seat") : ""))
                 : "";
-            heroCardEl.className = `m-hero-card ${isMyTurn ? "is-turn" : ""} ${heroSuCls}`;
+            const heroSdWin = g.status === "SHOWDOWN" && ((myDataRecord.winAmount || 0) > 0 || myDataRecord.isWinner || (g.uncontestedWinner && myDataRecord.name === g.uncontestedWinner));
+            heroCardEl.className = `m-hero-card ${isMyTurn ? "is-turn" : ""} ${heroSuCls} ${heroSdWin ? "is-winner-seat" : ""}`;
             heroCardEl.innerHTML = `
                 ${(myDataRecord.betThisRound > 0 && isActiveHand) ? `<div class="m-hero-bet">${escapeHtml(t("status.betPrefix"))} ¥${formatMoney(myDataRecord.betThisRound)}</div>` : ""}
                 <div class="m-hero-label">${escapeHtml(labelText)}</div>
