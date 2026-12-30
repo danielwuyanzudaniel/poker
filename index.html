@@ -7305,7 +7305,30 @@
             #view-game.is-mobile-portrait .game-header { --m-top-size: 36px; --m-top-gap: 3px; }
             #view-game.is-mobile-portrait #btn-room-copy { padding-inline: 5px; font-size: 12px; }
         }
-    </style>
+    
+        /* Server-authoritative time bank. Separate from the poker action grid. */
+        .time-bank-row {
+            display: flex; align-items: center; justify-content: flex-end;
+            min-width: 0; width: 100%; box-sizing: border-box;
+        }
+        .time-bank-btn {
+            display: inline-flex; align-items: center; justify-content: space-between;
+            gap: 14px; padding: 6px 12px; min-height: 36px; min-width: 0;
+            border: 1px solid rgba(212,182,108,.5); border-radius: 12px;
+            background: rgba(212,182,108,.07); color: var(--brass);
+            font: inherit; font-size: 14px; font-weight: 700;
+            font-variant-numeric: tabular-nums; cursor: pointer; touch-action: manipulation;
+            transition: background .15s ease, transform .12s ease, opacity .15s ease;
+        }
+        .time-bank-btn:active:not(:disabled) { transform: scale(.98); background: rgba(212,182,108,.17); }
+        .time-bank-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+        .time-bank-btn:disabled { opacity: .48; cursor: default; }
+        .time-bank-label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+        .time-bank-label svg { flex: none; width: 17px; height: 17px; }
+        .time-bank-count { font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+        #m-time-bank .time-bank-btn { width: 100%; min-height: 44px; font-size: 16px; padding: 8px 14px; border-radius: 14px; }
+        #m-time-bank .time-bank-count { font-size: 14px; }
+</style>
 </head>
 <body>
 
@@ -7687,6 +7710,12 @@
                     </div>
 
                     <!-- 行动按钮条：极简 4 键（弃牌 / 绿白跟注过牌 / 红加注 / ↑ 展开滑块） -->
+                    <div id="m-time-bank" class="time-bank-row hidden">
+                        <button type="button" class="time-bank-btn" onclick="requestTimeBank()">
+                            <span class="time-bank-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/></svg><span class="time-bank-action">+30秒</span></span>
+                            <span class="time-bank-count"></span>
+                        </button>
+                    </div>
                     <div id="m-action-row" class="m-action-row hidden">
                         <button type="button" class="m-act-btn m-btn-fold" id="m-btn-fold" data-i18n="action.fold">弃牌</button>
                         <button type="button" class="m-act-btn m-btn-call" id="m-btn-call" data-i18n="action.check">过牌</button>
@@ -7737,6 +7766,12 @@
                     <!-- 轮到自己行动 -->
                     <div id="action-console" class="action-console is-turn hidden">
                         <span class="turn-badge" data-i18n="action.yourTurn">轮到你了</span>
+                        <div id="desktop-time-bank" class="time-bank-row hidden">
+                        <button type="button" class="time-bank-btn" onclick="requestTimeBank()">
+                            <span class="time-bank-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5h4"/></svg><span class="time-bank-action">+30秒</span></span>
+                            <span class="time-bank-count"></span>
+                        </button>
+                        </div>
                         <div class="console-split-layout">
                             <div class="raise-control-area">
                                 <div class="raise-header">
@@ -8399,6 +8434,8 @@
     let toastTimer = null;
     let lastAutoActedTurnKey = "";
     let currentTurnMeta = { isMyTurn: false, callAmount: 0, key: "" };
+    let timeBankPending = null;
+    let timeBankRequestSeq = 0;
 
     // -------------------------------------------------------------------------
     // 多语言系统（中文 / English / 日本語 / Français）— 协议与快捷语原文保持不变
@@ -8743,6 +8780,11 @@
             "gesture.foldedToast": "已上滑弃牌",
             "gesture.checkedToast": "已三击过牌",
             "gesture.notYourTurn": "还没轮到你，暂不能过牌",
+            "timebank.button": "加时 +30秒",
+            "timebank.remaining": "剩余 {n}/2 次",
+            "timebank.added": "已加时 30 秒",
+            "timebank.rejected": "加时未成功，请确认仍轮到你",
+            "timebank.pending": "正在加时…",
             "gesture.cantCheck": "需跟注 ¥{amt}，无法过牌",
         },
         en: {
@@ -9084,6 +9126,11 @@
             "gesture.foldedToast": "Folded via swipe",
             "gesture.checkedToast": "Checked via triple-tap",
             "gesture.notYourTurn": "You can only check on your turn",
+            "timebank.button": "Time +30s",
+            "timebank.remaining": "{n}/2 left",
+            "timebank.added": "Added 30 seconds",
+            "timebank.rejected": "Extension unavailable",
+            "timebank.pending": "Adding time…",
             "gesture.cantCheck": "Call ¥{amt} to stay in — cannot check",
         },
         ja: {
@@ -9425,6 +9472,11 @@
             "gesture.foldedToast": "スワイプでフォールドしました",
             "gesture.checkedToast": "3回タップでチェックしました",
             "gesture.notYourTurn": "自分の番にチェックできます",
+            "timebank.button": "延長 +30秒",
+            "timebank.remaining": "残り {n}/2 回",
+            "timebank.added": "30秒延長しました",
+            "timebank.rejected": "延長できませんでした",
+            "timebank.pending": "延長中…",
             "gesture.cantCheck": "コール ¥{amt} が必要なためチェック不可",
         },
         fr: {
@@ -9766,6 +9818,11 @@
             "gesture.foldedToast": "Passé par glissement",
             "gesture.checkedToast": "Parole par triple tap",
             "gesture.notYourTurn": "Attendez votre tour pour checker",
+            "timebank.button": "Temps +30 s",
+            "timebank.remaining": "{n}/2 restantes",
+            "timebank.added": "30 secondes ajoutées",
+            "timebank.rejected": "Prolongation indisponible",
+            "timebank.pending": "Prolongation…",
             "gesture.cantCheck": "Suivre ¥{amt} requis — parole impossible",
         }
     };
@@ -11769,6 +11826,65 @@
         const myBet = parseFloat(me.betThisRound) || 0;
         const callAmount = Math.round((currentBet - myBet) * 100) / 100;
         return { g, me, callAmount };
+    }
+
+    function getTimeBankContext() {
+        const ctx = getMobileHeroTurnContext();
+        if (!ctx || ctx.me.isBot) return null;
+        const bank = ctx.g.timeBank;
+        if (!bank || bank.version !== 1 || bank.baseSeconds <= 0 || !bank.turnId || !bank.deadline) return null;
+        const used = Math.max(0, Number(bank.usedByPlayer?.[ctx.me.id]) || 0);
+        return { ...ctx, bank, used, remaining: Math.max(0, 2 - used) };
+    }
+
+    function clearTimeBankPending() {
+        if (timeBankPending) clearTimeout(timeBankPending.timeout);
+        timeBankPending = null;
+    }
+
+    function renderTimeBankControls() {
+        const ctx = getTimeBankContext();
+        if (timeBankPending && (!ctx || ctx.bank.turnId !== timeBankPending.turnId)) {
+            clearTimeBankPending();
+        } else if (timeBankPending && ctx.used > timeBankPending.used) {
+            clearTimeBankPending();
+            showToast(t("timebank.added"));
+            triggerHaptic([12, 25, 12]);
+        }
+        for (const id of ["m-time-bank", "desktop-time-bank"]) {
+            const row = document.getElementById(id);
+            if (!row) continue;
+            row.classList.toggle("hidden", !ctx);
+            if (!ctx) continue;
+            const btn = row.querySelector("button");
+            row.querySelector(".time-bank-action").textContent = timeBankPending ? t("timebank.pending") : t("timebank.button");
+            row.querySelector(".time-bank-count").textContent = t("timebank.remaining", { n: ctx.remaining });
+            btn.disabled = !!timeBankPending || ctx.remaining === 0 || Date.now() >= ctx.bank.deadline || !ws || ws.readyState !== 1;
+        }
+    }
+
+    function requestTimeBank() {
+        const ctx = getTimeBankContext();
+        if (!ctx || ctx.remaining <= 0 || timeBankPending || Date.now() >= ctx.bank.deadline || !ws || ws.readyState !== 1) return;
+        const requestId = Date.now().toString(36) + "-" + (++timeBankRequestSeq).toString(36) + "-" + Math.random().toString(36).slice(2, 9);
+        timeBankPending = { requestId, turnId: ctx.bank.turnId, used: ctx.used, timeout: setTimeout(() => {
+            if (timeBankPending?.requestId === requestId) {
+                clearTimeBankPending();
+                renderTimeBankControls();
+            }
+        }, 3000) };
+        renderTimeBankControls();
+        send({ type: "EXTEND_TIME", name: myName, turnId: ctx.bank.turnId, requestId });
+    }
+
+    function handleTimeBankResult(packet) {
+        if (timeBankPending?.requestId !== packet.requestId) return;
+        if (!packet.accepted) {
+            clearTimeBankPending();
+            showToast(t("timebank.rejected"));
+            renderTimeBankControls();
+        }
+        // Accepted requests are rendered only after the authoritative state update.
     }
 
     // Pure per-touch recognizer: allow human-paced taps, reject scrolls, long presses
@@ -13909,6 +14025,7 @@
             try {
                 const parsed = JSON.parse(e.data);
                 if (parsed.type === "ERROR") { showToast(parsed.message || t("toast.opFail")); return; }
+                if (parsed.type === "TIME_BANK_RESULT") { handleTimeBankResult(parsed); return; }
                 latestGameState = parsed;
                 renderEngine(latestGameState);
             } catch (err) {}
@@ -13916,6 +14033,8 @@
         ws.onclose = () => {
             if (isLeavingIntentionally) return;
             document.getElementById("disconnect-banner").classList.remove("hidden");
+            clearTimeBankPending();
+            renderTimeBankControls();
             if (heartbeatInterval) clearInterval(heartbeatInterval);
             reconnectTimer = setTimeout(connectWebSocket, 3000);
         };
@@ -13936,6 +14055,7 @@
         if (!state || !state.game) return;
 
         const g = state.game;
+        renderTimeBankControls();
         const playersArray = state.players || [];
         rebuildBotAliasMap(playersArray);
 
@@ -14449,7 +14569,9 @@
                     mNumEl.classList.toggle("urgent", left <= 5);
                 }
                 // 防超时保护：倒计时归零并等待 1.2s（优先让服务端处理）后，仍轮到自己则自动过牌或弃牌
-                if (currentTurnMeta.isMyTurn && currentTurnMeta.key === turnKey && elapsedMs >= (g.actionTimerLimit * 1000 + 1200) && lastAutoActedTurnKey !== turnKey) {
+                if (left === 0) renderTimeBankControls();
+                // V68+ enforces the deadline on the server; keep fallback for legacy rooms only.
+                if (g.timeBank?.version !== 1 && currentTurnMeta.isMyTurn && currentTurnMeta.key === turnKey && elapsedMs >= (g.actionTimerLimit * 1000 + 1200) && lastAutoActedTurnKey !== turnKey) {
                     lastAutoActedTurnKey = turnKey;
                     const fallbackAction = currentTurnMeta.callAmount <= 0 ? "CALL" : "FOLD";
                     showToast(t(fallbackAction === "CALL" ? "toast.timeoutCheck" : "toast.timeoutFold"));
