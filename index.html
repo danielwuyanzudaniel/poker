@@ -13908,7 +13908,7 @@
                 document.getElementById("update-enable-twoseven").checked = sd.checked ? false : !!latestGameState.game.enableTwoSeven;
                 toggleTwoSeven("update");
             }
-            document.getElementById("update-timer").value = latestGameState.game.nextActionTimerLimit || latestGameState.game.actionTimerLimit || 0;
+            document.getElementById("update-timer").value = latestGameState.game.nextActionTimerLimit ?? latestGameState.game.timeBank?.baseSeconds ?? latestGameState.game.actionTimerLimit ?? 0;
         }
         document.getElementById("update-settings-modal").classList.remove("hidden");
     }
