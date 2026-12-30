@@ -6879,29 +6879,86 @@
                 font-size: 16px;
                 letter-spacing: 0;
             }
+            /* Mobile header: explicit grid tracks so intrinsic button sizing
+               cannot extend the toolbar past the right safe-area edge. */
             #view-game.is-mobile-portrait .game-header {
-                padding: max(7px, env(safe-area-inset-top)) var(--m-side) 5px;
-                gap: 5px;
+                --m-top-size: clamp(36px, 10.7vw, 42px);
+                --m-top-gap: clamp(3px, 0.95vw, 4px);
+                display: grid;
+                grid-template-columns: minmax(0, max-content) minmax(0, 1fr) max-content;
+                grid-template-areas: "room rules actions";
+                align-items: center;
+                justify-content: stretch;
+                width: 100%;
+                min-width: 0;
+                max-width: 100%;
+                box-sizing: border-box;
+                padding: max(7px, env(safe-area-inset-top))
+                    max(var(--m-side), env(safe-area-inset-right)) 5px
+                    max(var(--m-side), env(safe-area-inset-left));
+                column-gap: 4px;
+                row-gap: 0;
                 min-height: 50px;
             }
-            #view-game.is-mobile-portrait .header-group { gap: 4px; }
-            #view-game.is-mobile-portrait .header-center { min-width: 0; }
+            #view-game.is-mobile-portrait .game-header > .header-group:first-child {
+                grid-area: room;
+                min-width: 0;
+                max-width: 100%;
+                gap: 0;
+            }
+            #view-game.is-mobile-portrait .game-header > .header-group:last-child {
+                grid-area: actions;
+                display: grid;
+                grid-auto-flow: column;
+                grid-auto-columns: var(--m-top-size);
+                grid-template-rows: auto;
+                justify-content: end;
+                justify-self: end;
+                align-items: center;
+                gap: var(--m-top-gap);
+                width: max-content;
+                min-width: 0;
+            }
+            #view-game.is-mobile-portrait .game-header > .header-center {
+                grid-area: rules;
+                min-width: 0;
+                width: 100%;
+                justify-content: center;
+            }
             #view-game.is-mobile-portrait .game-header .chip-btn {
                 min-width: 0;
                 height: 42px;
                 background: rgba(242,238,229,.035);
                 box-shadow: none;
             }
-            #view-game.is-mobile-portrait .game-header .chip-btn:not(.chip-btn-room) {
-                width: 42px;
+            #view-game.is-mobile-portrait .game-header > .header-group:last-child > .chip-btn {
+                /* The legacy ID-specific widths must not disagree with the grid track. */
+                width: 100% !important;
+                min-width: 0 !important;
+                max-width: 100%;
+                height: 42px !important;
                 padding: 0;
-                flex: 0 0 42px;
+                flex: none;
+            }
+            /* A long Stand Up mode badge gets its own row on portrait phones. */
+            #view-game.is-mobile-portrait .game-header:has(#game-rules-box:not(.hidden) #rule-standup:not(.hidden)) {
+                grid-template-columns: minmax(0, 1fr) max-content;
+                grid-template-areas: "room actions" "rules rules";
+                row-gap: 4px;
             }
             #view-game.is-mobile-portrait #btn-room-copy {
                 height: 42px;
                 padding: 0 9px;
                 font-size: 13px;
                 letter-spacing: .01em;
+                min-width: 0;
+                max-width: 100%;
+                overflow: hidden;
+            }
+            #view-game.is-mobile-portrait #header-room-code {
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
             #view-game.is-mobile-portrait .game-header .hdr-svg,
             #view-game.is-mobile-portrait #btn-volume-top svg {
@@ -7185,17 +7242,25 @@
             .sd-stage-foot .btn { min-height: 44px; font-size: 15px; }
         }
         @media (max-width: 389px) and (orientation: portrait) {
-            #view-game.is-mobile-portrait .game-header { padding-inline: 8px; gap: 4px; }
-            #view-game.is-mobile-portrait .header-group { gap: 3px; }
-            #view-game.is-mobile-portrait .game-header .chip-btn:not(.chip-btn-room) { width: 38px; flex-basis: 38px; }
+            #view-game.is-mobile-portrait .game-header { padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
             #view-game.is-mobile-portrait #btn-room-copy { padding-inline: 7px; }
             .m-act-btn { font-size: 15px; }
             .m-wait-row { grid-template-columns: minmax(0,1fr) auto auto; }
             .m-pre-pill { padding-inline: 6px; }
         }
+        @media (min-width: 360px) and (max-width: 379px) and (orientation: portrait) {
+            #view-game.is-mobile-portrait .game-header:has(#game-rules-box:not(.hidden)) {
+                grid-template-columns: minmax(0, 1fr) max-content;
+                grid-template-areas: "room actions" "rules rules";
+                row-gap: 4px;
+            }
+        }
         @media (max-width: 359px) and (orientation: portrait) {
-            #view-game.is-mobile-portrait .game-header { flex-wrap: wrap; }
-            #view-game.is-mobile-portrait .header-center { order: 3; flex-basis: 100%; justify-content: flex-start; }
+            #view-game.is-mobile-portrait .game-header {
+                grid-template-columns: minmax(0, 1fr) max-content;
+                grid-template-areas: "room actions" "rules rules";
+            }
+            #view-game.is-mobile-portrait .game-header:has(#game-rules-box:not(.hidden)) { row-gap: 4px; }
             #view-game.is-mobile-portrait .rules-pill { min-height: 28px; }
             .m-wait-row { grid-template-columns: repeat(2, minmax(0,1fr)); }
             .m-wait-txt { grid-column: 1 / -1; padding: 2px; }
@@ -7233,11 +7298,8 @@
         }
         @media (max-width: 359px) and (max-height: 640px) and (orientation: portrait) {
             #view-game.is-mobile-portrait { --m-hero-height: clamp(104px, 20dvh, 126px); }
-            #view-game.is-mobile-portrait .game-header { flex-wrap: nowrap; }
-            #view-game.is-mobile-portrait .header-center { order: initial; flex-basis: auto; justify-content: center; }
-            #view-game.is-mobile-portrait .game-header .chip-btn:not(.chip-btn-room) { width: 34px; flex-basis: 34px; }
+            #view-game.is-mobile-portrait .game-header { --m-top-size: 36px; --m-top-gap: 3px; }
             #view-game.is-mobile-portrait #btn-room-copy { padding-inline: 5px; font-size: 12px; }
-            #view-game.is-mobile-portrait .header-group { gap: 3px; }
         }
     </style>
 </head>
